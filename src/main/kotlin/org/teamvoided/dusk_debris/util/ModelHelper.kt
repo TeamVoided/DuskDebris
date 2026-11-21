@@ -1,5 +1,6 @@
 package org.teamvoided.dusk_debris.util
 
+import net.minecraft.core.Direction
 import net.minecraft.core.FrontAndTop
 import net.minecraft.data.models.BlockModelGenerators
 import net.minecraft.data.models.blockstates.*
@@ -18,6 +19,7 @@ import org.teamvoided.dusk_debris.block.not_blocks.DuskProperties
 import org.teamvoided.dusk_debris.block.not_blocks.GodhomeBronzePhase
 import org.teamvoided.dusk_debris.block.sot.GildedChaliceBlock
 import org.teamvoided.dusk_debris.block.sot.RoaringGeyserBlock
+import org.teamvoided.dusk_debris.data.gen.providers.models.helpers.DuskModels
 import java.util.*
 import java.util.stream.IntStream
 
@@ -408,114 +410,6 @@ fun BlockModelGenerators.registerGoldPileBlock(block: Block, sideTexture: Resour
                             ).createWithSuffix(block, "_$integer", texture, this.modelOutput)
                         )
                 })
-    )
-}
-
-fun BlockModelGenerators.registerNethershroomStalk(block: Block) {
-    this.skipAutoItemBlock(block)
-    this.createSimpleFlatItemModel(block.asItem())
-    val stem = TextureMapping().put(TextureSlot.CROSS, block.model("_stem"))
-    val shroomText = stem.put(TextureSlot.PLANT, TextureMapping.getBlockTexture(block))
-    val stalk = ModelTemplates.CROSS.createWithSuffix(block, "_stem", stem, this.modelOutput)
-    val shroom = block("parent/foliage/nethershroom_stalk", TextureSlot.PLANT, TextureSlot.CROSS)
-        .create(block, shroomText, this.modelOutput)
-    this.blockStateOutput.accept(
-        MultiVariantGenerator.multiVariant(block).with(
-            BlockModelGenerators.createBooleanModelDispatch(NethershroomStalkBlock.SHROOM, shroom, stalk)
-        )
-    )
-}
-
-fun BlockModelGenerators.registerNethershroom(block: Block) {
-    this.skipAutoItemBlock(block)
-    this.createSimpleFlatItemModel(block)
-    val texture = TextureMapping()
-        .put(TextureSlot.PARTICLE, TextureMapping.getBlockTexture(block))
-        .put(TextureSlot.CROSS, TextureMapping.getBlockTexture(block))
-    val textureSquish = TextureMapping()
-        .put(TextureSlot.PARTICLE, TextureMapping.getBlockTexture(block))
-        .put(TextureSlot.CROSS, TextureMapping.getBlockTexture(block, "_squished"))
-    val model = ModelTemplates.CROSS.create(
-        block,
-        texture,
-        this.modelOutput
-    )
-    val modelSquished = ModelTemplates.CROSS.createWithSuffix(
-        block,
-        "_squished",
-        textureSquish,
-        this.modelOutput
-    )
-    this.blockStateOutput.accept(
-        MultiVariantGenerator.multiVariant(block).with(
-            PropertyDispatch.property(NethershroomPlantBlock.SQUISHED)
-                .generate {
-                    Variant.variant().with(VariantProperties.MODEL, if (it == 0) model else modelSquished)
-                }
-        )
-    )
-}
-
-fun BlockModelGenerators.registerNethershroomBlock(nethershroomBlock: Block) {
-    val texture = ModelTemplates.SINGLE_FACE.create(
-        nethershroomBlock, TextureMapping.defaultTexture(nethershroomBlock),
-        this.modelOutput
-    )
-    val insideTexture = id("block/nethershroom_block_inside")
-    this.blockStateOutput.accept(
-        MultiPartGenerator.multiPart(nethershroomBlock).with(
-            Condition.condition().term(BlockStateProperties.NORTH, true),
-            Variant.variant().with(VariantProperties.MODEL, texture)
-        ).with(
-            Condition.condition().term(BlockStateProperties.EAST, true),
-            Variant.variant().with(VariantProperties.MODEL, texture).with(VariantProperties.Y_ROT, Rotation.R90)
-                .with(VariantProperties.UV_LOCK, true)
-        ).with(
-            Condition.condition().term(BlockStateProperties.SOUTH, true),
-            Variant.variant().with(VariantProperties.MODEL, texture).with(VariantProperties.Y_ROT, Rotation.R180)
-                .with(VariantProperties.UV_LOCK, true)
-        ).with(
-            Condition.condition().term(BlockStateProperties.WEST, true),
-            Variant.variant().with(VariantProperties.MODEL, texture).with(VariantProperties.Y_ROT, Rotation.R270)
-                .with(VariantProperties.UV_LOCK, true)
-        ).with(
-            Condition.condition().term(BlockStateProperties.UP, true),
-            Variant.variant().with(VariantProperties.MODEL, texture).with(VariantProperties.X_ROT, Rotation.R270)
-                .with(VariantProperties.UV_LOCK, true)
-        ).with(
-            Condition.condition().term(BlockStateProperties.DOWN, true),
-            Variant.variant().with(VariantProperties.MODEL, texture).with(VariantProperties.X_ROT, Rotation.R90)
-                .with(VariantProperties.UV_LOCK, true)
-        ).with(
-            Condition.condition().term(BlockStateProperties.NORTH, false),
-            Variant.variant().with(VariantProperties.MODEL, insideTexture)
-        ).with(
-            Condition.condition().term(BlockStateProperties.EAST, false),
-            Variant.variant().with(VariantProperties.MODEL, insideTexture).with(VariantProperties.Y_ROT, Rotation.R90)
-                .with(VariantProperties.UV_LOCK, false)
-        ).with(
-            Condition.condition().term(BlockStateProperties.SOUTH, false),
-            Variant.variant().with(VariantProperties.MODEL, insideTexture).with(VariantProperties.Y_ROT, Rotation.R180)
-                .with(VariantProperties.UV_LOCK, false)
-        ).with(
-            Condition.condition().term(BlockStateProperties.WEST, false),
-            Variant.variant().with(VariantProperties.MODEL, insideTexture).with(VariantProperties.Y_ROT, Rotation.R270)
-                .with(VariantProperties.UV_LOCK, false)
-        ).with(
-            Condition.condition().term(BlockStateProperties.UP, false),
-            Variant.variant().with(VariantProperties.MODEL, insideTexture).with(VariantProperties.X_ROT, Rotation.R270)
-                .with(VariantProperties.UV_LOCK, false)
-        ).with(
-            Condition.condition().term(BlockStateProperties.DOWN, false),
-            Variant.variant().with(VariantProperties.MODEL, insideTexture).with(VariantProperties.X_ROT, Rotation.R90)
-                .with(VariantProperties.UV_LOCK, false)
-        )
-    )
-    this.delegateItemModel(
-        nethershroomBlock, TexturedModel.CUBE.createWithSuffix(
-            nethershroomBlock, "_inventory",
-            this.modelOutput
-        )
     )
 }
 

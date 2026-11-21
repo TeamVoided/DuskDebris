@@ -2,6 +2,7 @@ package org.teamvoided.dusk_debris.init
 
 import net.fabricmc.fabric.api.registry.StrippableBlockRegistry
 import net.minecraft.block.BogMudBlock
+import net.minecraft.core.Direction
 import net.minecraft.core.Registry
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.sounds.SoundEvents
@@ -155,9 +156,19 @@ object DuskBlocks {
         SoulVesselBlock(ofFullCopy(PALE_SOUL_LANTERN).sound(vesselBlockSound))
     ).cutout()
 
+    val TAINTED_FUNGUS = register(
+        "tainted_fungus",
+        FungusBlock(
+            DuskConfiguredFeatures.EMPTY,
+            WARPED_NYLIUM,
+            ofFullCopy(WARPED_FUNGUS).mapColor(MapColor.COLOR_PURPLE)
+        )
+    ).cutout()
+    val POTTED_TAINTED_FUNGUS = register("potted_tainted_fungus", flowerPot(TAINTED_FUNGUS)).cutout()
     val RED_NETHERSHROOM = register(
         "red_nethershroom",
         NethershroomStalkBlock(
+            false,
             Properties.of().forceSolidOff().mapColor(MapColor.COLOR_RED).strength(0.1F).sound(SoundType.FUNGUS)
                 .pushReaction(PushReaction.DESTROY)
         )

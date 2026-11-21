@@ -1,0 +1,20 @@
+{
+	"format_version": "1.9.0",
+	"credit": "Made with Blockbench",
+	"parent": "block/block",
+	"elements": [
+		{
+			"from": [4, 8, 4],
+			"to": [12, 12, 12],
+			"color": 2,
+			"faces": {
+				"north": {"uv": [8, 8, 16, 12], "texture": "#missing"},
+				"east": {"uv": [8, 8, 16, 12], "texture": "#missing"},
+				"south": {"uv": [8, 8, 16, 12], "texture": "#missing"},
+				"west": {"uv": [8, 8, 16, 12], "texture": "#missing"},
+				"up": {"uv": [8, 0, 16, 8], "texture": "#missing"},
+				"down": {"uv": [8, 0, 16, 8], "texture": "#missing", "cullface": "down"}
+			}
+		}
+	]
+}

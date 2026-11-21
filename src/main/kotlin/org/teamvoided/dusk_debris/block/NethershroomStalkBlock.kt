@@ -19,35 +19,29 @@ import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.block.state.StateDefinition
 import net.minecraft.world.level.block.state.properties.BlockStateProperties
 import net.minecraft.world.level.block.state.properties.BooleanProperty
-import net.minecraft.world.level.block.state.properties.DirectionProperty
 import net.minecraft.world.phys.shapes.CollisionContext
 import net.minecraft.world.phys.shapes.Shapes
 import net.minecraft.world.phys.shapes.VoxelShape
+import org.teamvoided.dusk_debris.util.block
+import org.teamvoided.dusk_debris.util.rotateY
 import org.teamvoided.dusk_debris.util.symmetricalBoxY
-import kotlin.math.abs
+import java.util.function.BiFunction
 
 
-class NethershroomStalkBlock(settings: Properties) : BushBlock(settings), BonemealableBlock {
+class NethershroomStalkBlock(val down: Boolean, settings: Properties) : BushBlock(settings), BonemealableBlock {
     override fun codec(): MapCodec<out BushBlock> = CODEC
 
     init {
-        registerDefaultState(
-            stateDefinition.any()
-                .setValue(FACING, Direction.NORTH)
-                .setValue(SHROOM, true)
-        )
+        registerDefaultState(stateDefinition.any().setValue(SHROOM, true))
     }
 
     override fun createBlockStateDefinition(builder: StateDefinition.Builder<Block, BlockState>) {
         super.createBlockStateDefinition(builder)
-        builder.add(FACING)
         builder.add(SHROOM)
     }
 
     override fun mayPlaceOn(blockState: BlockState, blockGetter: BlockGetter, blockPos: BlockPos): Boolean {
-        val blockPos2 = blockPos.below()
-        val blockState2 = blockGetter.getBlockState(blockPos2)
-        return blockState2.`is`(this) || blockState2.isFaceSturdy(blockGetter, blockPos2, Direction.UP)
+        return blockState.`is`(this) || blockState.isFaceSturdy(blockGetter, blockPos, direction())
     }
 
     override fun updateShape(
@@ -58,11 +52,10 @@ class NethershroomStalkBlock(settings: Properties) : BushBlock(settings), Boneme
         blockPos: BlockPos,
         blockPos2: BlockPos
     ): BlockState {
-        if ((direction == Direction.DOWN || direction == Direction.UP)) {
+        if ((direction.axis == Direction.Axis.Y)) {
             if (!blockState.canSurvive(levelAccessor, blockPos)) levelAccessor.scheduleTick(blockPos, this, 1)
-            else return blockState.setValue(SHROOM, levelAccessor.getBlockState(blockPos.above()).`is`(this))
         }
-        return blockState
+        return blockState.setValue(SHROOM, !levelAccessor.getBlockState(blockPos.relative(direction())).`is`(this))
     }
 
     override fun tick(
@@ -92,20 +85,10 @@ class NethershroomStalkBlock(settings: Properties) : BushBlock(settings), Boneme
 
     private fun bounceUp(entity: Entity) {
         val vec3 = entity.deltaMovement
-        if (vec3.y < 0.0) {
-            val yMult = if (entity is LivingEntity) 1.0 else 0.8
-            entity.setDeltaMovement(vec3.x, -vec3.y * yMult, vec3.z)
+        if (vec3.y < 0) {
+            val yMult = if (entity is LivingEntity) -1.0 else -0.8
+            entity.setDeltaMovement(vec3.x, vec3.y * yMult, vec3.z)
         }
-    }
-
-    override fun stepOn(level: Level, blockPos: BlockPos, blockState: BlockState, entity: Entity) {
-        val yVel = abs(entity.deltaMovement.y)
-        if (yVel < 0.1 && !entity.isSteppingCarefully) {
-            val horizMult = yVel * 0.8
-            entity.deltaMovement = entity.deltaMovement.multiply(horizMult, 1.0, horizMult)
-        }
-
-        super.stepOn(level, blockPos, blockState, entity)
     }
 
     override fun getShape(
@@ -113,14 +96,30 @@ class NethershroomStalkBlock(settings: Properties) : BushBlock(settings), Boneme
         blockGetter: BlockGetter,
         blockPos: BlockPos,
         collisionContext: CollisionContext
-    ): VoxelShape = SHAPE_BY_PROPERTIES.apply(blockState.getValue(SHROOM))
+    ): VoxelShape {
+        return if (blockState.getValue(SHROOM)) {
+            if (down) {
+                SHAPE_DOWN
+            } else {
+                SHAPE
+            }
+        } else STALK_SHAPE
+    }
 
     override fun getCollisionShape(
         blockState: BlockState,
         blockGetter: BlockGetter,
         blockPos: BlockPos,
         collisionContext: CollisionContext
-    ): VoxelShape = COLLISION_SHAPE_BY_PROPERTIES.apply(blockState.getValue(SHROOM))
+    ): VoxelShape {
+        return if (blockState.getValue(SHROOM)) {
+            if (down) {
+                SHROOM_SHAPE_DOWN
+            } else {
+                SHROOM_SHAPE
+            }
+        } else Shapes.empty()
+    }
 
 
     override fun isValidBonemealTarget(
@@ -128,8 +127,8 @@ class NethershroomStalkBlock(settings: Properties) : BushBlock(settings), Boneme
         pos: BlockPos,
         state: BlockState
     ): Boolean {
-        val growPos = getTip(level, pos).above()
-        return this.canGrowInto(level.getBlockState(growPos)) && level.maxBuildHeight < growPos.y
+        val growPos = getTip(level, pos).relative(direction())
+        return this.canGrowInto(level.getBlockState(growPos)) && !level.isOutsideBuildHeight(growPos)
     }
 
     private fun canGrowInto(state: BlockState): Boolean = state.isAir
@@ -147,7 +146,7 @@ class NethershroomStalkBlock(settings: Properties) : BushBlock(settings), Boneme
         blockPos: BlockPos,
         blockState: BlockState
     ) {
-        val growPos = getTip(serverLevel, blockPos).above()
+        val growPos = getTip(serverLevel, blockPos).relative(direction())
         if (canGrowInto(serverLevel.getBlockState(growPos))) {
             serverLevel.setBlockAndUpdate(growPos, blockState.setValue(SHROOM, true))
         }
@@ -158,30 +157,23 @@ class NethershroomStalkBlock(settings: Properties) : BushBlock(settings), Boneme
 
         var forwardState: BlockState
         do {
-            forwardPos.move(Direction.UP)
+            forwardPos.move(direction())
             forwardState = level.getBlockState(forwardPos)
         } while (forwardState.`is`(this))
 
-        return forwardPos.relative(Direction.DOWN).immutable()
+        return forwardPos.relative(direction().opposite).immutable()
     }
 
+    private fun direction(): Direction = if (down) Direction.DOWN else Direction.UP
+
     companion object {
-        val CODEC: MapCodec<out BushBlock> = simpleCodec(::NethershroomStalkBlock)
-        val FACING: DirectionProperty = BlockStateProperties.HORIZONTAL_FACING
+        val CODEC: MapCodec<out BushBlock> = simpleCodec { NethershroomStalkBlock(false, it) }
         val SHROOM: BooleanProperty = BlockStateProperties.SHORT
 
-        val STALK_SHAPE: VoxelShape = symmetricalBoxY(5.0, 0.0, 12.0)
-        val STALK_FULL_SHAPE: VoxelShape = symmetricalBoxY(5.0, 0.0, 16.0)
+        val STALK_SHAPE: VoxelShape = symmetricalBoxY(6.0, 0.0, 16.0)
         val SHROOM_SHAPE: VoxelShape = symmetricalBoxY(4.0, 12.0, 16.0)
-        private val SHAPE_BY_PROPERTIES: java.util.function.Function<Boolean, VoxelShape> =
-            Util.memoize { shroom: Boolean ->
-                var voxelShape = Shapes.or(if (shroom) STALK_SHAPE else STALK_FULL_SHAPE)
-                voxelShape = Shapes.or(voxelShape, COLLISION_SHAPE_BY_PROPERTIES.apply(shroom))
-                voxelShape.singleEncompassing()
-            }
-        private val COLLISION_SHAPE_BY_PROPERTIES: java.util.function.Function<Boolean, VoxelShape> =
-            Util.memoize { shroom: Boolean ->
-                if (shroom) SHROOM_SHAPE.singleEncompassing() else Shapes.empty()
-            }
+        val SHROOM_SHAPE_DOWN: VoxelShape = symmetricalBoxY(4.0, 0.0, 4.0)
+        val SHAPE: VoxelShape = Shapes.or(STALK_SHAPE, SHROOM_SHAPE)
+        val SHAPE_DOWN: VoxelShape = Shapes.or(STALK_SHAPE, SHROOM_SHAPE_DOWN)
     }
 }
