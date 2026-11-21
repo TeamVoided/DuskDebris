@@ -134,9 +134,10 @@ class ModelProvider(o: FabricDataOutput) : FabricModelProvider(o) {
 
         gen.createPlant(DuskBlocks.TAINTED_FUNGUS, DuskBlocks.POTTED_TAINTED_FUNGUS, TintState.NOT_TINTED)
         gen.registerNethershroomStalk(DuskBlocks.RED_NETHERSHROOM)
-        gen.registerNethershroom(DuskBlocks.BLUE_NETHERSHROOM)
+        gen.registerNethershroomStalk(DuskBlocks.BLUE_NETHERSHROOM)
+        gen.registerNethershroom(DuskBlocks.LIGHT_BLUE_NETHERSHROOM)
         gen.registerNethershroom(DuskBlocks.PURPLE_NETHERSHROOM)
-        gen.registerNethershroomBlock(DuskBlocks.BLUE_NETHERSHROOM_BLOCK)
+        gen.registerNethershroomBlock(DuskBlocks.LIGHT_BLUE_NETHERSHROOM_BLOCK)
         gen.registerNethershroomBlock(DuskBlocks.PURPLE_NETHERSHROOM_BLOCK)
         gen.registerNethershroomBlock(DuskBlocks.NETHERSHROOM_STEM)
 

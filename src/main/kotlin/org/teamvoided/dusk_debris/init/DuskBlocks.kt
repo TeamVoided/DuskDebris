@@ -2,7 +2,6 @@ package org.teamvoided.dusk_debris.init
 
 import net.fabricmc.fabric.api.registry.StrippableBlockRegistry
 import net.minecraft.block.BogMudBlock
-import net.minecraft.core.Direction
 import net.minecraft.core.Registry
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.sounds.SoundEvents
@@ -175,21 +174,26 @@ object DuskBlocks {
     ).cutout()
     val BLUE_NETHERSHROOM = register(
         "blue_nethershroom",
+        NethershroomStalkBlock(true, ofFullCopy(RED_NETHERSHROOM).mapColor(MapColor.COLOR_BLUE))
+    ).cutout()
+    val LIGHT_BLUE_NETHERSHROOM = register(
+        "light_blue_nethershroom",
         NethershroomPlantBlock(
-            DuskConfiguredFeatures.HUGE_BLUE_NETHERSHROOM,
-            blueNethershroomSmoke,
+            DuskConfiguredFeatures.HUGE_LIGHT_BLUE_NETHERSHROOM,
+            lightBlueNethershroomSmoke,
             MobEffects.POISON,
             true,
             ofFullCopy(WARPED_FUNGUS).mapColor(MapColor.COLOR_LIGHT_BLUE).noCollission()
         )
     ).cutout()
-    val BLUE_NETHERSHROOM_BLOCK = register(
-        "blue_nethershroom_block",
+    val LIGHT_BLUE_NETHERSHROOM_BLOCK = register(
+        "light_blue_nethershroom_block",
         NethershroomBlock(
-            blueNethershroomSmoke,
+            lightBlueNethershroomSmoke,
             MobEffects.POISON,
             true,
-            ofFullCopy(BROWN_MUSHROOM_BLOCK).mapColor(BLUE_NETHERSHROOM.defaultMapColor()).sound(SoundType.NETHER_WOOD)
+            ofFullCopy(BROWN_MUSHROOM_BLOCK).mapColor(LIGHT_BLUE_NETHERSHROOM.defaultMapColor())
+                .sound(SoundType.NETHER_WOOD)
         )
     )
     val PURPLE_NETHERSHROOM = register(
@@ -199,7 +203,7 @@ object DuskBlocks {
             purpleNethershroomSmoke,
             MobEffects.BLINDNESS,
             false,
-            ofFullCopy(BLUE_NETHERSHROOM).mapColor(MapColor.COLOR_PURPLE)
+            ofFullCopy(LIGHT_BLUE_NETHERSHROOM).mapColor(MapColor.COLOR_PURPLE)
         )
     ).cutout()
     val PURPLE_NETHERSHROOM_BLOCK = register(
@@ -208,7 +212,7 @@ object DuskBlocks {
             purpleNethershroomSmoke,
             MobEffects.BLINDNESS,
             false,
-            ofFullCopy(BLUE_NETHERSHROOM_BLOCK).mapColor(PURPLE_NETHERSHROOM.defaultMapColor())
+            ofFullCopy(LIGHT_BLUE_NETHERSHROOM_BLOCK).mapColor(PURPLE_NETHERSHROOM.defaultMapColor())
         )
     )
     val NETHERSHROOM_STEM =
@@ -284,7 +288,7 @@ object DuskBlocks {
     val POCKETPOISON_BLOCK = registerNoItem(
         "pocketpoison",
         PocketpoisonBlock(
-            Properties.of().mapColor(BLUE_NETHERSHROOM.defaultMapColor()).sound(SoundType.GLASS)
+            Properties.of().mapColor(LIGHT_BLUE_NETHERSHROOM.defaultMapColor()).sound(SoundType.GLASS)
                 .instrument(NoteBlockInstrument.HAT).strength(1f, 0.0f).isRedstoneConductor(Blocks::never)
                 .pushReaction(PushReaction.DESTROY)
         )

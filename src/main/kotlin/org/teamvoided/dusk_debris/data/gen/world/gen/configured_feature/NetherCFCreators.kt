@@ -226,22 +226,22 @@ object NetherCFCreators {
         val block = this.lookup(Registries.BLOCK)
 
         this.registerConfiguredFeature(
-            DuskConfiguredFeatures.BLUE_NETHERSHROOM,
+            DuskConfiguredFeatures.LIGHT_BLUE_NETHERSHROOM,
             Feature.SIMPLE_BLOCK,
             SimpleBlockConfiguration(
                 WeightedStateProvider(
                     SimpleWeightedRandomList.builder<BlockState>()
-                        .add(DuskBlocks.BLUE_NETHERSHROOM.defaultBlockState(), 24)
+                        .add(DuskBlocks.LIGHT_BLUE_NETHERSHROOM.defaultBlockState(), 24)
                         .add(DuskBlocks.PURPLE_NETHERSHROOM.defaultBlockState())
                 )
             )
         )
         this.registerConfiguredFeature(
-            DuskConfiguredFeatures.BLUE_NETHERSHROOM_PATCH,
+            DuskConfiguredFeatures.LIGHT_BLUE_NETHERSHROOM_PATCH,
             Feature.RANDOM_PATCH,
             FeatureUtils.simpleRandomPatchConfiguration(
                 64, PlacementUtils.inlinePlaced(
-                    configuredFeatures.getOrThrow(DuskConfiguredFeatures.BLUE_NETHERSHROOM),
+                    configuredFeatures.getOrThrow(DuskConfiguredFeatures.LIGHT_BLUE_NETHERSHROOM),
                     BlockPredicateFilter.forPredicate(
                         BlockPredicate.matchesTag(BlockTags.AIR)
                     )
@@ -249,7 +249,7 @@ object NetherCFCreators {
             )
         )
         this.registerConfiguredFeature(
-            DuskConfiguredFeatures.HUGE_BLUE_NETHERSHROOM,
+            DuskConfiguredFeatures.HUGE_LIGHT_BLUE_NETHERSHROOM,
             DuskFeatures.HUGE_BLUE_NETHERSHROOM,
             HugeNethershroomFeatureConfig(
                 DuskBlockTags.NETHERSHROOM_REPLACEABLE,
@@ -261,7 +261,7 @@ object NetherCFCreators {
                 ),
                 UniformInt.of(5, 10),
                 BlockStateProvider.simple(
-                    DuskBlocks.BLUE_NETHERSHROOM_BLOCK.defaultBlockState()
+                    DuskBlocks.LIGHT_BLUE_NETHERSHROOM_BLOCK.defaultBlockState()
                         .setValue(HugeMushroomBlock.UP, true)
                         .setValue(HugeMushroomBlock.DOWN, false)
                 ),
@@ -272,18 +272,18 @@ object NetherCFCreators {
             )
         )
         this.registerConfiguredFeature(
-            DuskConfiguredFeatures.LARGE_BLUE_NETHERSHROOM_PATCH,
+            DuskConfiguredFeatures.LARGE_LIGHT_BLUE_NETHERSHROOM_PATCH,
             Feature.RANDOM_PATCH,
             FeatureUtils.simpleRandomPatchConfiguration(
                 96, PlacementUtils.inlinePlaced<RandomFeatureConfiguration, Feature<RandomFeatureConfiguration>>(
                     Feature.RANDOM_SELECTOR, RandomFeatureConfiguration(
                         listOf(
                             WeightedPlacedFeature(
-                                placedFeatures.getOrThrow(DuskPlacedFeatures.HUGE_BLUE_NETHERSHROOM), 0.0001f
+                                placedFeatures.getOrThrow(DuskPlacedFeatures.HUGE_LIGHT_BLUE_NETHERSHROOM), 0.0001f
                             )
                         ),
                         PlacementUtils.inlinePlaced(
-                            configuredFeatures.getOrThrow(DuskConfiguredFeatures.BLUE_NETHERSHROOM),
+                            configuredFeatures.getOrThrow(DuskConfiguredFeatures.LIGHT_BLUE_NETHERSHROOM),
                             BlockPredicateFilter.forPredicate(
                                 BlockPredicate.matchesTag(BlockTags.AIR)
                             )
@@ -299,7 +299,7 @@ object NetherCFCreators {
                 WeightedStateProvider(
                     SimpleWeightedRandomList.builder<BlockState>()
                         .add(DuskBlocks.PURPLE_NETHERSHROOM.defaultBlockState(), 24)
-                        .add(DuskBlocks.BLUE_NETHERSHROOM.defaultBlockState())
+                        .add(DuskBlocks.LIGHT_BLUE_NETHERSHROOM.defaultBlockState())
                 )
             )
         )

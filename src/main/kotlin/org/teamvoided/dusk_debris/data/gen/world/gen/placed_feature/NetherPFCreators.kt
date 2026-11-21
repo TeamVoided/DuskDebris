@@ -151,8 +151,8 @@ object NetherPFCreators {
 
     private fun BootstrapContext<PlacedFeature>.nethershrooms() {
         this.register(
-            DuskPlacedFeatures.HUGE_BLUE_NETHERSHROOM,
-            DuskConfiguredFeatures.HUGE_BLUE_NETHERSHROOM,
+            DuskPlacedFeatures.HUGE_LIGHT_BLUE_NETHERSHROOM,
+            DuskConfiguredFeatures.HUGE_LIGHT_BLUE_NETHERSHROOM,
             BlockPredicateFilter.forPredicate(
                 BlockPredicate.matchesTag(DuskBlockTags.NETHERSHROOM_GROWABLE_ON)
             )
@@ -166,13 +166,13 @@ object NetherPFCreators {
         )
 
         this.registerNethershroomPlacement(
-            DuskPlacedFeatures.BLUE_NETHERSHROOM_PATCH,
-            DuskConfiguredFeatures.BLUE_NETHERSHROOM_PATCH,
+            DuskPlacedFeatures.LIGHT_BLUE_NETHERSHROOM_PATCH,
+            DuskConfiguredFeatures.LIGHT_BLUE_NETHERSHROOM_PATCH,
             RarityFilter.onAverageOnceEvery(7),
         )
         this.registerNethershroomPlacement(
-            DuskPlacedFeatures.WARPED_BLUE_NETHERSHROOM_PATCH,
-            DuskConfiguredFeatures.LARGE_BLUE_NETHERSHROOM_PATCH,
+            DuskPlacedFeatures.WARPED_LIGHT_BLUE_NETHERSHROOM_PATCH,
+            DuskConfiguredFeatures.LARGE_LIGHT_BLUE_NETHERSHROOM_PATCH,
             CountPlacement.of(1),
         )
         this.registerNethershroomPlacement(

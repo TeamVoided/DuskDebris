@@ -10,7 +10,7 @@ import net.minecraft.world.level.Level
 import org.teamvoided.dusk_debris.entity.throwable_bomb.NethershroomThrowableEntity
 import org.teamvoided.dusk_debris.init.DuskBlocks
 import org.teamvoided.dusk_debris.init.DuskEntities
-import org.teamvoided.dusk_debris.util.blueNethershroomSmoke
+import org.teamvoided.dusk_debris.util.lightBlueNethershroomSmoke
 
 class PocketpoisonEntity : NethershroomThrowableEntity {
     constructor(entityType: EntityType<out PocketpoisonEntity>, world: Level) : super(entityType, world)
@@ -27,5 +27,5 @@ class PocketpoisonEntity : NethershroomThrowableEntity {
         return DuskBlocks.POCKETPOISON_BLOCK.asItem()
     }
 
-    override fun getTrailingParticle() = blueNethershroomSmoke
+    override fun getTrailingParticle() = lightBlueNethershroomSmoke
 }

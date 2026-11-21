@@ -32,9 +32,9 @@ object DuskPlacedFeatures {
     val WARPED_FOREST_FUNGI = nether("vegetation/warped_forest_huge_fungi")
     val WARPED_FLOURISH_FUNGI = nether("vegetation/warped_flourish_huge_fungi")
 
-    val HUGE_BLUE_NETHERSHROOM = nether("huge_blue_nethershroom")
-    val WARPED_BLUE_NETHERSHROOM_PATCH = nether("warped_blue_nethershroom_patch")
-    val BLUE_NETHERSHROOM_PATCH = nether("blue_nethershroom_patch")
+    val HUGE_LIGHT_BLUE_NETHERSHROOM = nether("huge_light_blue_nethershroom")
+    val WARPED_LIGHT_BLUE_NETHERSHROOM_PATCH = nether("warped_light_blue_nethershroom_patch")
+    val LIGHT_BLUE_NETHERSHROOM_PATCH = nether("light_blue_nethershroom_patch")
 
     val HUGE_PURPLE_NETHERSHROOM = nether("huge_purple_nethershroom")
     val CRIMSON_PURPLE_NETHERSHROOM_PATCH = nether("crimson_purple_nethershroom_patch")

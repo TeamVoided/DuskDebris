@@ -36,8 +36,8 @@ fun BlockModelGenerators.registerNethershroomStalk(block: Block) {
     val stalk: Variant = Variant.variant()
         .with(VariantProperties.MODEL, ModelTemplates.CROSS.createWithSuffix(block, "_stem", stemTex, this.modelOutput))
     if ((block as NethershroomStalkBlock).down) {
-        shroom.with(VariantProperties.Y_ROT, Rotation.R180)
-        stalk.with(VariantProperties.Y_ROT, Rotation.R180)
+        shroom.with(VariantProperties.X_ROT, Rotation.R180)
+        stalk.with(VariantProperties.X_ROT, Rotation.R180)
     }
 
     this.blockStateOutput.accept(

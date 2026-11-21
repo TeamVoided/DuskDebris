@@ -64,7 +64,7 @@ val cypressHangingSignId: ResourceLocation = DuskDebris.id("entity/signs/hanging
 val sequoiaSignId: ResourceLocation = DuskDebris.id("entity/signs/sequoia")
 val sequoiaHangingSignId: ResourceLocation = DuskDebris.id("entity/signs/hanging/sequoia")
 
-val blueNethershroomSmoke = NethershroomSporeParticleEffect(0x39A2DB)
+val lightBlueNethershroomSmoke = NethershroomSporeParticleEffect(0x39A2DB)
 val purpleNethershroomSmoke = NethershroomSporeParticleEffect(0x573AD8)
 val smokebombSmoke = NethershroomSporeParticleEffect(0x7F7F7F)
 val gunpowderBarrelColor = 0xF7C53B

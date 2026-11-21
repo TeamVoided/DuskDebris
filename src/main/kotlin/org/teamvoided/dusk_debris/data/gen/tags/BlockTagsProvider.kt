@@ -59,7 +59,7 @@ class BlockTagsProvider(output: FabricDataOutput, registriesFuture: CompletableF
             .forceAddTag(BlockTags.REPLACEABLE)
             .forceAddTag(BlockTags.REPLACEABLE_BY_TREES)
             .forceAddTag(BlockTags.WART_BLOCKS)
-            .add(DuskBlocks.BLUE_NETHERSHROOM_BLOCK)
+            .add(DuskBlocks.LIGHT_BLUE_NETHERSHROOM_BLOCK)
             .add(DuskBlocks.PURPLE_NETHERSHROOM_BLOCK)
             .add(Blocks.WEEPING_VINES_PLANT)
             .add(Blocks.WEEPING_VINES)
@@ -172,7 +172,7 @@ class BlockTagsProvider(output: FabricDataOutput, registriesFuture: CompletableF
 
     private fun vanillaTags() {
         getOrCreateTagBuilder(BlockTags.REPLACEABLE_BY_TREES)
-            .add(DuskBlocks.BLUE_NETHERSHROOM)
+            .add(DuskBlocks.LIGHT_BLUE_NETHERSHROOM)
             .add(DuskBlocks.PURPLE_NETHERSHROOM)
 
         getOrCreateTagBuilder(BlockTags.LOGS)

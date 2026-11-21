@@ -1,7 +1,6 @@
 package org.teamvoided.dusk_debris.block
 
 import com.mojang.serialization.MapCodec
-import net.minecraft.Util
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.server.level.ServerLevel
@@ -22,10 +21,7 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty
 import net.minecraft.world.phys.shapes.CollisionContext
 import net.minecraft.world.phys.shapes.Shapes
 import net.minecraft.world.phys.shapes.VoxelShape
-import org.teamvoided.dusk_debris.util.block
-import org.teamvoided.dusk_debris.util.rotateY
 import org.teamvoided.dusk_debris.util.symmetricalBoxY
-import java.util.function.BiFunction
 
 
 class NethershroomStalkBlock(val down: Boolean, settings: Properties) : BushBlock(settings), BonemealableBlock {
@@ -42,6 +38,11 @@ class NethershroomStalkBlock(val down: Boolean, settings: Properties) : BushBloc
 
     override fun mayPlaceOn(blockState: BlockState, blockGetter: BlockGetter, blockPos: BlockPos): Boolean {
         return blockState.`is`(this) || blockState.isFaceSturdy(blockGetter, blockPos, direction())
+    }
+
+    override fun canSurvive(blockState: BlockState, levelReader: LevelReader, blockPos: BlockPos): Boolean {
+        val blockPos2 = blockPos.relative(direction())
+        return this.mayPlaceOn(levelReader.getBlockState(blockPos2), levelReader, blockPos2)
     }
 
     override fun updateShape(

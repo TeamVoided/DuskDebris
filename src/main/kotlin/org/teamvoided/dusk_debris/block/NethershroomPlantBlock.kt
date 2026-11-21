@@ -147,7 +147,7 @@ class NethershroomPlantBlock(
     companion object {
         val CODEC: MapCodec<NethershroomPlantBlock> = simpleCodec { settings: Properties ->
             NethershroomPlantBlock(
-                DuskConfiguredFeatures.HUGE_BLUE_NETHERSHROOM,
+                DuskConfiguredFeatures.EMPTY,
                 NethershroomSporeParticleEffect(0xffffff),
                 MobEffects.POISON,
                 false,
