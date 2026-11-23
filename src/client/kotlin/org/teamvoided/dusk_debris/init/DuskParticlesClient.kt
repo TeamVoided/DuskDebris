@@ -44,6 +44,8 @@ object DuskParticlesClient {
 
         ins.register(DuskParticles.FLASH, FlashParticle::Factory)
         ins.register(DuskParticles.RISING_EMBER, RisingEmberParticle::Factory)
+        ins.register(DuskParticles.BRIMCHUTE, BrimchuteParticle::Factory)
+        ins.register(DuskParticles.BRIMCHUTE_SMALL, BrimchuteParticle::SmallFactory)
 
         ins.register(DuskParticles.SMALL_PURPLE_BUBBLE_CUBE, BubbleCubeParticle::SmallFactory)
         ins.register(DuskParticles.PURPLE_BIOME_BUBBLE, BiomeBubbleParticle::Factory)

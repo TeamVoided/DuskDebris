@@ -23,6 +23,9 @@ object DuskBlockTags {
     val HUGE_FUNGUS_STOPS = nether("huge_fungus/stops")
     val HUGE_FUNGUS_STOPS_WITH_WARTS = nether("huge_fungus/stops_with_warts")
     val HUGE_FUNGUS_STEM_REPLACEABLE = nether("huge_fungus/stem_replaceable")
+    val BRIMCHUTES = nether("brimchutes")
+    val BRIMCHUTE_LIGHTERS = nether("brimchute_lighters")
+    val BRIMCHUTES_PLACE_ON = nether("brimchutes_place_on")
 
 
     val GUNPOWDER_CONNECTS_TO = create("gunpowder_connects_to")

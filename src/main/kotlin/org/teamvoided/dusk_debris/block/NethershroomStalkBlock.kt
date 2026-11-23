@@ -14,6 +14,7 @@ import net.minecraft.world.level.LevelReader
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.BonemealableBlock
 import net.minecraft.world.level.block.BushBlock
+import net.minecraft.world.level.block.MultifaceBlock
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.block.state.StateDefinition
 import net.minecraft.world.level.block.state.properties.BlockStateProperties
@@ -21,11 +22,12 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty
 import net.minecraft.world.phys.shapes.CollisionContext
 import net.minecraft.world.phys.shapes.Shapes
 import net.minecraft.world.phys.shapes.VoxelShape
+import org.teamvoided.dusk_debris.block.not_blocks.DuskProperties
 import org.teamvoided.dusk_debris.util.symmetricalBoxY
 
-
-class NethershroomStalkBlock(val down: Boolean, settings: Properties) : BushBlock(settings), BonemealableBlock {
-    override fun codec(): MapCodec<out BushBlock> = CODEC
+//HangingMossBlock, do override?
+class NethershroomStalkBlock(val down: Boolean, settings: Properties) : Block(settings), BonemealableBlock {
+    override fun codec(): MapCodec<out Block> = CODEC
 
     init {
         registerDefaultState(stateDefinition.any().setValue(SHROOM, true))
@@ -36,13 +38,12 @@ class NethershroomStalkBlock(val down: Boolean, settings: Properties) : BushBloc
         builder.add(SHROOM)
     }
 
-    override fun mayPlaceOn(blockState: BlockState, blockGetter: BlockGetter, blockPos: BlockPos): Boolean {
-        return blockState.`is`(this) || blockState.isFaceSturdy(blockGetter, blockPos, direction())
-    }
-
-    override fun canSurvive(blockState: BlockState, levelReader: LevelReader, blockPos: BlockPos): Boolean {
-        val blockPos2 = blockPos.relative(direction())
-        return this.mayPlaceOn(levelReader.getBlockState(blockPos2), levelReader, blockPos2)
+    override fun propagatesSkylightDown(blockState: BlockState, blockGetter: BlockGetter, blockPos: BlockPos): Boolean = true
+    override fun canSurvive(state: BlockState, level: LevelReader, pos: BlockPos): Boolean = canStayAtPosition(level, pos)
+    private fun canStayAtPosition(level: BlockGetter, pos: BlockPos): Boolean {
+        val neighbourPos = pos.relative(direction())
+        val blockState = level.getBlockState(neighbourPos)
+        return MultifaceBlock.canAttachTo(level, direction(), neighbourPos, blockState) || blockState.`is`(this)
     }
 
     override fun updateShape(
@@ -80,7 +81,7 @@ class NethershroomStalkBlock(val down: Boolean, settings: Properties) : BushBloc
         if (entity.isSuppressingBounce) {
             super.updateEntityAfterFallOn(blockGetter, entity)
         } else {
-            this.bounceUp(entity)
+            bounceUp(entity)
         }
     }
 
@@ -129,10 +130,8 @@ class NethershroomStalkBlock(val down: Boolean, settings: Properties) : BushBloc
         state: BlockState
     ): Boolean {
         val growPos = getTip(level, pos).relative(direction())
-        return this.canGrowInto(level.getBlockState(growPos)) && !level.isOutsideBuildHeight(growPos)
+        return canGrowInto(level.getBlockState(growPos)) && !level.isOutsideBuildHeight(growPos)
     }
-
-    private fun canGrowInto(state: BlockState): Boolean = state.isAir
 
     override fun isBonemealSuccess(
         level: Level,
@@ -153,6 +152,8 @@ class NethershroomStalkBlock(val down: Boolean, settings: Properties) : BushBloc
         }
     }
 
+    private fun canGrowInto(state: BlockState): Boolean = state.isAir
+
     fun getTip(level: BlockGetter, pos: BlockPos): BlockPos {
         val forwardPos = pos.mutable()
 
@@ -168,8 +169,8 @@ class NethershroomStalkBlock(val down: Boolean, settings: Properties) : BushBloc
     private fun direction(): Direction = if (down) Direction.DOWN else Direction.UP
 
     companion object {
-        val CODEC: MapCodec<out BushBlock> = simpleCodec { NethershroomStalkBlock(false, it) }
-        val SHROOM: BooleanProperty = BlockStateProperties.SHORT
+        val CODEC: MapCodec<out Block> = simpleCodec { NethershroomStalkBlock(false, it) }
+        val SHROOM: BooleanProperty = DuskProperties.TIP
 
         val STALK_SHAPE: VoxelShape = symmetricalBoxY(6.0, 0.0, 16.0)
         val SHROOM_SHAPE: VoxelShape = symmetricalBoxY(4.0, 12.0, 16.0)

@@ -95,6 +95,17 @@ class BlockTagsProvider(output: FabricDataOutput, registriesFuture: CompletableF
             .add(Blocks.TWISTING_VINES)
             .add(Blocks.CRIMSON_FUNGUS)
             .add(Blocks.WARPED_FUNGUS)
+        getOrCreateTagBuilder(DuskBlockTags.BRIMCHUTES)
+        getOrCreateTagBuilder(DuskBlockTags.BRIMCHUTE_LIGHTERS)
+            .add(Blocks.MAGMA_BLOCK)
+            .add(Blocks.LAVA)
+            .add(Blocks.LAVA_CAULDRON)
+        getOrCreateTagBuilder(DuskBlockTags.BRIMCHUTES_PLACE_ON)
+            .forceAddTag(DuskBlockTags.BRIMCHUTES)
+            .forceAddTag(BlockTags.BASE_STONE_NETHER)
+            .forceAddTag(BlockTags.SOUL_FIRE_BASE_BLOCKS)
+            .forceAddTag(BlockTags.NYLIUM)
+            .add(Blocks.MAGMA_BLOCK)
 
 
         //getOrCreateTagBuilder(DuskBlockTags.FAN)

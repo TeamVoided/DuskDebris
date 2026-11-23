@@ -1,18 +1,14 @@
 package org.teamvoided.dusk_debris.util.model_helper
 
-import net.minecraft.core.Direction
+import com.mojang.datafixers.util.Either
 import net.minecraft.data.models.BlockModelGenerators
-import net.minecraft.data.models.blockstates.Condition
-import net.minecraft.data.models.blockstates.MultiPartGenerator
-import net.minecraft.data.models.blockstates.MultiVariantGenerator
-import net.minecraft.data.models.blockstates.PropertyDispatch
-import net.minecraft.data.models.blockstates.Variant
-import net.minecraft.data.models.blockstates.VariantProperties
+import net.minecraft.data.models.blockstates.*
 import net.minecraft.data.models.blockstates.VariantProperties.Rotation
 import net.minecraft.data.models.model.ModelTemplates
 import net.minecraft.data.models.model.TextureMapping
 import net.minecraft.data.models.model.TextureSlot
 import net.minecraft.data.models.model.TexturedModel
+import net.minecraft.resources.ResourceLocation
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.state.properties.BlockStateProperties
 import org.teamvoided.dusk_debris.DuskDebris.id
@@ -31,12 +27,14 @@ fun BlockModelGenerators.registerNethershroomStalk(block: Block) {
         .put(TextureSlot.PLANT, TextureMapping.getBlockTexture(block))
         .put(TextureSlot.PARTICLE, TextureMapping.getItemTexture(block.asItem()))
 
-    val shroom: Variant = Variant.variant()
-        .with(VariantProperties.MODEL, DuskModels.NETHERSHROOM_STALK.create(block, shroomTex, this.modelOutput))
+    val isDown = (block as NethershroomStalkBlock).down
+    val shroom: List<Variant> = createRotatedVariantsWithRotation(
+        DuskModels.NETHERSHROOM_STALK.create(block, shroomTex, this.modelOutput),
+        isDown
+    )
     val stalk: Variant = Variant.variant()
         .with(VariantProperties.MODEL, ModelTemplates.CROSS.createWithSuffix(block, "_stem", stemTex, this.modelOutput))
-    if ((block as NethershroomStalkBlock).down) {
-        shroom.with(VariantProperties.X_ROT, Rotation.R180)
+    if (isDown) {
         stalk.with(VariantProperties.X_ROT, Rotation.R180)
     }
 
@@ -44,6 +42,22 @@ fun BlockModelGenerators.registerNethershroomStalk(block: Block) {
         MultiVariantGenerator.multiVariant(block)
             .with(PropertyDispatch.property(NethershroomStalkBlock.SHROOM).select(true, shroom).select(false, stalk))
     )
+}
+
+
+private fun createRotatedVariantsWithRotation(resourceLocation: ResourceLocation, boolean: Boolean): List<Variant> {
+    val list = mutableListOf(
+        Variant.variant().with(VariantProperties.MODEL, resourceLocation),
+        Variant.variant().with(VariantProperties.MODEL, resourceLocation).with(VariantProperties.Y_ROT, Rotation.R90),
+        Variant.variant().with(VariantProperties.MODEL, resourceLocation).with(VariantProperties.Y_ROT, Rotation.R180),
+        Variant.variant().with(VariantProperties.MODEL, resourceLocation).with(VariantProperties.Y_ROT, Rotation.R270),
+    )
+    if (boolean) {
+        list.forEachIndexed { idx, variant ->
+            list[idx] = variant.with(VariantProperties.X_ROT, Rotation.R180)
+        }
+    }
+    return list
 }
 
 fun BlockModelGenerators.registerNethershroom(block: Block) {

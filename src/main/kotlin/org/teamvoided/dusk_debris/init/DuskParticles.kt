@@ -66,6 +66,8 @@ object DuskParticles {
 
     val SPARK = register("spark")
     val RISING_EMBER = register("rising_ember")
+    val BRIMCHUTE = register("brimchute")
+    val BRIMCHUTE_SMALL = register("brimchute_small")
 
     val COSMOS = register("cosmos")
     val ENTITY_TEST = register("entity_test", EntityTestParticleEffect.CODEC, EntityTestParticleEffect.PACKET_CODEC)

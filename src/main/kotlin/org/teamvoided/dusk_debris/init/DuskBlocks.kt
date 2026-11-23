@@ -1,7 +1,7 @@
 package org.teamvoided.dusk_debris.init
 
 import net.fabricmc.fabric.api.registry.StrippableBlockRegistry
-import net.minecraft.block.BogMudBlock
+import org.teamvoided.dusk_debris.block.BogMudBlock
 import net.minecraft.core.Registry
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.sounds.SoundEvents

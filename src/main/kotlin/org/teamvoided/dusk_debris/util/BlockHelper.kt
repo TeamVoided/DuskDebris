@@ -3,7 +3,6 @@ package org.teamvoided.dusk_debris.util
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.particles.ParticleOptions
-import net.minecraft.core.particles.ParticleTypes
 import net.minecraft.util.RandomSource
 import net.minecraft.world.level.Level
 
@@ -25,5 +24,26 @@ fun addFaceParticle(
         vx,
         vy,
         vz
+    )
+}
+
+fun addFaceParticleSpecialVelocity(
+    level: Level,
+    pos: BlockPos,
+    direction: Direction,
+    random: RandomSource,
+    particle: ParticleOptions,
+    dirVel: Double,
+    otherVelRandom: Double,
+) {
+    return addFaceParticle(
+        level,
+        pos,
+        direction,
+        random,
+        particle,
+        if (direction.stepX == 0) (random.nextDouble() * otherVelRandom) - otherVelRandom else dirVel * direction.stepX,
+        if (direction.stepY == 0) (random.nextDouble() * otherVelRandom) - otherVelRandom else dirVel * direction.stepY,
+        if (direction.stepZ == 0) (random.nextDouble() * otherVelRandom) - otherVelRandom else dirVel * direction.stepZ
     )
 }
