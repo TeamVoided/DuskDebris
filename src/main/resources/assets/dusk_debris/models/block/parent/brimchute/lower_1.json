@@ -2,11 +2,13 @@
 	"format_version": "1.9.0",
 	"credit": "Made with Blockbench",
 	"parent": "block/block",
+	"texture": {
+		"particle": "#plant"
+	},
 	"elements": [
 		{
 			"from": [5, 0, 5],
 			"to": [11, 8, 11],
-			"color": 2,
 			"faces": {
 				"north": {"uv": [9, 8, 15, 16], "texture": "#side"},
 				"east": {"uv": [9, 8, 15, 16], "texture": "#side"},

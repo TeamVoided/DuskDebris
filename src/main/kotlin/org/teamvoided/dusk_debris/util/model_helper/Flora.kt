@@ -1,21 +1,22 @@
 package org.teamvoided.dusk_debris.util.model_helper
 
-import com.mojang.datafixers.util.Either
 import net.minecraft.data.models.BlockModelGenerators
 import net.minecraft.data.models.blockstates.*
 import net.minecraft.data.models.blockstates.VariantProperties.Rotation
-import net.minecraft.data.models.model.ModelTemplates
-import net.minecraft.data.models.model.TextureMapping
-import net.minecraft.data.models.model.TextureSlot
-import net.minecraft.data.models.model.TexturedModel
+import net.minecraft.data.models.model.*
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.world.level.block.Block
+import net.minecraft.world.level.block.Blocks
+import net.minecraft.world.level.block.state.properties.BambooLeaves
 import net.minecraft.world.level.block.state.properties.BlockStateProperties
 import org.teamvoided.dusk_debris.DuskDebris.id
 import org.teamvoided.dusk_debris.block.NethershroomPlantBlock
 import org.teamvoided.dusk_debris.block.NethershroomStalkBlock
 import org.teamvoided.dusk_debris.data.gen.providers.models.helpers.DuskModels
 import org.teamvoided.dusk_debris.util.model
+import java.util.function.IntFunction
+import java.util.stream.Collectors
+import java.util.stream.IntStream
 
 fun BlockModelGenerators.registerNethershroomStalk(block: Block) {
     this.skipAutoItemBlock(block)
@@ -140,4 +141,38 @@ fun BlockModelGenerators.registerNethershroomBlock(nethershroomBlock: Block) {
             this.modelOutput
         )
     )
+}
+
+private fun BlockModelGenerators.brimchutePlant(block: Block) {
+    this.skipAutoItemBlock(Blocks.BAMBOO)
+    this.blockStateOutput
+        .accept(
+            MultiPartGenerator.multiPart(Blocks.BAMBOO)
+                .with(Condition.condition().term(BlockStateProperties.AGE_1, 0), createBambooModels(0))
+                .with(Condition.condition().term(BlockStateProperties.AGE_1, 1), createBambooModels(1))
+                .with(
+                    Condition.condition().term(BlockStateProperties.BAMBOO_LEAVES, BambooLeaves.SMALL),
+                    Variant.variant().with(
+                        VariantProperties.MODEL,
+                        ModelLocationUtils.getModelLocation(Blocks.BAMBOO, "_small_leaves")
+                    )
+                )
+                .with(
+                    Condition.condition().term(BlockStateProperties.BAMBOO_LEAVES, BambooLeaves.LARGE),
+                    Variant.variant().with(
+                        VariantProperties.MODEL,
+                        ModelLocationUtils.getModelLocation(Blocks.BAMBOO, "_large_leaves")
+                    )
+                )
+        )
+}
+
+fun BlockModelGenerators.createBrimchuteModels(block: Block, isUpper: Boolean): MutableList<Variant> {
+    val string = if (isUpper) "_upper" else "_lower"
+    return IntStream.range(1, 5).mapToObj(IntFunction { ix: Int ->
+        Variant.variant().with(
+            VariantProperties.MODEL,
+            ModelLocationUtils.getModelLocation(block, "_$ix$string")
+        )
+    }).collect(Collectors.toList())
 }
