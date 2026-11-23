@@ -10,6 +10,7 @@ import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.block.state.properties.BambooLeaves
 import net.minecraft.world.level.block.state.properties.BlockStateProperties
 import org.teamvoided.dusk_debris.DuskDebris.id
+import org.teamvoided.dusk_debris.block.BrimchutePlantBlock
 import org.teamvoided.dusk_debris.block.NethershroomPlantBlock
 import org.teamvoided.dusk_debris.block.NethershroomStalkBlock
 import org.teamvoided.dusk_debris.data.gen.providers.models.helpers.DuskModels
@@ -143,36 +144,55 @@ fun BlockModelGenerators.registerNethershroomBlock(nethershroomBlock: Block) {
     )
 }
 
-private fun BlockModelGenerators.brimchutePlant(block: Block) {
-    this.skipAutoItemBlock(Blocks.BAMBOO)
-    this.blockStateOutput
-        .accept(
-            MultiPartGenerator.multiPart(Blocks.BAMBOO)
-                .with(Condition.condition().term(BlockStateProperties.AGE_1, 0), createBambooModels(0))
-                .with(Condition.condition().term(BlockStateProperties.AGE_1, 1), createBambooModels(1))
-                .with(
-                    Condition.condition().term(BlockStateProperties.BAMBOO_LEAVES, BambooLeaves.SMALL),
-                    Variant.variant().with(
-                        VariantProperties.MODEL,
-                        ModelLocationUtils.getModelLocation(Blocks.BAMBOO, "_small_leaves")
-                    )
+fun BlockModelGenerators.brimchutePlant(block: Block) {
+    this.skipAutoItemBlock(block)
+    this.createSimpleFlatItemModel(block.asItem())
+
+    val endTex = TextureMapping().put(TextureSlot.END, block.model("_end"))
+    val fullTex = endTex.put(TextureSlot.SIDE, block.model())
+    val fullLitTex =
+        TextureMapping().put(TextureSlot.END, block.model("_end_lit")).put(TextureSlot.SIDE, block.model("_lit"))
+    this.blockStateOutput.accept(
+        MultiPartGenerator.multiPart(block)
+            .with(
+                Condition.condition().term(BrimchutePlantBlock.LIT, false),
+                createBrimchuteModels(block, fullTex, false, false)
+            )
+            .with(
+                Condition.condition().term(BrimchutePlantBlock.LIT, false).term(BrimchutePlantBlock.TIP, true),
+                createBrimchuteModels(block, fullTex, true, false)
+            )
+            .with(
+                Condition.condition().term(BrimchutePlantBlock.LIT, true),
+                createBrimchuteModels(block, fullLitTex, false, true)
+            )
+            .with(
+                Condition.condition().term(BrimchutePlantBlock.LIT, true).term(BrimchutePlantBlock.TIP, true),
+                createBrimchuteModels(block, fullLitTex, true, true)
+            )
+            .with(
+                Condition.condition().term(BrimchutePlantBlock.TIP, false),
+                Variant.variant().with(
+                    VariantProperties.MODEL,
+                    DuskModels.BRIMCHUTE_PLANT_CAP.create(block, endTex, this.modelOutput)
                 )
-                .with(
-                    Condition.condition().term(BlockStateProperties.BAMBOO_LEAVES, BambooLeaves.LARGE),
-                    Variant.variant().with(
-                        VariantProperties.MODEL,
-                        ModelLocationUtils.getModelLocation(Blocks.BAMBOO, "_large_leaves")
-                    )
-                )
-        )
+            )
+        //may add leaves?
+    )
+    //TODO("FIX PLEASE IT NO WORK")
 }
 
-fun BlockModelGenerators.createBrimchuteModels(block: Block, isUpper: Boolean): MutableList<Variant> {
-    val string = if (isUpper) "_upper" else "_lower"
-    return IntStream.range(1, 5).mapToObj(IntFunction { ix: Int ->
+private fun BlockModelGenerators.createBrimchuteModels(
+    block: Block,
+    texture: TextureMapping,
+    isUpper: Boolean,
+    isLit: Boolean,
+): MutableList<Variant> {
+    return IntStream.range(0, 4).mapToObj(IntFunction { ix: Int ->
         Variant.variant().with(
             VariantProperties.MODEL,
-            ModelLocationUtils.getModelLocation(block, "_$ix$string")
+            DuskModels.BRIMCHUTE_PLANT_2D[if (isUpper) 1 else 0][ix]
+                .createWithSuffix(block, if (isLit) "_lit" else "", texture, this.modelOutput)
         )
     }).collect(Collectors.toList())
 }

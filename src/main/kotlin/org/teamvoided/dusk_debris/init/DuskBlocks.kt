@@ -1,7 +1,7 @@
 package org.teamvoided.dusk_debris.init
 
 import net.fabricmc.fabric.api.registry.StrippableBlockRegistry
-import org.teamvoided.dusk_debris.block.BogMudBlock
+import net.minecraft.core.BlockPos
 import net.minecraft.core.Registry
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.sounds.SoundEvents
@@ -10,12 +10,15 @@ import net.minecraft.world.effect.MobEffects
 import net.minecraft.world.item.BlockItem
 import net.minecraft.world.item.DoubleHighBlockItem
 import net.minecraft.world.item.Item
+import net.minecraft.world.level.BlockGetter
 import net.minecraft.world.level.block.*
 import net.minecraft.world.level.block.Blocks.*
 import net.minecraft.world.level.block.WeatheringCopper.WeatherState
 import net.minecraft.world.level.block.grower.TreeGrower
+import net.minecraft.world.level.block.state.BlockBehaviour
 import net.minecraft.world.level.block.state.BlockBehaviour.Properties
 import net.minecraft.world.level.block.state.BlockBehaviour.Properties.ofFullCopy
+import net.minecraft.world.level.block.state.BlockBehaviour.StatePredicate
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument
 import net.minecraft.world.level.material.MapColor
@@ -155,7 +158,7 @@ object DuskBlocks {
         SoulVesselBlock(ofFullCopy(PALE_SOUL_LANTERN).sound(vesselBlockSound))
     ).cutout()
 
-    val TAINTED_FUNGUS = register(
+    val TAINTED_FUNGUS: Block = register(
         "tainted_fungus",
         FungusBlock(
             DuskConfiguredFeatures.EMPTY,
@@ -163,8 +166,8 @@ object DuskBlocks {
             ofFullCopy(WARPED_FUNGUS).mapColor(MapColor.COLOR_PURPLE)
         )
     ).cutout()
-    val POTTED_TAINTED_FUNGUS = register("potted_tainted_fungus", flowerPot(TAINTED_FUNGUS)).cutout()
-    val RED_NETHERSHROOM = register(
+    val POTTED_TAINTED_FUNGUS: Block = registerNoItem("potted_tainted_fungus", flowerPot(TAINTED_FUNGUS)).cutout()
+    val RED_NETHERSHROOM: Block = register(
         "red_nethershroom",
         NethershroomStalkBlock(
             false,
@@ -172,11 +175,11 @@ object DuskBlocks {
                 .pushReaction(PushReaction.DESTROY)
         )
     ).cutout()
-    val BLUE_NETHERSHROOM = register(
+    val BLUE_NETHERSHROOM: Block = register(
         "blue_nethershroom",
         NethershroomStalkBlock(true, ofFullCopy(RED_NETHERSHROOM).mapColor(MapColor.COLOR_BLUE))
     ).cutout()
-    val LIGHT_BLUE_NETHERSHROOM = register(
+    val LIGHT_BLUE_NETHERSHROOM: Block = register(
         "light_blue_nethershroom",
         NethershroomPlantBlock(
             DuskConfiguredFeatures.HUGE_LIGHT_BLUE_NETHERSHROOM,
@@ -186,7 +189,7 @@ object DuskBlocks {
             ofFullCopy(WARPED_FUNGUS).mapColor(MapColor.COLOR_LIGHT_BLUE).noCollission()
         )
     ).cutout()
-    val LIGHT_BLUE_NETHERSHROOM_BLOCK = register(
+    val LIGHT_BLUE_NETHERSHROOM_BLOCK: Block = register(
         "light_blue_nethershroom_block",
         NethershroomBlock(
             lightBlueNethershroomSmoke,
@@ -196,7 +199,7 @@ object DuskBlocks {
                 .sound(SoundType.NETHER_WOOD)
         )
     )
-    val PURPLE_NETHERSHROOM = register(
+    val PURPLE_NETHERSHROOM: Block = register(
         "purple_nethershroom",
         NethershroomPlantBlock(
             DuskConfiguredFeatures.HUGE_PURPLE_NETHERSHROOM,
@@ -206,7 +209,7 @@ object DuskBlocks {
             ofFullCopy(LIGHT_BLUE_NETHERSHROOM).mapColor(MapColor.COLOR_PURPLE)
         )
     ).cutout()
-    val PURPLE_NETHERSHROOM_BLOCK = register(
+    val PURPLE_NETHERSHROOM_BLOCK: Block = register(
         "purple_nethershroom_block",
         NethershroomBlock(
             purpleNethershroomSmoke,
@@ -215,8 +218,23 @@ object DuskBlocks {
             ofFullCopy(LIGHT_BLUE_NETHERSHROOM_BLOCK).mapColor(PURPLE_NETHERSHROOM.defaultMapColor())
         )
     )
-    val NETHERSHROOM_STEM =
+    val NETHERSHROOM_STEM: Block =
         register("nethershroom_stem", HugeMushroomBlock(ofFullCopy(MUSHROOM_STEM).sound(SoundType.NETHER_WOOD)))
+    val BRIMCHUTE: Block = register(//copy of bamboo but no instabreak or lava ignition
+        "brimchute",
+        BrimchutePlantBlock(
+            Properties.of().mapColor(MapColor.COLOR_GREEN).forceSolidOn().randomTicks().strength(1f)
+                .sound(SoundType.BAMBOO).noOcclusion().dynamicShape().offsetType(BlockBehaviour.OffsetType.XZ)
+                .pushReaction(PushReaction.DESTROY).isRedstoneConductor(Blocks::never)
+        )
+    )
+    val BRIMCHUTE_BLOCK: Block = register(//copy of bamboo block but no lava ignition
+        "brimchute_block",
+        BrimchutePlantBlock(
+            Properties.of().instrument(NoteBlockInstrument.BASS).strength(2f).sound(SoundType.BAMBOO_WOOD)
+        )
+    )
+
 
     val GUNPOWDER = register(
         "gunpowder",

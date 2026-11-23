@@ -18,6 +18,20 @@ data object DuskModels {
     val BRIMCHUTE_PLANT_UPPER_UH = brimchutePlant("upper_3")
     val BRIMCHUTE_PLANT_UPPER_LH = brimchutePlant("upper_4")
     val BRIMCHUTE_PLANT_CAP = parent("brimchute/cap", "_cap", TextureSlot.END)
+    val BRIMCHUTE_PLANT_2D: List<List<ModelTemplate>> = listOf(
+        listOf(
+            BRIMCHUTE_PLANT_LOWER_UB,
+            BRIMCHUTE_PLANT_LOWER_LB,
+            BRIMCHUTE_PLANT_LOWER_UH,
+            BRIMCHUTE_PLANT_LOWER_LH,
+        ),
+        listOf(
+            BRIMCHUTE_PLANT_UPPER_UB,
+            BRIMCHUTE_PLANT_UPPER_LB,
+            BRIMCHUTE_PLANT_UPPER_UH,
+            BRIMCHUTE_PLANT_UPPER_LH
+        )
+    )
 
 
     private fun brimchutePlant(name: String): ModelTemplate {

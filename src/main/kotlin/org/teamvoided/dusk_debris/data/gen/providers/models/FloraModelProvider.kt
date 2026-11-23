@@ -3,6 +3,7 @@ package org.teamvoided.dusk_debris.data.gen.providers.models
 import net.minecraft.data.models.BlockModelGenerators
 import net.minecraft.data.models.BlockModelGenerators.TintState
 import org.teamvoided.dusk_debris.init.DuskBlocks
+import org.teamvoided.dusk_debris.util.model_helper.brimchutePlant
 import org.teamvoided.dusk_debris.util.model_helper.registerNethershroom
 import org.teamvoided.dusk_debris.util.model_helper.registerNethershroomBlock
 import org.teamvoided.dusk_debris.util.model_helper.registerNethershroomStalk
@@ -21,5 +22,6 @@ object FloraModelProvider {
         this.registerNethershroomBlock(DuskBlocks.LIGHT_BLUE_NETHERSHROOM_BLOCK)
         this.registerNethershroomBlock(DuskBlocks.PURPLE_NETHERSHROOM_BLOCK)
         this.registerNethershroomBlock(DuskBlocks.NETHERSHROOM_STEM)
+        this.brimchutePlant(DuskBlocks.BRIMCHUTE)
     }
 }
