@@ -71,6 +71,10 @@ object DuskBlocks {
     val PURPLE_BUBBLE_BLOSSOM: Block = register(
         "purple_bubble_blossom", BubbleBlossomBlock(ofFullCopy(SPORE_BLOSSOM).randomTicks())
     ).cutout()
+    val COLDSHARD: Block = register(
+        "coldshard",
+        MemoryIceBlock(ofFullCopy(ICE).isValidSpawn(Blocks::never).isSuffocating(Blocks::never))
+    ).translucent()
 
     val MYTHROCK: Block = register("mythrock", Block(ofFullCopy(STONE)))
     val MYTHROCK_ARTERY: Block = register("mythrock_artery", MysticalStreamBlock(ofFullCopy(MYTHROCK)))

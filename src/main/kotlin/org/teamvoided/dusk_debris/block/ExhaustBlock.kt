@@ -375,7 +375,7 @@ class ExhaustBlock(settings: Properties) : SixWayFacingBlock(settings) {
 
     companion object {
         val POWERED: BooleanProperty = BlockStateProperties.POWERED
-        val ACTIVE: IntegerProperty = DuskProperties.ACTIVE_STATE_INT
+        val ACTIVE: IntegerProperty = DuskProperties.ACTIVITY
         val FACING: DirectionProperty = BlockStateProperties.FACING
         val SOURCE: EnumProperty<DirectionOrNullState> = DuskProperties.FACING_OR_NULL
         val AGE: IntegerProperty = BlockStateProperties.AGE_15

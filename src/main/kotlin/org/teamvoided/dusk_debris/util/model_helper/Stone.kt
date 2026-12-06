@@ -8,8 +8,10 @@ import net.minecraft.data.models.blockstates.VariantProperties
 import net.minecraft.data.models.model.*
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.world.level.block.Block
+import net.minecraft.world.level.block.Blocks
 import org.teamvoided.dusk_debris.block.DustFallsBlock
 import org.teamvoided.dusk_debris.block.DustLayerBlock
+import org.teamvoided.dusk_debris.block.MemoryIceBlock
 import org.teamvoided.dusk_debris.block.not_blocks.DuskProperties
 import org.teamvoided.dusk_debris.util.block
 import org.teamvoided.dusk_debris.util.model
@@ -26,6 +28,23 @@ fun BlockModelGenerators.registerActive(block: Block, activeSuffix: String = "_a
             BlockModelGenerators.createBooleanModelDispatch(DuskProperties.ACTIVE, identifier2, identifier)
         )
     )
+}
+
+fun BlockModelGenerators.registerColdshard(block: Block) {
+    val model = TexturedModel.CUBE.create(block, this.modelOutput)
+    val airModel = Blocks.AIR.model()
+    this.blockStateOutput.accept(
+        MultiVariantGenerator.multiVariant(block).with(
+        PropertyDispatch.property(MemoryIceBlock.MEMORY_STATE).generate {
+            Variant.variant().with(
+                VariantProperties.MODEL,
+                if (it == MemoryIceBlock.STATE_NORMAL)
+                    model
+                else
+                    airModel
+            )
+        }
+    ))
 }
 
 fun BlockModelGenerators.registerDust(block: Block, falls: Block, layer: Block) {

@@ -9,7 +9,7 @@ object DuskProperties {
     @kotlin.jvm.JvmField
     val ACTIVE: BooleanProperty = BooleanProperty.create("active")
 
-    val ACTIVE_STATE_INT: IntegerProperty = IntegerProperty.create("active_state_int", 0, 2)
+    val ACTIVITY: IntegerProperty = IntegerProperty.create("activity", 0, 2)
     val CHALICES: IntegerProperty = IntegerProperty.create("chalices", 1, 4)
     val DISTANCE_1_15: IntegerProperty = IntegerProperty.create("distance", 1, 15)
     val DISTANCE_0_14: IntegerProperty = IntegerProperty.create("distance", 0, 14)
