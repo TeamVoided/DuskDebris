@@ -23,5 +23,6 @@ object FloraModelProvider {
         this.registerNethershroomBlock(DuskBlocks.PURPLE_NETHERSHROOM_BLOCK)
         this.registerNethershroomBlock(DuskBlocks.NETHERSHROOM_STEM)
         this.brimchutePlant(DuskBlocks.BRIMCHUTE)
+        this.createTrivialCube(DuskBlocks.PRISPORDIAL_GROWTH_BLOCK)
     }
 }

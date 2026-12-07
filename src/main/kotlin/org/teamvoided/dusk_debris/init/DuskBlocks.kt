@@ -238,6 +238,14 @@ object DuskBlocks {
             Properties.of().instrument(NoteBlockInstrument.BASS).strength(2f).sound(SoundType.BAMBOO_WOOD)
         )
     )
+    val PRISPORDIAL_GROWTH_BLOCK: Block = register(
+        "prispordial_growth",
+        PrispordialGrowthBlock(
+            Properties.of().mapColor(MapColor.COLOR_PINK).strength(0.3f).sound(SoundType.CHERRY_LEAVES).noOcclusion()
+                .pushReaction(PushReaction.DESTROY).isValidSpawn(Blocks::never).isSuffocating(Blocks::never)
+                .isViewBlocking(Blocks::never).isRedstoneConductor(Blocks::never)
+        )
+    )
 
 
     val GUNPOWDER = register(
@@ -254,7 +262,7 @@ object DuskBlocks {
             4,
             gunpowderBarrelColor,
             Properties.of().mapColor(FIRE.defaultMapColor()).instrument(NoteBlockInstrument.BASS)
-                .strength(1f, 0.0f).sound(SoundType.WOOD).ignitedByLava().isRedstoneConductor(Blocks::never)
+                .strength(1f, 0f).sound(SoundType.WOOD).ignitedByLava().isRedstoneConductor(Blocks::never)
         )
     )
     val STRONGHOLD_GUNPOWDER_BARREL = register(
@@ -264,7 +272,7 @@ object DuskBlocks {
             24,
             gunpowderBarrelColor,
             Properties.of().mapColor(FIRE.defaultMapColor()).instrument(NoteBlockInstrument.BASS)
-                .strength(1.5f, 0.0f).sound(SoundType.WOOD).ignitedByLava().isRedstoneConductor(Blocks::never)
+                .strength(1.5f, 0f).sound(SoundType.WOOD).ignitedByLava().isRedstoneConductor(Blocks::never)
         )
     )
     val ANCIENT_BLACK_POWDER_BARREL = register(
@@ -274,7 +282,7 @@ object DuskBlocks {
             32,
             gunpowderBarrelBlueColor,
             Properties.of().mapColor(SOUL_FIRE.defaultMapColor())
-                .instrument(NoteBlockInstrument.BASS).strength(2f, 0.0f).sound(SoundType.WOOD).ignitedByLava()
+                .instrument(NoteBlockInstrument.BASS).strength(2f, 0f).sound(SoundType.WOOD).ignitedByLava()
                 .isRedstoneConductor(Blocks::never)
         )
     )
@@ -282,7 +290,7 @@ object DuskBlocks {
         "blunderbomb",
         BlunderbombBlock(
             Properties.of().mapColor(MapColor.FIRE).instrument(NoteBlockInstrument.HAT)
-                .strength(1f, 0.0f).sound(SoundType.GLASS).isRedstoneConductor(Blocks::never)
+                .strength(1f, 0f).sound(SoundType.GLASS).isRedstoneConductor(Blocks::never)
                 .pushReaction(PushReaction.DESTROY)
         )
     ).cutout()
@@ -290,7 +298,7 @@ object DuskBlocks {
         "firebomb",
         FirebombBlock(
             Properties.of().mapColor(MapColor.FIRE).instrument(NoteBlockInstrument.HAT)
-                .strength(1f, 0.0f).sound(SoundType.GLASS).isRedstoneConductor(Blocks::never)
+                .strength(1f, 0f).sound(SoundType.GLASS).isRedstoneConductor(Blocks::never)
                 .pushReaction(PushReaction.DESTROY).lightLevel { _: BlockState -> 8 }
         )
     ).cutout()
@@ -303,7 +311,7 @@ object DuskBlocks {
         "smokebomb",
         SmokebombBlock(
             Properties.of().mapColor(WHITE_STAINED_GLASS.defaultMapColor()).sound(SoundType.GLASS)
-                .instrument(NoteBlockInstrument.HAT).strength(1f, 0.0f).isRedstoneConductor(Blocks::never)
+                .instrument(NoteBlockInstrument.HAT).strength(1f, 0f).isRedstoneConductor(Blocks::never)
                 .pushReaction(PushReaction.DESTROY)
         )
     ).cutout()
@@ -311,7 +319,7 @@ object DuskBlocks {
         "pocketpoison",
         PocketpoisonBlock(
             Properties.of().mapColor(LIGHT_BLUE_NETHERSHROOM.defaultMapColor()).sound(SoundType.GLASS)
-                .instrument(NoteBlockInstrument.HAT).strength(1f, 0.0f).isRedstoneConductor(Blocks::never)
+                .instrument(NoteBlockInstrument.HAT).strength(1f, 0f).isRedstoneConductor(Blocks::never)
                 .pushReaction(PushReaction.DESTROY)
         )
     ).cutout()
@@ -319,7 +327,7 @@ object DuskBlocks {
         "blindbomb",
         BlindbombBlock(
             Properties.of().mapColor(PURPLE_NETHERSHROOM.defaultMapColor()).sound(SoundType.GLASS)
-                .instrument(NoteBlockInstrument.HAT).strength(1f, 0.0f).isRedstoneConductor(Blocks::never)
+                .instrument(NoteBlockInstrument.HAT).strength(1f, 0f).isRedstoneConductor(Blocks::never)
                 .pushReaction(PushReaction.DESTROY)
         )
     ).cutout()
@@ -344,24 +352,24 @@ object DuskBlocks {
 
     val TREACHEROUS_GOLD_BLOCK = register(
         "treacherous_gold_block", Block(
-            Properties.ofLegacyCopy(GOLD_BLOCK).strength(3.5f, 6.0f)
+            Properties.ofLegacyCopy(GOLD_BLOCK).strength(3.5f, 6f)
         )
     )
     val TARNISHED_GOLD_BLOCK = register(
         "tarnished_gold_block", Block(
             Properties.ofLegacyCopy(TREACHEROUS_GOLD_BLOCK).mapColor(MapColor.TERRACOTTA_YELLOW)
-                .strength(3.5f, 6.0f)
+                .strength(3.5f, 6f)
         )
     )
     val LOST_SILVER_BLOCK = register(
         "lost_silver_block", Block(
-            Properties.of().mapColor(MapColor.METAL).requiresCorrectToolForDrops().strength(3.5f, 6.0f)
+            Properties.of().mapColor(MapColor.METAL).requiresCorrectToolForDrops().strength(3.5f, 6f)
                 .sound(SoundType.METAL)
         )
     )
     val SUNKEN_BRONZE_BLOCK = register(
         "sunken_bronze_block", Block(
-            Properties.of().mapColor(MapColor.TERRACOTTA_BLACK).requiresCorrectToolForDrops().strength(3.5f, 6.0f)
+            Properties.of().mapColor(MapColor.TERRACOTTA_BLACK).requiresCorrectToolForDrops().strength(3.5f, 6f)
                 .sound(SoundType.METAL)
         )
     )
@@ -525,7 +533,7 @@ object DuskBlocks {
     val WAXED_OXIDIZED_COPPER_FAN = register(
         "waxed_oxidized_copper_fan", FanBlock(
             4,
-            Properties.of().mapColor(OXIDIZED_COPPER.defaultMapColor()).strength(3.0F, 6.0F)
+            Properties.of().mapColor(OXIDIZED_COPPER.defaultMapColor()).strength(3f, 6f)
                 .sound(SoundType.COPPER_BULB).requiresCorrectToolForDrops().isRedstoneConductor(Blocks::never)
         )
     )
@@ -601,7 +609,7 @@ object DuskBlocks {
         "cypress_wood",
         RotatedPillarBlock(
             Properties.of().mapColor(charredLogColor).instrument(NoteBlockInstrument.BASS)
-                .strength(2.0f)
+                .strength(2f)
                 .sound(SoundType.WOOD).ignitedByLava()
         )
     )
@@ -609,7 +617,7 @@ object DuskBlocks {
     val CYPRESS_PLANKS = register(
         "cypress_planks", Block(
             Properties.of().mapColor(MapColor.COLOR_RED).instrument(NoteBlockInstrument.BASS)
-                .strength(2.0f, 3.0f).sound(SoundType.WOOD).ignitedByLava()
+                .strength(2f, 3f).sound(SoundType.WOOD).ignitedByLava()
         )
     )
     val CYPRESS_STAIRS = register("cypress_stairs", legacyStair(CYPRESS_PLANKS))
@@ -620,14 +628,14 @@ object DuskBlocks {
             DuskBlockSetType.CYPRESS_BLOCK_SET_TYPE,
             Properties.of().mapColor(CYPRESS_PLANKS.defaultMapColor())
                 .instrument(NoteBlockInstrument.BASS)
-                .strength(3.0f).noOcclusion().pushReaction(PushReaction.DESTROY).ignitedByLava()
+                .strength(3f).noOcclusion().pushReaction(PushReaction.DESTROY).ignitedByLava()
         )
     ).cutout()
     val CYPRESS_TRAPDOOR = register(
         "cypress_trapdoor", TrapDoorBlock(
             DuskBlockSetType.CYPRESS_BLOCK_SET_TYPE,
             Properties.of().mapColor(charredPlanksColor).instrument(NoteBlockInstrument.BASS)
-                .strength(3.0f).noOcclusion().isValidSpawn(Blocks::never).ignitedByLava()
+                .strength(3f).noOcclusion().isValidSpawn(Blocks::never).ignitedByLava()
         )
     ).cutout()
     val CYPRESS_SIGN = registerNoItem(
@@ -636,7 +644,7 @@ object DuskBlocks {
             cypressSignId,
             DuskBlockSetType.CYPRESS_WOOD_TYPE,
             Properties.of().mapColor(charredPlanksColor).forceSolidOn().instrument(NoteBlockInstrument.BASS)
-                .noCollission().strength(1.0f).ignitedByLava()
+                .noCollission().strength(1f).ignitedByLava()
         )
     )
     val CYPRESS_WALL_SIGN = registerNoItem(
@@ -645,7 +653,7 @@ object DuskBlocks {
             cypressSignId,
             DuskBlockSetType.CYPRESS_WOOD_TYPE,
             Properties.of().mapColor(charredPlanksColor).forceSolidOn().instrument(NoteBlockInstrument.BASS)
-                .noCollission().strength(1.0f).dropsLike(CYPRESS_SIGN).ignitedByLava()
+                .noCollission().strength(1f).dropsLike(CYPRESS_SIGN).ignitedByLava()
         )
     )
     val CYPRESS_HANGING_SIGN = registerNoItem(
@@ -654,7 +662,7 @@ object DuskBlocks {
             cypressHangingSignId,
             DuskBlockSetType.CYPRESS_WOOD_TYPE,
             Properties.of().mapColor(charredLogColor).forceSolidOn().instrument(NoteBlockInstrument.BASS)
-                .noCollission().strength(1.0f).ignitedByLava()
+                .noCollission().strength(1f).ignitedByLava()
         )
     )
     val CYPRESS_WALL_HANGING_SIGN = registerNoItem(
@@ -663,7 +671,7 @@ object DuskBlocks {
             cypressHangingSignId,
             DuskBlockSetType.CYPRESS_WOOD_TYPE,
             Properties.of().mapColor(charredLogColor).forceSolidOn()
-                .instrument(NoteBlockInstrument.BASS).noCollission().strength(1.0f).ignitedByLava()
+                .instrument(NoteBlockInstrument.BASS).noCollission().strength(1f).ignitedByLava()
                 .dropsLike(OAK_HANGING_SIGN)
         )
     )
@@ -672,7 +680,7 @@ object DuskBlocks {
         "cypress_fence",
         FenceBlock(
             Properties.of().mapColor(charredPlanksColor)
-                .instrument(NoteBlockInstrument.BASS).strength(2.0f, 3.0f).sound(SoundType.WOOD)
+                .instrument(NoteBlockInstrument.BASS).strength(2f, 3f).sound(SoundType.WOOD)
         )
     )
     val CYPRESS_FENCE_GATE = register(
@@ -680,7 +688,7 @@ object DuskBlocks {
         FenceGateBlock(
             DuskBlockSetType.CYPRESS_WOOD_TYPE,
             Properties.of().mapColor(charredPlanksColor).forceSolidOn()
-                .instrument(NoteBlockInstrument.BASS).strength(2.0f, 3.0f)
+                .instrument(NoteBlockInstrument.BASS).strength(2f, 3f)
         )
     )
     val CYPRESS_PRESSURE_PLATE = register(
@@ -699,7 +707,7 @@ object DuskBlocks {
     val SEQUOIA_WOOD = register(
         "sequoia_wood", RotatedPillarBlock(
             Properties.of().mapColor(charredLogColor).instrument(NoteBlockInstrument.BASS)
-                .strength(2.0f)
+                .strength(2f)
                 .sound(SoundType.WOOD).ignitedByLava()
         )
     )
@@ -707,7 +715,7 @@ object DuskBlocks {
     val SEQUOIA_PLANKS = register(
         "sequoia_planks", Block(
             Properties.of().mapColor(charredPlanksColor).instrument(NoteBlockInstrument.BASS)
-                .strength(2.0f, 3.0f).sound(SoundType.WOOD).ignitedByLava()
+                .strength(2f, 3f).sound(SoundType.WOOD).ignitedByLava()
         )
     )
     val SEQUOIA_STAIRS = register("sequoia_stairs", legacyStair(SEQUOIA_PLANKS))
@@ -716,14 +724,14 @@ object DuskBlocks {
         "sequoia_door", DoorBlock(
             DuskBlockSetType.SEQUOIA_BLOCK_SET_TYPE,
             Properties.of().mapColor(charredPlanksColor).instrument(NoteBlockInstrument.BASS)
-                .strength(3.0f).noOcclusion().pushReaction(PushReaction.DESTROY).ignitedByLava()
+                .strength(3f).noOcclusion().pushReaction(PushReaction.DESTROY).ignitedByLava()
         )
     ).cutout()
     val SEQUOIA_TRAPDOOR = register(
         "sequoia_trapdoor", TrapDoorBlock(
             DuskBlockSetType.SEQUOIA_BLOCK_SET_TYPE,
             Properties.of().mapColor(charredPlanksColor).instrument(NoteBlockInstrument.BASS)
-                .strength(3.0f).noOcclusion().isValidSpawn(Blocks::never).ignitedByLava()
+                .strength(3f).noOcclusion().isValidSpawn(Blocks::never).ignitedByLava()
         )
     ).cutout()
     val SEQUOIA_SIGN = registerNoItem(
@@ -731,7 +739,7 @@ object DuskBlocks {
             sequoiaSignId,
             DuskBlockSetType.SEQUOIA_WOOD_TYPE,
             Properties.of().mapColor(charredPlanksColor).forceSolidOn().instrument(NoteBlockInstrument.BASS)
-                .noCollission().strength(1.0f).ignitedByLava()
+                .noCollission().strength(1f).ignitedByLava()
         )
     )
     val SEQUOIA_WALL_SIGN = registerNoItem(
@@ -817,7 +825,7 @@ object DuskBlocks {
         "volcanic_sandstone_slab",
         SlabBlock(
             Properties.of().mapColor(MapColor.COLOR_BLACK).instrument(NoteBlockInstrument.BASEDRUM)
-                .requiresCorrectToolForDrops().strength(2.0f, 6.0f)
+                .requiresCorrectToolForDrops().strength(2f, 6f)
         )
     )
     val VOLCANIC_SANDSTONE_WALL =
@@ -833,7 +841,7 @@ object DuskBlocks {
         "cut_volcanic_sandstone_slab",
         SlabBlock(
             Properties.of().mapColor(MapColor.COLOR_BLACK).instrument(NoteBlockInstrument.BASEDRUM)
-                .requiresCorrectToolForDrops().strength(2.0f, 6.0f)
+                .requiresCorrectToolForDrops().strength(2f, 6f)
         )
     )
     val CHISELED_VOLCANIC_SANDSTONE = register(
@@ -847,7 +855,7 @@ object DuskBlocks {
         "smooth_volcanic_sandstone",
         Block(
             Properties.of().mapColor(MapColor.COLOR_BLACK).instrument(NoteBlockInstrument.BASEDRUM)
-                .requiresCorrectToolForDrops().strength(2.0f, 6.0f)
+                .requiresCorrectToolForDrops().strength(2f, 6f)
         )
     )
     val SMOOTH_VOLCANIC_SANDSTONE_STAIRS =
@@ -865,7 +873,7 @@ object DuskBlocks {
         "charred_wood",
         RotatedPillarBlock(
             Properties.of().mapColor(charredLogColor).instrument(NoteBlockInstrument.BASS)
-                .strength(2.0f)
+                .strength(2f)
                 .sound(SoundType.WOOD)
         )
     )
@@ -873,7 +881,7 @@ object DuskBlocks {
         "stripped_charred_wood",
         RotatedPillarBlock(
             Properties.of().mapColor(charredPlanksColor).instrument(NoteBlockInstrument.BASS)
-                .strength(2.0f)
+                .strength(2f)
                 .sound(SoundType.WOOD)
         )
     )
@@ -881,7 +889,7 @@ object DuskBlocks {
         "charred_planks",
         Block(
             Properties.of().mapColor(charredPlanksColor).instrument(NoteBlockInstrument.BASS)
-                .strength(2.0f, 3.0f).sound(SoundType.WOOD)
+                .strength(2f, 3f).sound(SoundType.WOOD)
         )
     )
     val CHARRED_STAIRS = register("charred_stairs", legacyStair(CHARRED_PLANKS))
@@ -889,7 +897,7 @@ object DuskBlocks {
         "charred_slab",
         SlabBlock(
             Properties.of().mapColor(charredPlanksColor).instrument(NoteBlockInstrument.BASS)
-                .strength(2.0f, 3.0f).sound(SoundType.WOOD)
+                .strength(2f, 3f).sound(SoundType.WOOD)
         )
     )
     val CHARRED_DOOR = registerDoor(
@@ -897,14 +905,14 @@ object DuskBlocks {
         DoorBlock(
             DuskBlockSetType.CHARRED_BLOCK_SET_TYPE,
             Properties.of().mapColor(charredPlanksColor)
-                .instrument(NoteBlockInstrument.BASS).strength(3.0f).noOcclusion().pushReaction(PushReaction.DESTROY)
+                .instrument(NoteBlockInstrument.BASS).strength(3f).noOcclusion().pushReaction(PushReaction.DESTROY)
         )
     ).cutout()
     val CHARRED_TRAPDOOR = register(
         "charred_trapdoor", TrapDoorBlock(
             DuskBlockSetType.CHARRED_BLOCK_SET_TYPE,
             Properties.of().mapColor(charredPlanksColor)
-                .instrument(NoteBlockInstrument.BASS).strength(3.0f).noOcclusion().isValidSpawn(Blocks::never)
+                .instrument(NoteBlockInstrument.BASS).strength(3f).noOcclusion().isValidSpawn(Blocks::never)
         )
     ).cutout()
     val CHARRED_SIGN = registerNoItem(
@@ -913,7 +921,7 @@ object DuskBlocks {
             charredSignId,
             DuskBlockSetType.CHARRED_WOOD_TYPE,
             Properties.of().mapColor(charredPlanksColor).forceSolidOn().instrument(NoteBlockInstrument.BASS)
-                .noCollission().strength(1.0f)
+                .noCollission().strength(1f)
         )
     )
     val CHARRED_WALL_SIGN = registerNoItem(
@@ -922,7 +930,7 @@ object DuskBlocks {
             charredSignId,
             DuskBlockSetType.CHARRED_WOOD_TYPE,
             Properties.of().mapColor(charredPlanksColor).forceSolidOn().instrument(NoteBlockInstrument.BASS)
-                .noCollission().strength(1.0f).dropsLike(CHARRED_SIGN)
+                .noCollission().strength(1f).dropsLike(CHARRED_SIGN)
         )
     )
     val CHARRED_HANGING_SIGN = registerNoItem(
@@ -931,7 +939,7 @@ object DuskBlocks {
             charredHangingSignId,
             DuskBlockSetType.CHARRED_WOOD_TYPE,
             Properties.of().mapColor(charredLogColor).forceSolidOn()
-                .instrument(NoteBlockInstrument.BASS).noCollission().strength(1.0f)
+                .instrument(NoteBlockInstrument.BASS).noCollission().strength(1f)
         )
     )
     val CHARRED_WALL_HANGING_SIGN = registerNoItem(
@@ -940,7 +948,7 @@ object DuskBlocks {
             charredHangingSignId,
             DuskBlockSetType.CHARRED_WOOD_TYPE,
             Properties.of().mapColor(charredLogColor).forceSolidOn()
-                .instrument(NoteBlockInstrument.BASS).noCollission().strength(1.0f).ignitedByLava()
+                .instrument(NoteBlockInstrument.BASS).noCollission().strength(1f).ignitedByLava()
                 .dropsLike(OAK_HANGING_SIGN)
         )
     )
@@ -949,7 +957,7 @@ object DuskBlocks {
         "charred_fence",
         FenceBlock(
             Properties.of().mapColor(charredPlanksColor)
-                .instrument(NoteBlockInstrument.BASS).strength(2.0f, 3.0f).sound(SoundType.WOOD)
+                .instrument(NoteBlockInstrument.BASS).strength(2f, 3f).sound(SoundType.WOOD)
         )
     )
     val CHARRED_FENCE_GATE = register(
@@ -957,7 +965,7 @@ object DuskBlocks {
         FenceGateBlock(
             DuskBlockSetType.CHARRED_WOOD_TYPE,
             Properties.of().mapColor(charredPlanksColor).forceSolidOn()
-                .instrument(NoteBlockInstrument.BASS).strength(2.0f, 3.0f)
+                .instrument(NoteBlockInstrument.BASS).strength(2f, 3f)
         )
     )
     val CHARRED_PRESSURE_PLATE = register(
@@ -993,7 +1001,7 @@ object DuskBlocks {
         register("gallery_maple_log", log(MapColor.COLOR_GRAY, MapColor.COLOR_BROWN, SoundType.WOOD))
     val GALLERY_MAPLE_WOOD = register(
         "gallery_maple_wood", RotatedPillarBlock(
-            Properties.of().mapColor(MapColor.COLOR_BROWN).instrument(NoteBlockInstrument.BASS).strength(2.0f)
+            Properties.of().mapColor(MapColor.COLOR_BROWN).instrument(NoteBlockInstrument.BASS).strength(2f)
                 .sound(SoundType.WOOD)
         )
     )
@@ -1007,7 +1015,7 @@ object DuskBlocks {
     val GALLERY_MAPLE_PLANKS = register(
         "gallery_maple_planks", Block(
             Properties.of()
-                .mapColor(MapColor.COLOR_GRAY).instrument(NoteBlockInstrument.BASS).strength(2.0F, 3.0F)
+                .mapColor(MapColor.COLOR_GRAY).instrument(NoteBlockInstrument.BASS).strength(2f, 3f)
                 .sound(SoundType.WOOD)
         )
     )
@@ -1052,7 +1060,7 @@ object DuskBlocks {
     val BONEWOOD_PLANKS = register(
         "bonewood_planks", Block(
             Properties.of()
-                .mapColor(MapColor.SNOW).instrument(NoteBlockInstrument.XYLOPHONE).strength(2.0F, 3.0F)
+                .mapColor(MapColor.SNOW).instrument(NoteBlockInstrument.XYLOPHONE).strength(2f, 3f)
                 .sound(bonewoodSound)
         )
     )
@@ -1070,7 +1078,7 @@ object DuskBlocks {
         "bonewood_door",
         DoorBlock(
             DuskBlockSetType.BONEWOOD_BLOCK_SET_TYPE,
-            ofFullCopy(BONEWOOD_PLANKS).strength(3.0f).noOcclusion()
+            ofFullCopy(BONEWOOD_PLANKS).strength(3f).noOcclusion()
         ).cutout()
     )
     val BONEWOOD_TRAPDOOR = register(
@@ -1102,7 +1110,7 @@ object DuskBlocks {
         "withering_bonewood_door",
         DoorBlock(
             DuskBlockSetType.WITHERING_BONEWOOD_BLOCK_SET_TYPE,
-            ofFullCopy(WITHERING_BONEWOOD_PLANKS).strength(3.0f).noOcclusion(),
+            ofFullCopy(WITHERING_BONEWOOD_PLANKS).strength(3f).noOcclusion(),
         ).cutout()
     )
     val WITHERING_BONEWOOD_TRAPDOOR = register(
@@ -1176,7 +1184,7 @@ object DuskBlocks {
     val CELESTAL_BELL = register("celestal_bell", CelestalBellBlock(ofFullCopy(BELL)))
 
     val MOONCORE = register(
-        "mooncore", CrytalClusterWithParticlesBlock(12.0f, 2.0f, DuskBlockSettings.MOONCORE).cutout()
+        "mooncore", CrytalClusterWithParticlesBlock(12f, 2f, DuskBlockSettings.MOONCORE).cutout()
     )
     val TALL_REDSTONE_CRYSTAL = register(
         "tall_redstone_crystal", TallRedstoneCrystalBlock(DuskBlockSettings.REDSTONE_CRYSTAL).cutout()

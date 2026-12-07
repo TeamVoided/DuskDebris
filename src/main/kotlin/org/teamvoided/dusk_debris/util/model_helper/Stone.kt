@@ -30,23 +30,6 @@ fun BlockModelGenerators.registerActive(block: Block, activeSuffix: String = "_a
     )
 }
 
-fun BlockModelGenerators.registerColdshard(block: Block) {
-    val model = TexturedModel.CUBE.create(block, this.modelOutput)
-    val airModel = Blocks.AIR.model()
-    this.blockStateOutput.accept(
-        MultiVariantGenerator.multiVariant(block).with(
-        PropertyDispatch.property(MemoryIceBlock.MEMORY_STATE).generate {
-            Variant.variant().with(
-                VariantProperties.MODEL,
-                if (it == MemoryIceBlock.STATE_NORMAL)
-                    model
-                else
-                    airModel
-            )
-        }
-    ))
-}
-
 fun BlockModelGenerators.registerDust(block: Block, falls: Block, layer: Block) {
     val textureMapping = TextureMapping.cube(block)
     val fullModel = ModelTemplates.CUBE_ALL.create(block, textureMapping, this.modelOutput)

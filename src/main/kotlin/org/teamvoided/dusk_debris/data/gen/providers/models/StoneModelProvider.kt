@@ -3,7 +3,6 @@ package org.teamvoided.dusk_debris.data.gen.providers.models
 import net.minecraft.data.models.BlockModelGenerators
 import org.teamvoided.dusk_debris.init.DuskBlocks
 import org.teamvoided.dusk_debris.util.model_helper.registerActive
-import org.teamvoided.dusk_debris.util.model_helper.registerColdshard
 import org.teamvoided.dusk_debris.util.model_helper.registerDust
 
 object StoneModelProvider {
@@ -11,7 +10,7 @@ object StoneModelProvider {
         mythrock()
         stoneChests()
         dust()
-        registerColdshard(DuskBlocks.COLDSHARD)
+        createTrivialCube(DuskBlocks.COLDSHARD)
     }
 
     private fun BlockModelGenerators.mythrock() {
