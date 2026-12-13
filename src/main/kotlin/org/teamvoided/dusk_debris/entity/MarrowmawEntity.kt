@@ -1,0 +1,252 @@
+//
+// Source code recreated from a .class file by IntelliJ IDEA
+// (powered by Fernflower decompiler)
+//
+package org.teamvoided.dusk_debris.entity
+
+import com.mojang.serialization.Dynamic
+import net.minecraft.core.BlockPos
+import net.minecraft.nbt.CompoundTag
+import net.minecraft.network.protocol.game.DebugPackets
+import net.minecraft.network.syncher.EntityDataAccessor
+import net.minecraft.network.syncher.EntityDataSerializers
+import net.minecraft.network.syncher.SynchedEntityData
+import net.minecraft.server.level.ServerLevel
+import net.minecraft.sounds.SoundEvent
+import net.minecraft.sounds.SoundEvents
+import net.minecraft.sounds.SoundSource
+import net.minecraft.tags.BlockTags
+import net.minecraft.tags.ItemTags
+import net.minecraft.util.Mth
+import net.minecraft.util.RandomSource
+import net.minecraft.world.DifficultyInstance
+import net.minecraft.world.InteractionHand
+import net.minecraft.world.InteractionResult
+import net.minecraft.world.damagesource.DamageSource
+import net.minecraft.world.entity.*
+import net.minecraft.world.entity.ai.Brain
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier
+import net.minecraft.world.entity.ai.attributes.Attributes
+import net.minecraft.world.entity.animal.Animal
+import net.minecraft.world.entity.player.Player
+import net.minecraft.world.item.ItemStack
+import net.minecraft.world.level.Level
+import net.minecraft.world.level.LevelAccessor
+import net.minecraft.world.level.ServerLevelAccessor
+import net.minecraft.world.level.block.state.BlockState
+import org.teamvoided.dusk_debris.init.DuskEntities
+
+class MarrowmawEntity(entityType: EntityType<out MarrowmawEntity?>, level: Level) : Animal(entityType, level) {
+    val rollingAnimationState: AnimationState = AnimationState()
+    val roarAnimationState: AnimationState = AnimationState()
+    var state: Int
+        get() = entityData[MARROWMAW_STATE]
+        set(state) {
+            entityData[MARROWMAW_STATE] = state
+        }
+
+    init {
+        this.getNavigation().setCanFloat(true)
+        //this.setPathfindingMalus(PathType.POWDER_SNOW, -1f)
+        //this.setPathfindingMalus(PathType.DANGER_POWDER_SNOW, -1f)
+    }
+
+    override fun getBrain(): Brain<MarrowmawEntity> = super.getBrain() as Brain<MarrowmawEntity>
+    override fun brainProvider(): Brain.Provider<MarrowmawEntity> = MarrowmawAi.brainProvider()
+    override fun makeBrain(dynamic: Dynamic<*>): Brain<MarrowmawEntity> =
+        MarrowmawAi.makeBrain(this.brainProvider().makeBrain(dynamic))
+
+    override fun calculateFallDamage(f: Float, g: Float): Int {
+        return super.calculateFallDamage(f, g) - FALL_DAMAGE_REDUCTION
+    }
+
+
+    override fun customServerAiStep() {
+        this.level().profiler.push("mawlingBrain")
+        this.getBrain().tick(this.level() as ServerLevel, this)
+        this.level().profiler.pop()
+        this.level().profiler.push("mawlingActivityUpdate")
+        MarrowmawAi.updateActivity(this)
+        this.level().profiler.pop()
+        super.customServerAiStep()
+    }
+
+    override fun getHeadRotSpeed(): Int = 35
+
+    override fun getMaxHeadYRot(): Int = 5
+
+    override fun isFood(itemStack: ItemStack): Boolean {
+        return itemStack.`is`(ItemTags.GOAT_FOOD)
+    }
+
+    override fun mobInteract(player: Player, interactionHand: InteractionHand): InteractionResult {
+        val itemStack = player.getItemInHand(interactionHand)
+        val interactionResult = super.mobInteract(player, interactionHand)
+        if (interactionResult.consumesAction() && this.isFood(itemStack)) {
+            this.level().playSound(
+                null as Player?,
+                this,
+                this.getEatingSound(itemStack),
+                SoundSource.NEUTRAL,
+                1f,
+                Mth.randomBetween(this.level().random, 0.8f, 1.2f)
+            )
+        }
+        return interactionResult
+    }
+
+    override fun sendDebugPackets() {
+        super.sendDebugPackets()
+        DebugPackets.sendEntityBrain(this)
+    }
+
+    override fun getAgeScale(): Float = if (isBaby) BABY_SIZE_SCALE else 1.0f
+    override fun getVoicePitch(): Float =
+        (this.random.nextFloat() - this.random.nextFloat()) * 0.2f + if (this.isBaby) BABY_PITCH else 1f
+
+    override fun handleEntityEvent(b: Byte) {
+        super.handleEntityEvent(b)
+    }
+
+    override fun tick() {
+        super.tick()
+        if (this.level().isClientSide()) {
+            this.setupAnimationStates()
+        }
+    }
+
+    private fun setupAnimationStates() {
+        when (this.state) {
+            STATE_NOTHING -> {
+                this.rollingAnimationState.stop()
+                this.roarAnimationState.stop()
+            }
+
+            STATE_ROARING -> {
+                this.rollingAnimationState.stop()
+                this.roarAnimationState.startIfStopped(tickCount)
+            }
+
+            STATE_ROLLING -> {
+                this.rollingAnimationState.startIfStopped(tickCount)
+                this.roarAnimationState.stop()
+            }
+        }
+    }
+
+    override fun defineSynchedData(builder: SynchedEntityData.Builder) {
+        super.defineSynchedData(builder)
+        builder.define(MARROWMAW_STATE, STATE_NOTHING)
+    }
+
+    override fun addAdditionalSaveData(compoundTag: CompoundTag) {
+        super.addAdditionalSaveData(compoundTag)
+        compoundTag.putInt(STATE_STRING, state)
+    }
+
+    override fun readAdditionalSaveData(compoundTag: CompoundTag) {
+        super.readAdditionalSaveData(compoundTag)
+        if (compoundTag.contains(STATE_STRING)) {
+            state = compoundTag.getInt(STATE_STRING)
+        }
+    }
+
+    override fun getAmbientSound(): SoundEvent = SoundEvents.GOAT_AMBIENT
+    override fun getEatingSound(itemStack: ItemStack): SoundEvent = SoundEvents.GOAT_EAT
+    override fun getHurtSound(damageSource: DamageSource): SoundEvent = SoundEvents.GOAT_HURT
+    override fun getDeathSound(): SoundEvent = SoundEvents.GOAT_DEATH
+    override fun playStepSound(blockPos: BlockPos, blockState: BlockState) {
+        this.playSound(SoundEvents.GOAT_STEP, 0.15f, 1f)
+    }
+
+    override fun ageBoundaryReached() {
+        super.ageBoundaryReached()
+        this.getAttribute(Attributes.ATTACK_DAMAGE)!!.baseValue =
+            if (this.isBaby) BABY_ATTACK_DAMAGE else ADULT_ATTACK_DAMAGE
+        this.getAttribute(Attributes.MOVEMENT_SPEED)!!.baseValue =
+            if (this.isBaby) BABY_MOVEMENT_SPEED else ADULT_MOVEMENT_SPEED
+        if (this.getAttribute(Attributes.MAX_HEALTH)!!.baseValue != if (this.isBaby) BABY_MAX_HEALTH else ADULT_MAX_HEALTH) {
+            this.getAttribute(Attributes.MAX_HEALTH)!!.baseValue =
+                if (this.isBaby) BABY_MAX_HEALTH else ADULT_MAX_HEALTH
+            this.health += (ADULT_MAX_HEALTH - BABY_MAX_HEALTH).toFloat()
+        }
+    }
+
+    override fun setBaby(isBaby: Boolean) {
+        if (isBaby) this.setAge(-TIME_AS_BABY) else super.setBaby(false)
+    }
+
+    override fun finalizeSpawn(
+        serverLevelAccessor: ServerLevelAccessor,
+        difficultyInstance: DifficultyInstance,
+        mobSpawnType: MobSpawnType,
+        spawnGroupData: SpawnGroupData?
+    ): SpawnGroupData {
+        val randomSource = serverLevelAccessor.random
+        MarrowmawAi.initMemories(this, randomSource)
+        this.ageBoundaryReached()
+        val supr = super.finalizeSpawn(serverLevelAccessor, difficultyInstance, mobSpawnType, spawnGroupData)!!
+        if (this.isBaby) {
+            this.isBaby = true
+            //this is to set the age to be the custom value since vanilla hardcodes it for no reason
+        }
+        return supr
+    }
+
+    override fun getBreedOffspring(serverLevel: ServerLevel, ageableMob: AgeableMob): MarrowmawEntity {
+        val marrowmaw = DuskEntities.MARROWMAW.create(serverLevel)!!
+        MarrowmawAi.initMemories(marrowmaw, serverLevel.getRandom())
+        return marrowmaw
+    }
+
+    override fun spawnChildFromBreeding(serverLevel: ServerLevel, animal: Animal) {
+        val ageableMob: AgeableMob = this.getBreedOffspring(serverLevel, animal)
+        ageableMob.isBaby = true
+        ageableMob.moveTo(x, y + eyeHeight, z, 0.0f, 0.0f)
+        this.finalizeSpawnChildFromBreeding(serverLevel, animal, ageableMob)
+        for (i in 0..random.nextInt(3)) {
+            serverLevel.addFreshEntityWithPassengers(ageableMob)
+        }
+    }
+
+    companion object {
+        val LONG_JUMPING_DIMENSIONS: EntityDimensions = EntityDimensions.scalable(0.9f, 1.3f).scale(0.7f)
+        const val FALL_DAMAGE_REDUCTION: Int = 10
+
+        private const val ADULT_ATTACK_DAMAGE = 5.0
+        private const val ADULT_MAX_HEALTH = 30.0
+        private const val ADULT_MOVEMENT_SPEED = 0.1
+
+        private const val TIME_AS_BABY = 40 * (20 * 60)
+        private const val BABY_SIZE_SCALE = 0.3f
+        private const val BABY_PITCH = 1.8f
+        private const val BABY_ATTACK_DAMAGE = (ADULT_ATTACK_DAMAGE.toInt() / 3).toDouble()
+        private const val BABY_MAX_HEALTH = (ADULT_MAX_HEALTH.toInt() / 3).toDouble()
+        private const val BABY_MOVEMENT_SPEED = ADULT_MOVEMENT_SPEED
+
+        fun createAttributes(): AttributeSupplier.Builder {
+            return createMobAttributes()
+                .add(Attributes.ATTACK_DAMAGE, ADULT_ATTACK_DAMAGE)
+                .add(Attributes.MAX_HEALTH, ADULT_MAX_HEALTH)
+                .add(Attributes.MOVEMENT_SPEED, ADULT_MOVEMENT_SPEED)
+        }
+
+        private val MARROWMAW_STATE: EntityDataAccessor<Int> =
+            SynchedEntityData.defineId(MarrowmawEntity::class.java, EntityDataSerializers.INT)
+        const val STATE_STRING = "MawlingState"
+        const val STATE_NOTHING = 0
+        const val STATE_ROARING = 1
+        const val STATE_ROLLING = 2
+
+        fun checkMawlingSpawnRules(
+            entityType: EntityType<out Animal>,
+            levelAccessor: LevelAccessor,
+            mobSpawnType: MobSpawnType,
+            blockPos: BlockPos,
+            randomSource: RandomSource
+        ): Boolean {
+            return levelAccessor.getBlockState(blockPos.below()).`is`(BlockTags.BASE_STONE_OVERWORLD)
+                    && isBrightEnoughToSpawn(levelAccessor, blockPos)
+        }
+    }
+}

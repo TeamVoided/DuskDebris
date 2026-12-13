@@ -23,7 +23,7 @@ import java.util.function.Predicate
 
 object GoatAi {
     //Speed Multiplier
-    private const val SM_WHEN_IDLING = 1.0f
+    private const val SM_WHEN_IDLING = 1f
     private const val SM_WHEN_FOLLOWING_ADULT = 1.25f
     private const val SM_WHEN_TEMPTED = 1.25f
     private const val SM_WHEN_PANICKING = 2f
@@ -39,7 +39,7 @@ object GoatAi {
         .selector { livingEntity: LivingEntity ->
             livingEntity.type != EntityType.GOAT && livingEntity.level().worldBorder.isWithinBounds(livingEntity.boundingBox)
         }
-    private const val SPEED_MULTIPLIER_WHEN_RAMMING = 3.0f
+    private const val SPEED_MULTIPLIER_WHEN_RAMMING = 3f
     private const val RAM_PREPARE_TIME: Int = 20
     private const val RAM_MAX_DISTANCE: Int = 7
     private const val RAM_MIN_DISTANCE: Int = 4
@@ -83,23 +83,17 @@ object GoatAi {
         brain.addActivityWithConditions(
             Activity.IDLE,
             ImmutableList.of(
-                Pair.of<Int, BehaviorControl<LivingEntity>>(
-                    0,
-                    SetEntityLookTargetSometimes.create(EntityType.PLAYER, 6f, UniformInt.of(30, 60))
-                ),
-                Pair.of<Int, AnimalMakeLove>(0, AnimalMakeLove(EntityType.GOAT)),
-                Pair.of<Int, FollowTemptation>(1, FollowTemptation { SM_WHEN_TEMPTED }),
-                Pair.of<Int, OneShot<AgeableMob>>(
-                    2,
-                    BabyFollowAdult.create(ADULT_FOLLOW_RANGE, SM_WHEN_FOLLOWING_ADULT)
-                ),
-                Pair.of<Int, RunOne<Goat>>(
+                Pair.of(0, SetEntityLookTargetSometimes.create(EntityType.PLAYER, 6f, UniformInt.of(30, 60))),
+                Pair.of(0, AnimalMakeLove(EntityType.GOAT)),
+                Pair.of(1, FollowTemptation { SM_WHEN_TEMPTED }),
+                Pair.of(2, BabyFollowAdult.create(ADULT_FOLLOW_RANGE, SM_WHEN_FOLLOWING_ADULT)),
+                Pair.of(
                     3,
-                    RunOne<Goat>(
-                        ImmutableList.of<Pair<out BehaviorControl<in Goat>, Int>>(
-                            Pair.of<OneShot<PathfinderMob>, Int>(RandomStroll.stroll(SM_WHEN_IDLING), 2),
-                            Pair.of<OneShot<LivingEntity>, Int>(SetWalkTargetFromLookTarget.create(1f, 3), 2),
-                            Pair.of<DoNothing, Int>(DoNothing(30, 60), 1)
+                    RunOne(
+                        ImmutableList.of(
+                            Pair.of(RandomStroll.stroll(SM_WHEN_IDLING), 2),
+                            Pair.of(SetWalkTargetFromLookTarget.create(1f, 3), 2),
+                            Pair.of(DoNothing(30, 60), 1)
                         )
                     )
                 )
@@ -121,8 +115,8 @@ object GoatAi {
         brain.addActivityWithConditions(
             Activity.LONG_JUMP,
             ImmutableList.of(
-                Pair.of<Int, LongJumpMidJump>(0, LongJumpMidJump(TIME_BETWEEN_LONG_JUMPS, SoundEvents.GOAT_STEP)),
-                Pair.of<Int, LongJumpToRandomPos<Goat>>(
+                Pair.of(0, LongJumpMidJump(TIME_BETWEEN_LONG_JUMPS, SoundEvents.GOAT_STEP)),
+                Pair.of(
                     1,
                     LongJumpToRandomPos(
                         TIME_BETWEEN_LONG_JUMPS,
@@ -132,17 +126,14 @@ object GoatAi {
                     ) { if (it!!.isScreamingGoat) SoundEvents.GOAT_SCREAMING_LONG_JUMP else SoundEvents.GOAT_LONG_JUMP }
                 )
             ),
-            ImmutableSet.of<Pair<MemoryModuleType<*>, MemoryStatus>>(
-                Pair.of<MemoryModuleType<*>, MemoryStatus>(
+            ImmutableSet.of(
+                Pair.of(
                     MemoryModuleType.TEMPTING_PLAYER,
                     MemoryStatus.VALUE_ABSENT
                 ),
-                Pair.of<MemoryModuleType<*>, MemoryStatus>(MemoryModuleType.BREED_TARGET, MemoryStatus.VALUE_ABSENT),
-                Pair.of<MemoryModuleType<*>, MemoryStatus>(MemoryModuleType.WALK_TARGET, MemoryStatus.VALUE_ABSENT),
-                Pair.of<MemoryModuleType<*>, MemoryStatus>(
-                    MemoryModuleType.LONG_JUMP_COOLDOWN_TICKS,
-                    MemoryStatus.VALUE_ABSENT
-                )
+                Pair.of(MemoryModuleType.BREED_TARGET, MemoryStatus.VALUE_ABSENT),
+                Pair.of(MemoryModuleType.WALK_TARGET, MemoryStatus.VALUE_ABSENT),
+                Pair.of(MemoryModuleType.LONG_JUMP_COOLDOWN_TICKS, MemoryStatus.VALUE_ABSENT)
             )
         )
     }
@@ -150,8 +141,8 @@ object GoatAi {
     private fun initRamActivity(brain: Brain<Goat>) {
         brain.addActivityWithConditions(
             Activity.RAM,
-            ImmutableList.of<Pair<Int, out Behavior<Goat>>>(
-                Pair.of<Int, RamTarget>(
+            ImmutableList.of(
+                Pair.of(
                     0,
                     RamTarget(
                         { if (it!!.isScreamingGoat) TIME_BETWEEN_RAMS_SCREAMER else TIME_BETWEEN_RAMS },
@@ -162,7 +153,7 @@ object GoatAi {
                         { if (it!!.isScreamingGoat) SoundEvents.GOAT_SCREAMING_HORN_BREAK else SoundEvents.GOAT_HORN_BREAK }
                     )
                 ),
-                Pair.of<Int, PrepareRamNearestTarget<Goat>>(
+                Pair.of(
                     1,
                     PrepareRamNearestTarget(
                         { if (it!!.isScreamingGoat) TIME_BETWEEN_RAMS_SCREAMER.minValue else TIME_BETWEEN_RAMS.minValue },
@@ -175,13 +166,10 @@ object GoatAi {
                     )
                 )
             ),
-            ImmutableSet.of<Pair<MemoryModuleType<*>, MemoryStatus>>(
-                Pair.of<MemoryModuleType<*>, MemoryStatus>(MemoryModuleType.TEMPTING_PLAYER, MemoryStatus.VALUE_ABSENT),
-                Pair.of<MemoryModuleType<*>, MemoryStatus>(MemoryModuleType.BREED_TARGET, MemoryStatus.VALUE_ABSENT),
-                Pair.of<MemoryModuleType<*>, MemoryStatus>(
-                    MemoryModuleType.RAM_COOLDOWN_TICKS,
-                    MemoryStatus.VALUE_ABSENT
-                )
+            ImmutableSet.of(
+                Pair.of(MemoryModuleType.TEMPTING_PLAYER, MemoryStatus.VALUE_ABSENT),
+                Pair.of(MemoryModuleType.BREED_TARGET, MemoryStatus.VALUE_ABSENT),
+                Pair.of(                    MemoryModuleType.RAM_COOLDOWN_TICKS,                    MemoryStatus.VALUE_ABSENT                )
             )
         )
     }

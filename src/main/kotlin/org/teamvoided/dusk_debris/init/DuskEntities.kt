@@ -77,6 +77,15 @@ object DuskEntities {
             .passengerAttachments(0.7f)
             .clientTrackingRange(8)
     )
+    val MARROWMAW = register(
+        "marrowmaw",
+        0xe8e8e6, 0x7f7f7d,
+        EntityType.Builder.of(::MarrowmawEntity, MobCategory.CREATURE)
+            .sized(2f, 2f)
+            .eyeHeight(0.6F)
+            .passengerAttachments(1.9f)
+            .clientTrackingRange(8)
+    )
 
     val RACCOON = register(
         "raccoon",

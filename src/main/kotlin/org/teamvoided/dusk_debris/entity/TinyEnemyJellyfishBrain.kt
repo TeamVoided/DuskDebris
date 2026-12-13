@@ -14,12 +14,12 @@ object TinyEnemyJellyfishBrain {
     private const val PANICKING_SPEED = 2f
 
 
-    val SENSORS: List<SensorType<Sensor<TinyEnemyJellyfishEntity>>> =
+    val SENSORS: List<SensorType<out Sensor<in TinyEnemyJellyfishEntity>>> =
         listOf(
             SensorType.NEAREST_LIVING_ENTITIES,
             SensorType.NEAREST_PLAYERS,
             SensorType.HURT_BY
-        ) as List<SensorType<Sensor<TinyEnemyJellyfishEntity>>>
+        )
     val MEMORY_MODULES: List<MemoryModuleType<out Any>> =
         listOf(
             MemoryModuleType.WALK_TARGET,
