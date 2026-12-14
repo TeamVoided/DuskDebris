@@ -53,7 +53,7 @@ class RollAroundTask(
     }
 
     override fun canStillUse(serverLevel: ServerLevel, marrowmaw: MarrowmawEntity, l: Long): Boolean {
-        return marrowmaw.getBrain().hasMemoryValue(TARGET)
+        return marrowmaw.getBrain().hasMemoryValue(TARGET) && ramTime >= 0
     }
 
     override fun start(serverLevel: ServerLevel, marrowmaw: MarrowmawEntity, l: Long) {
@@ -62,6 +62,11 @@ class RollAroundTask(
         val targetPos = brain.getMemory(TARGET).get().position()
         ramDirection = Vec3(blockPos.x - targetPos.x(), 0.0, blockPos.z - targetPos.z()).normalize()
         //brain.setMemory(MemoryModuleType.WALK_TARGET, WalkTarget(targetPos, speed, 0))
+        marrowmaw.setStateRoll()
+    }
+
+    override fun stop(serverLevel: ServerLevel, marrowmaw: MarrowmawEntity, l: Long) {
+        marrowmaw.setStateIdle()
     }
 
     override fun tick(serverLevel: ServerLevel, marrowmaw: MarrowmawEntity, l: Long) {
