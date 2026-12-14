@@ -8,7 +8,7 @@ import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.ai.memory.MemoryModuleType
 import net.minecraft.world.entity.ai.sensing.NearestLivingEntitySensor
 import net.minecraft.world.entity.player.Player
-import org.teamvoided.dusk_debris.entity.GiantEnemyJellyfishEntity
+import org.teamvoided.dusk_debris.entity.jellyfish.GiantEnemyJellyfishEntity
 import java.util.function.Predicate
 
 class GiantEnemyJellyfishAttackEntiySensor : NearestLivingEntitySensor<GiantEnemyJellyfishEntity>() {

@@ -11,7 +11,7 @@ import net.minecraft.core.BlockPos
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.util.Mth
 import net.minecraft.world.entity.Entity
-import org.teamvoided.dusk_debris.entity.FlyingBlockItemEntity
+import org.teamvoided.dusk_debris.entity.projectile.FlyingBlockItemEntity
 import org.teamvoided.dusk_debris.util.sendMessageIngame
 
 

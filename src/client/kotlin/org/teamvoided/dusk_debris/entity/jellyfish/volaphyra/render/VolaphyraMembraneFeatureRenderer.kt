@@ -8,7 +8,7 @@ import net.minecraft.client.renderer.RenderType
 import net.minecraft.client.renderer.entity.LivingEntityRenderer
 import net.minecraft.client.renderer.entity.RenderLayerParent
 import net.minecraft.client.renderer.entity.layers.RenderLayer
-import org.teamvoided.dusk_debris.entity.AbstractVolaphyraEntity
+import org.teamvoided.dusk_debris.entity.jellyfish.AbstractVolaphyraEntity
 import org.teamvoided.dusk_debris.entity.DuskEntityModelLayers
 import org.teamvoided.dusk_debris.entity.jellyfish.volaphyra.VolaphyraEntityRenderer.Companion.VOLAPHYRA_MESOGLEA
 import org.teamvoided.dusk_debris.entity.jellyfish.volaphyra.model.VolaphyraCoreModel

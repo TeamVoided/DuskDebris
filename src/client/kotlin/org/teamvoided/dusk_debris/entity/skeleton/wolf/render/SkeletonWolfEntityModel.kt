@@ -10,7 +10,7 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder
 import net.minecraft.client.model.geom.builders.LayerDefinition
 import net.minecraft.client.model.geom.builders.MeshDefinition
 import net.minecraft.util.Mth
-import org.teamvoided.dusk_debris.entity.SkeletonWolfEntity
+import org.teamvoided.dusk_debris.entity.skeleton.SkeletonWolfEntity
 
 @Environment(EnvType.CLIENT)
 class SkeletonWolfEntityModel<T : SkeletonWolfEntity>(root: ModelPart) : ColorableAgeableListModel<T>() {

@@ -14,19 +14,29 @@ import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.phys.Vec3
 import org.teamvoided.dusk_debris.DuskDebris.id
 import org.teamvoided.dusk_debris.entity.*
+import org.teamvoided.dusk_debris.entity.jellyfish.TinyEnemyJellyfishEntity
+import org.teamvoided.dusk_debris.entity.jellyfish.VolaphyraCoreEntity
+import org.teamvoided.dusk_debris.entity.jellyfish.VolaphyraEntity
+import org.teamvoided.dusk_debris.entity.projectile.ChillChargeEntity
+import org.teamvoided.dusk_debris.entity.projectile.DiceEntity
 import org.teamvoided.dusk_debris.entity.projectile.FlyingPumpkinProjectile
+import org.teamvoided.dusk_debris.entity.projectile.TwistingSoulChargeEntity
 import org.teamvoided.dusk_debris.entity.raccoon.RaccoonEntity
 import org.teamvoided.dusk_debris.entity.spell.VengefulSpiritEntity
-import org.teamvoided.dusk_debris.entity.throwable_bomb.BlunderbombEntity
-import org.teamvoided.dusk_debris.entity.throwable_bomb.BonecallerEntity
-import org.teamvoided.dusk_debris.entity.throwable_bomb.FirebombEntity
-import org.teamvoided.dusk_debris.entity.throwable_bomb.bonecaller.BogcallerEntity
-import org.teamvoided.dusk_debris.entity.throwable_bomb.bonecaller.BonechillerEntity
-import org.teamvoided.dusk_debris.entity.throwable_bomb.bonecaller.BonewitherEntity
-import org.teamvoided.dusk_debris.entity.throwable_bomb.bonecaller.ShadecallerEntity
-import org.teamvoided.dusk_debris.entity.throwable_bomb.nethershroom_throwable.BlindbombEntity
-import org.teamvoided.dusk_debris.entity.throwable_bomb.nethershroom_throwable.PocketpoisonEntity
-import org.teamvoided.dusk_debris.entity.throwable_bomb.nethershroom_throwable.SmokebombEntity
+import org.teamvoided.dusk_debris.entity.projectile.throwable_bomb.BlunderbombEntity
+import org.teamvoided.dusk_debris.entity.projectile.throwable_bomb.BonecallerEntity
+import org.teamvoided.dusk_debris.entity.projectile.throwable_bomb.FirebombEntity
+import org.teamvoided.dusk_debris.entity.projectile.throwable_bomb.bonecaller.BogcallerEntity
+import org.teamvoided.dusk_debris.entity.projectile.throwable_bomb.bonecaller.BonechillerEntity
+import org.teamvoided.dusk_debris.entity.projectile.throwable_bomb.bonecaller.BonewitherEntity
+import org.teamvoided.dusk_debris.entity.projectile.throwable_bomb.bonecaller.ShadecallerEntity
+import org.teamvoided.dusk_debris.entity.projectile.throwable_bomb.nethershroom_throwable.BlindbombEntity
+import org.teamvoided.dusk_debris.entity.projectile.throwable_bomb.nethershroom_throwable.PocketpoisonEntity
+import org.teamvoided.dusk_debris.entity.projectile.throwable_bomb.nethershroom_throwable.SmokebombEntity
+import org.teamvoided.dusk_debris.entity.skeleton.GloomEntity
+import org.teamvoided.dusk_debris.entity.skeleton.SkeletonWolfEntity
+import org.teamvoided.dusk_debris.entity.skeleton.WitherSkeletonHorseEntity
+import org.teamvoided.dusk_debris.entity.skeleton.WitherSkeletonWolfEntity
 
 object DuskEntities {
     val ENTITIES = mutableSetOf<EntityType<*>>()

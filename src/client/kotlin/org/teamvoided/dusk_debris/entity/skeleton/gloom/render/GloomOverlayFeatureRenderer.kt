@@ -12,7 +12,7 @@ import net.minecraft.client.renderer.entity.RenderLayerParent
 import net.minecraft.client.renderer.entity.layers.SkeletonClothingLayer
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.util.FastColor
-import org.teamvoided.dusk_debris.entity.GloomEntity
+import org.teamvoided.dusk_debris.entity.skeleton.GloomEntity
 
 class GloomOverlayFeatureRenderer<M : EntityModel<GloomEntity>>(
     context: RenderLayerParent<GloomEntity, M>,

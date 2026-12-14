@@ -11,7 +11,7 @@ import net.minecraft.world.entity.Pose
 import net.minecraft.world.entity.ai.behavior.Behavior
 import net.minecraft.world.entity.ai.memory.MemoryModuleType
 import net.minecraft.world.entity.ai.memory.MemoryStatus
-import org.teamvoided.dusk_debris.entity.GiantEnemyJellyfishEntity
+import org.teamvoided.dusk_debris.entity.jellyfish.GiantEnemyJellyfishEntity
 import org.teamvoided.dusk_debris.entity.LightningCloudEntity
 import org.teamvoided.dusk_debris.init.DuskParticles
 

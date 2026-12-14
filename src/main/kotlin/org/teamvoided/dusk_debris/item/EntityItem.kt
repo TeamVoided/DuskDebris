@@ -25,7 +25,7 @@ import org.teamvoided.dusk_debris.entity.Pickupable
 
 class EntityItem(
     private val entityType: EntityType<*>,
-    private val emptyingSound: SoundEvent,
+    private val placingSound: SoundEvent,
     settings: Properties
 ) : Item(settings) {
 
@@ -41,8 +41,8 @@ class EntityItem(
                 if (user is ServerPlayer) {
                     CriteriaTriggers.PLACED_BLOCK.trigger(user, blockPos, itemStack)
                 }
-                onEmptied(user, world, itemStack, blockPos)
-                playEmptyingSound(user, world, blockPos)
+                onPlaced(user, world, itemStack, blockPos)
+                playPlacingSound(user, world, blockPos)
                 user.awardStat(Stats.ITEM_USED.get(this))
                 itemStack.consume(1, user)
                 return InteractionResultHolder.sidedSuccess(itemStack, world.isClientSide)
@@ -51,15 +51,15 @@ class EntityItem(
         return super.use(world, user, hand)
     }
 
-    fun onEmptied(player: Player, world: Level, stack: ItemStack, pos: BlockPos) {
+    fun onPlaced(player: Player, world: Level, stack: ItemStack, pos: BlockPos) {
         if (world is ServerLevel) {
             this.spawnEntity(world, stack, pos)
             world.gameEvent(player, GameEvent.ENTITY_PLACE, pos)
         }
     }
 
-    fun playEmptyingSound(player: Player, world: LevelAccessor, pos: BlockPos) {
-        world.playSound(player, pos, this.emptyingSound, SoundSource.NEUTRAL, 1.0f, 1.0f)
+    fun playPlacingSound(player: Player, world: LevelAccessor, pos: BlockPos) {
+        world.playSound(player, pos, this.placingSound, SoundSource.NEUTRAL, 1.0f, 1.0f)
     }
 
     private fun spawnEntity(world: ServerLevel, stack: ItemStack, pos: BlockPos) {

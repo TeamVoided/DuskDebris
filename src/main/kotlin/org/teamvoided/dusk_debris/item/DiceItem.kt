@@ -13,7 +13,7 @@ import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.ProjectileItem
 import net.minecraft.world.level.Level
-import org.teamvoided.dusk_debris.entity.DiceEntity
+import org.teamvoided.dusk_debris.entity.projectile.DiceEntity
 
 class DiceItem(settings: Properties) : Item(settings), ProjectileItem {
     override fun use(world: Level, user: Player, hand: InteractionHand): InteractionResultHolder<ItemStack> {

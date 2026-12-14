@@ -7,7 +7,7 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder
 import net.minecraft.client.model.geom.builders.LayerDefinition
 import net.minecraft.client.model.geom.builders.MeshDefinition
 import net.minecraft.client.renderer.RenderType
-import org.teamvoided.dusk_debris.entity.TinyEnemyJellyfishEntity
+import org.teamvoided.dusk_debris.entity.jellyfish.TinyEnemyJellyfishEntity
 import org.teamvoided.dusk_debris.entity.jellyfish.tiny.animation.TinyEnemyJellyfishAnimations
 
 class TinyEnemyJellyfishCoreModel(private val root: ModelPart) :

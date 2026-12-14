@@ -16,7 +16,7 @@ import net.minecraft.world.item.ProjectileItem
 import net.minecraft.world.item.context.UseOnContext
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.Block
-import org.teamvoided.dusk_debris.entity.throwable_bomb.BlunderbombEntity
+import org.teamvoided.dusk_debris.entity.projectile.throwable_bomb.BlunderbombEntity
 
 
 open class AbstractThrowableBombItem(block: Block, settings: Properties) : BlockItem(block, settings), ProjectileItem {

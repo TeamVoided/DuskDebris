@@ -7,7 +7,7 @@ import net.minecraft.world.entity.projectile.Projectile
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.Block
-import org.teamvoided.dusk_debris.entity.throwable_bomb.FirebombEntity
+import org.teamvoided.dusk_debris.entity.projectile.throwable_bomb.FirebombEntity
 
 
 class FirebombItem(block: Block, settings: Properties) : AbstractThrowableBombItem(block, settings) {

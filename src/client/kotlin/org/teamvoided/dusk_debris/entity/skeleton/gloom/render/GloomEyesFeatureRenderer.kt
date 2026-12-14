@@ -13,7 +13,7 @@ import net.minecraft.util.FastColor
 import net.minecraft.world.entity.animal.Sheep
 import net.minecraft.world.item.DyeColor
 import org.teamvoided.dusk_debris.DuskDebris.id
-import org.teamvoided.dusk_debris.entity.GloomEntity
+import org.teamvoided.dusk_debris.entity.skeleton.GloomEntity
 
 class GloomEyesFeatureRenderer<M : EntityModel<GloomEntity>>(featureRendererContext: RenderLayerParent<GloomEntity, M>) :
     RenderLayer<GloomEntity, M>(featureRendererContext) {

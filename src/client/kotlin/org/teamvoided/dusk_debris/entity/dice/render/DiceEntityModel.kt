@@ -7,7 +7,7 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder
 import net.minecraft.client.model.geom.builders.LayerDefinition
 import net.minecraft.client.model.geom.builders.MeshDefinition
 import net.minecraft.client.model.geom.builders.PartDefinition
-import org.teamvoided.dusk_debris.entity.DiceEntity
+import org.teamvoided.dusk_debris.entity.projectile.DiceEntity
 import java.lang.Float.min
 
 class DiceEntityModel(root: ModelPart) : HierarchicalModel<DiceEntity>() {

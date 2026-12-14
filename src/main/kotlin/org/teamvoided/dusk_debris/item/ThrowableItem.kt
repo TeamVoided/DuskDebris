@@ -9,7 +9,7 @@ import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.Level
-import org.teamvoided.dusk_debris.entity.TwistingSoulChargeEntity
+import org.teamvoided.dusk_debris.entity.projectile.TwistingSoulChargeEntity
 
 
 open class ThrowableItem(settings: Properties) : Item(settings) {

@@ -7,7 +7,7 @@ import net.minecraft.client.renderer.entity.MobRenderer
 import net.minecraft.resources.ResourceLocation
 import org.teamvoided.dusk_debris.DuskDebris
 import org.teamvoided.dusk_debris.entity.DuskEntityModelLayers
-import org.teamvoided.dusk_debris.entity.WitherSkeletonHorseEntity
+import org.teamvoided.dusk_debris.entity.skeleton.WitherSkeletonHorseEntity
 
 class WitherSkeletonHorseEntityRenderer(context: EntityRendererProvider.Context) :
     MobRenderer<WitherSkeletonHorseEntity, HorseModel<WitherSkeletonHorseEntity>>(

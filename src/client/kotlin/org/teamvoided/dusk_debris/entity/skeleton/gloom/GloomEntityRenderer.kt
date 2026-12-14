@@ -8,7 +8,7 @@ import net.minecraft.client.renderer.entity.layers.SkeletonClothingLayer
 import net.minecraft.resources.ResourceLocation
 import org.teamvoided.dusk_debris.DuskDebris.id
 import org.teamvoided.dusk_debris.entity.DuskEntityModelLayers
-import org.teamvoided.dusk_debris.entity.GloomEntity
+import org.teamvoided.dusk_debris.entity.skeleton.GloomEntity
 import org.teamvoided.dusk_debris.entity.skeleton.gloom.model.GloomEntityModel
 import org.teamvoided.dusk_debris.entity.skeleton.gloom.render.GloomEyesFeatureRenderer
 

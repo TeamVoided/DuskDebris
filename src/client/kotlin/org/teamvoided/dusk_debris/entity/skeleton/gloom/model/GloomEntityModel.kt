@@ -6,7 +6,7 @@ import net.minecraft.client.model.geom.PartPose
 import net.minecraft.client.model.geom.builders.CubeDeformation
 import net.minecraft.client.model.geom.builders.CubeListBuilder
 import net.minecraft.client.model.geom.builders.LayerDefinition
-import org.teamvoided.dusk_debris.entity.GloomEntity
+import org.teamvoided.dusk_debris.entity.skeleton.GloomEntity
 import org.teamvoided.dusk_debris.util.Utils.rotate225
 import org.teamvoided.dusk_debris.util.Utils.rotate315
 

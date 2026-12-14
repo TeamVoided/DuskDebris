@@ -16,7 +16,7 @@ import net.minecraft.world.item.ProjectileItem.DispenseConfig
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.DispenserBlock
 import net.minecraft.world.phys.Vec3
-import org.teamvoided.dusk_debris.entity.ChillChargeEntity
+import org.teamvoided.dusk_debris.entity.projectile.ChillChargeEntity
 
 class ChillChargeItem(settings: Properties) : Item(settings), ProjectileItem {
     override fun use(world: Level, user: Player, hand: InteractionHand): InteractionResultHolder<ItemStack> {

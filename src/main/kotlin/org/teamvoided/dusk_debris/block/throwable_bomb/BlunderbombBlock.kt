@@ -5,7 +5,7 @@ import net.minecraft.world.level.ExplosionDamageCalculator
 import net.minecraft.world.level.Level
 import org.teamvoided.dusk_debris.data.tags.DuskBlockTags
 import org.teamvoided.dusk_debris.data.tags.DuskEntityTypeTags
-import org.teamvoided.dusk_debris.entity.throwable_bomb.BlunderbombEntity
+import org.teamvoided.dusk_debris.entity.projectile.throwable_bomb.BlunderbombEntity
 import org.teamvoided.dusk_debris.world.explosion.SpecialExplosionBehavior
 
 open class BlunderbombBlock(settings: Properties) : AbstractThrwowableBombBlock(settings) {

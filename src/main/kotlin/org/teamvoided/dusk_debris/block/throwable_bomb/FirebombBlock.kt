@@ -8,7 +8,7 @@ import net.minecraft.core.BlockPos
 import net.minecraft.world.level.ExplosionDamageCalculator
 import net.minecraft.world.level.Level
 import org.teamvoided.dusk_debris.data.tags.DuskBlockTags
-import org.teamvoided.dusk_debris.entity.throwable_bomb.FirebombEntity
+import org.teamvoided.dusk_debris.entity.projectile.throwable_bomb.FirebombEntity
 import org.teamvoided.dusk_debris.world.explosion.FirebombExplosionBehavior
 
 class FirebombBlock(settings: Properties) : AbstractThrwowableBombBlock(settings) {

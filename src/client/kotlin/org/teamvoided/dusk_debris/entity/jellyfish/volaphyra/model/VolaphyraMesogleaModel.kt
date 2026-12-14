@@ -10,7 +10,7 @@ import net.minecraft.client.model.geom.builders.PartDefinition
 import net.minecraft.client.renderer.RenderType
 import net.minecraft.core.Direction
 import net.minecraft.util.Mth
-import org.teamvoided.dusk_debris.entity.AbstractVolaphyraEntity
+import org.teamvoided.dusk_debris.entity.jellyfish.AbstractVolaphyraEntity
 import org.teamvoided.dusk_debris.entity.jellyfish.volaphyra.animation.VolaphyraEntityAnimations
 
 class VolaphyraMesogleaModel(private val root: ModelPart) :

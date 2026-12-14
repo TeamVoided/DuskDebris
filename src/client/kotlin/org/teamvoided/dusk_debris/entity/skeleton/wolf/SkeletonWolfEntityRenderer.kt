@@ -5,7 +5,7 @@ import net.minecraft.client.renderer.entity.MobRenderer
 import net.minecraft.resources.ResourceLocation
 import org.teamvoided.dusk_debris.DuskDebris
 import org.teamvoided.dusk_debris.entity.DuskEntityModelLayers
-import org.teamvoided.dusk_debris.entity.SkeletonWolfEntity
+import org.teamvoided.dusk_debris.entity.skeleton.SkeletonWolfEntity
 import org.teamvoided.dusk_debris.entity.skeleton.wolf.render.SkeletonWolfEntityModel
 
 class SkeletonWolfEntityRenderer(context: EntityRendererProvider.Context) :

@@ -5,7 +5,7 @@ import net.minecraft.client.renderer.entity.MobRenderer
 import net.minecraft.resources.ResourceLocation
 import org.teamvoided.dusk_debris.DuskDebris
 import org.teamvoided.dusk_debris.entity.DuskEntityModelLayers
-import org.teamvoided.dusk_debris.entity.TinyEnemyJellyfishEntity
+import org.teamvoided.dusk_debris.entity.jellyfish.TinyEnemyJellyfishEntity
 import org.teamvoided.dusk_debris.entity.jellyfish.tiny.model.TinyEnemyJellyfishCoreModel
 import org.teamvoided.dusk_debris.entity.jellyfish.tiny.render.TinyEnemyJellyfishMembraneFeatureRenderer
 

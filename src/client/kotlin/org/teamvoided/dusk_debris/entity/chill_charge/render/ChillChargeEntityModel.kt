@@ -5,7 +5,7 @@ import net.minecraft.client.model.geom.ModelPart
 import net.minecraft.client.model.geom.PartPose
 import net.minecraft.client.model.geom.builders.*
 import net.minecraft.client.renderer.RenderType
-import org.teamvoided.dusk_debris.entity.ChillChargeEntity
+import org.teamvoided.dusk_debris.entity.projectile.ChillChargeEntity
 
 class ChillChargeEntityModel(root: ModelPart) :
     HierarchicalModel<ChillChargeEntity>(RenderType::entityTranslucent) {
