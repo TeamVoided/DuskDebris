@@ -284,7 +284,7 @@ object AntAnimations {
         )
         .build()
     
-    val EMERGE: AnimationDefinition? = AnimationDefinition.Builder.withLength(0.75f)
+    val EMERGE: AnimationDefinition = AnimationDefinition.Builder.withLength(0.75f)
         .addAnimation(
             "abdomen", AnimationChannel(
                 AnimationChannel.Targets.ROTATION,

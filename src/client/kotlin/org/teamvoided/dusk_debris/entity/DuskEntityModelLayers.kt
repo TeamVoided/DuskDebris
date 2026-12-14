@@ -29,6 +29,8 @@ import org.teamvoided.dusk_debris.entity.tuff_golem.model.TuffGolemEntityModel
 
 object DuskEntityModelLayers {
     val ANT: ModelLayerLocation = registerMain("ant")
+    val MARROWMAW: ModelLayerLocation = registerMain("marrowmaw")
+    val MARROWMAW_BABY: ModelLayerLocation = registerMain("mawling")
     val RACCOON: ModelLayerLocation = registerMain("raccoon")
 
     val GLOOM: ModelLayerLocation = registerMain("gloomed")
