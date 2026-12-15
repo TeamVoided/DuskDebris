@@ -27,10 +27,10 @@ import org.teamvoided.dusk_debris.entity.MarrowmawEntity
 import java.util.function.Function
 import java.util.function.ToDoubleFunction
 
-class RollAroundTask(
+open class RollAroundTask(
     private val getTimeBetweenRams: Function<MarrowmawEntity, UniformInt>,
     private val rammableEntities: TargetingConditions,
-    private val speed: Float,
+    private val speed: Double,
     private val getKnockbackForce: ToDoubleFunction<MarrowmawEntity>,
     private val getImpactSound: Function<MarrowmawEntity, SoundEvent>
 ) : Behavior<MarrowmawEntity>(
@@ -73,6 +73,9 @@ class RollAroundTask(
         ramTime--
         tryCollide(serverLevel, marrowmaw)
 
+        if (marrowmaw.onGround()) {
+            marrowmaw.addDeltaMovement(ramDirection.multiply(speed, speed, speed))
+        }
         val rammedEntities = serverLevel.getNearbyEntities(
             LivingEntity::class.java,
             rammableEntities,
@@ -100,12 +103,14 @@ class RollAroundTask(
                 marrowmaw.setDeltaMovement(-vel.x, vel.y, vel.z)
                 playImpact(serverLevel, marrowmaw)
                 ramTime -= RAM_SLAM_DECAY
+                ramDirection.multiply(-1.0, 1.0, 1.0)
             }
             //TODO(check to see if bb gets moved and doesent reset, since blockpos doesnt)
             if (serverLevel.noCollision(marrowmaw, bb.move(0.0, 0.0, vel.z))) {
                 marrowmaw.setDeltaMovement(vel.x, vel.y, -vel.z)
                 playImpact(serverLevel, marrowmaw)
                 ramTime -= RAM_SLAM_DECAY
+                ramDirection.multiply(1.0, 1.0, -1.0)
             }
         }
     }

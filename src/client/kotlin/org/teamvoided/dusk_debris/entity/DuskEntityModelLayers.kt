@@ -20,6 +20,7 @@ import org.teamvoided.dusk_debris.entity.jellyfish.tiny.model.TinyEnemyJellyfish
 import org.teamvoided.dusk_debris.entity.jellyfish.volaphyra.model.VolaphyraCoreModel
 import org.teamvoided.dusk_debris.entity.jellyfish.volaphyra.model.VolaphyraMesogleaModel
 import org.teamvoided.dusk_debris.entity.magic.vengeful_spirit.VengefulSpiritModel
+import org.teamvoided.dusk_debris.entity.marrowmaw.MarrowmawModel
 import org.teamvoided.dusk_debris.entity.piffling.model.PifflingPumpkinModel
 import org.teamvoided.dusk_debris.entity.raccoon.RaccoonEntityModel
 import org.teamvoided.dusk_debris.entity.skeleton.gloom.model.GloomEntityModel
@@ -30,7 +31,7 @@ import org.teamvoided.dusk_debris.entity.tuff_golem.model.TuffGolemEntityModel
 object DuskEntityModelLayers {
     val ANT: ModelLayerLocation = registerMain("ant")
     val MARROWMAW: ModelLayerLocation = registerMain("marrowmaw")
-    val MARROWMAW_BABY: ModelLayerLocation = registerMain("mawling")
+    val MAWLING: ModelLayerLocation = registerMain("mawling")
     val RACCOON: ModelLayerLocation = registerMain("raccoon")
 
     val GLOOM: ModelLayerLocation = registerMain("gloomed")
@@ -69,6 +70,8 @@ object DuskEntityModelLayers {
 
     fun init() {
         EntityModelLayerRegistry.registerModelLayer(ANT, AntEntityModel::texturedModelData)
+        EntityModelLayerRegistry.registerModelLayer(MARROWMAW, MarrowmawModel::marrowmawModelData)
+        EntityModelLayerRegistry.registerModelLayer(MAWLING, MarrowmawModel::mawlingModelData)
         EntityModelLayerRegistry.registerModelLayer(RACCOON, RaccoonEntityModel::texturedModelData)
         EntityModelLayerRegistry.registerModelLayer(GLOOM, GloomEntityModel::texturedModelData)
         EntityModelLayerRegistry.registerModelLayer(GLOOM_EYES, GloomEntityModel::texturedModelData)

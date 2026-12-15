@@ -6,6 +6,8 @@ package org.teamvoided.dusk_debris.entity
 
 import com.mojang.serialization.Dynamic
 import net.minecraft.core.BlockPos
+import net.minecraft.core.particles.BlockParticleOption
+import net.minecraft.core.particles.ParticleTypes
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.protocol.game.DebugPackets
 import net.minecraft.network.syncher.EntityDataAccessor
@@ -33,7 +35,10 @@ import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.LevelAccessor
 import net.minecraft.world.level.ServerLevelAccessor
+import net.minecraft.world.level.block.RenderShape
 import net.minecraft.world.level.block.state.BlockState
+import net.minecraft.world.level.gameevent.GameEvent
+import net.minecraft.world.phys.Vec3
 import org.teamvoided.dusk_debris.init.DuskEntities
 
 class MarrowmawEntity(entityType: EntityType<out MarrowmawEntity?>, level: Level) : Animal(entityType, level) {
@@ -54,7 +59,7 @@ class MarrowmawEntity(entityType: EntityType<out MarrowmawEntity?>, level: Level
     override fun getBrain(): Brain<MarrowmawEntity> = super.getBrain() as Brain<MarrowmawEntity>
     override fun brainProvider(): Brain.Provider<MarrowmawEntity> = MarrowmawAi.brainProvider()
     override fun makeBrain(dynamic: Dynamic<*>): Brain<MarrowmawEntity> {
-        val brain = MarrowmawAi.makeBrain(this.brainProvider().makeBrain(dynamic))
+        val brain = MarrowmawAi.makeBrain(this, this.brainProvider().makeBrain(dynamic))
         //if (this.isBaby){
         //    //brain.addActivity()
         //}
@@ -104,20 +109,9 @@ class MarrowmawEntity(entityType: EntityType<out MarrowmawEntity?>, level: Level
         super.handleEntityEvent(b)
     }
 
-    override fun tick() {
-        super.tick()
-        if (this.level().isClientSide()) {
-            this.setupAnimationStates()
-        }
-    }
-
     override fun getAgeScale(): Float = if (isBaby) BABY_SIZE_SCALE else 1.0f
     override fun getVoicePitch(): Float =
-        (this.random.nextFloat() - this.random.nextFloat()) * 0.2f + if (this.isBaby) BABY_PITCH else 1f
-
-    override fun calculateFallDamage(f: Float, g: Float): Int {
-        return super.calculateFallDamage(f, g) - FALL_DAMAGE_REDUCTION
-    }
+        (this.random.nextFloat() - this.random.nextFloat()) * 0.2f + if (this.isBaby) BABY_PITCH else 0.2f
 
     override fun getHeadRotSpeed(): Int = 35
 
@@ -127,18 +121,31 @@ class MarrowmawEntity(entityType: EntityType<out MarrowmawEntity?>, level: Level
         return itemStack.`is`(ItemTags.GOAT_FOOD)
     }
 
+    override fun tick() {
+        super.tick()
+        if (this.level().isClientSide()) {
+            //when (animationState) {
+            //    STATE_ROLL -> emitRollingParticles()
+            //}
+        }
+    }
+
+    override fun onSyncedDataUpdated(entityDataAccessor: EntityDataAccessor<*>) {
+        if (MARROWMAW_STATE == entityDataAccessor) {
+            stopAnimationStates()
+            when (animationState) {
+                STATE_IDLE, STATE_ROLL -> {}
+                STATE_ROAR -> roarAnimationState.startIfStopped(tickCount)
+                STATE_SLEEP -> sleepAnimationState.startIfStopped(tickCount)
+            }
+            refreshDimensions()
+        }
+        super.onSyncedDataUpdated(entityDataAccessor)
+    }
+
     private fun stopAnimationStates() {
         roarAnimationState.stop()
         sleepAnimationState.stop()
-    }
-
-    private fun setupAnimationStates() {
-        stopAnimationStates()
-        when (this.animationState) {
-            STATE_IDLE, STATE_ROLL -> {}
-            STATE_ROAR -> roarAnimationState.startIfStopped(tickCount)
-            STATE_SLEEP -> sleepAnimationState.startIfStopped(tickCount)
-        }
     }
 
     fun setStateIdle() {
@@ -155,6 +162,45 @@ class MarrowmawEntity(entityType: EntityType<out MarrowmawEntity?>, level: Level
 
     fun setStateSleep() {
         animationState = STATE_SLEEP
+    }
+
+    private fun emitRollingParticles() {
+        val blockPos: BlockPos = blockPosition()
+        val blockState = level().getBlockState(blockPos.below())
+        if (blockState.renderShape != RenderShape.INVISIBLE) {
+            for (i in 0..if (isBaby) 7 else 29) {
+                val vec3 = position().add(
+                    random.nextDouble() - random.nextDouble(),
+                    random.nextDouble() - random.nextDouble(),
+                    random.nextDouble() - random.nextDouble()
+                )
+                level().addParticle(
+                    BlockParticleOption(ParticleTypes.BLOCK, blockState),
+                    vec3.x, vec3.y, vec3.z,
+                    deltaMovement.x, deltaMovement.y, deltaMovement.z
+                )
+            }
+
+            if (tickCount % 10 == 0) {
+                level().playLocalSound(
+                    x, y, z,
+                    blockState.soundType.hitSound,
+                    soundSource, 0.5f, 0.5f, false
+                )
+            }
+        }
+
+        if (tickCount % 10 == 0) {
+            level().gameEvent(GameEvent.ENTITY_ACTION, blockPosition(), GameEvent.Context.of(this))
+        }
+    }
+
+    private fun randomParticleOffset(): Double {
+        return if (isBaby) {
+            random.nextDouble() - random.nextDouble()
+        } else {
+            random.nextDouble() - random.nextDouble()
+        }
     }
 
     override fun defineSynchedData(builder: SynchedEntityData.Builder) {
@@ -188,6 +234,8 @@ class MarrowmawEntity(entityType: EntityType<out MarrowmawEntity?>, level: Level
             if (this.isBaby) BABY_ATTACK_DAMAGE else ADULT_ATTACK_DAMAGE
         this.getAttribute(Attributes.MOVEMENT_SPEED)!!.baseValue =
             if (this.isBaby) BABY_MOVEMENT_SPEED else ADULT_MOVEMENT_SPEED
+        this.getAttribute(Attributes.STEP_HEIGHT)!!.baseValue =
+            if (this.isBaby) BABY_STEP_HEIGHT else ADULT_STEP_HEIGHT
 
         //health logic
         if (this.isBaby) {
@@ -238,24 +286,29 @@ class MarrowmawEntity(entityType: EntityType<out MarrowmawEntity?>, level: Level
 
     companion object {
         val LONG_JUMPING_DIMENSIONS: EntityDimensions = EntityDimensions.scalable(0.9f, 1.3f).scale(0.7f)
-        const val FALL_DAMAGE_REDUCTION: Int = 10
+        const val FALL_DAMAGE_REDUCTION = 13.0
 
-        private const val ADULT_ATTACK_DAMAGE = 5.0
+        private const val ADULT_ATTACK_DAMAGE = 10.0
         private const val ADULT_MAX_HEALTH = 30.0
         private const val ADULT_MOVEMENT_SPEED = 0.1
+        private const val ADULT_STEP_HEIGHT = 1.0625
+
+        private const val BABY_ATTACK_DAMAGE = 3.0
+        private const val BABY_MAX_HEALTH = 10.0
+        private const val BABY_MOVEMENT_SPEED = 0.15
+        private const val BABY_STEP_HEIGHT = 0.6
 
         private const val TIME_AS_BABY = 40 * (20 * 60)
         private const val BABY_SIZE_SCALE = 0.3f
         private const val BABY_PITCH = 1.8f
-        private const val BABY_ATTACK_DAMAGE = (ADULT_ATTACK_DAMAGE.toInt() / 3).toDouble()
-        private const val BABY_MAX_HEALTH = (ADULT_MAX_HEALTH.toInt() / 3).toDouble()
-        private const val BABY_MOVEMENT_SPEED = ADULT_MOVEMENT_SPEED * 2
 
         fun createAttributes(): AttributeSupplier.Builder {
             return createMobAttributes()
+                .add(Attributes.SAFE_FALL_DISTANCE, FALL_DAMAGE_REDUCTION)
                 .add(Attributes.ATTACK_DAMAGE, ADULT_ATTACK_DAMAGE)
                 .add(Attributes.MAX_HEALTH, ADULT_MAX_HEALTH)
                 .add(Attributes.MOVEMENT_SPEED, ADULT_MOVEMENT_SPEED)
+                .add(Attributes.MOVEMENT_SPEED, ADULT_STEP_HEIGHT)
         }
 
         private val MARROWMAW_STATE: EntityDataAccessor<Int> =
@@ -263,14 +316,16 @@ class MarrowmawEntity(entityType: EntityType<out MarrowmawEntity?>, level: Level
         const val STATE_STRING = "MarrowmawState"
         const val STATE_IDLE = 0
         const val STATE_ROAR = 1
-        const val STATE_ROLL = 2
-        const val STATE_SLEEP = 3
+        const val STATE_ROLLUP = 2
+        const val STATE_ROLL = 3
+        const val STATE_EXHAUSTED = 4
+        const val STATE_SLEEP = 5
 
         const val BRAIN_PROFILER_STRING = "marrowmawBrain"
         const val ACTIVITY_PROFILER_STRING = "marrowmawActivityUpdate"
 
         fun checkMarrowmawSpawnRules(
-            entityType: EntityType<out Animal>,
+            entityType: EntityType<MarrowmawEntity>,
             levelAccessor: LevelAccessor,
             mobSpawnType: MobSpawnType,
             blockPos: BlockPos,

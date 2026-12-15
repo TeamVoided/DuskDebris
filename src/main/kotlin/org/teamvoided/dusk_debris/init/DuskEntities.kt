@@ -280,6 +280,7 @@ object DuskEntities {
     fun init() {
 //        FabricDefaultAttributeRegistry.register(CRAB, CrabEntity.createAttributes().build())
         FabricDefaultAttributeRegistry.register(ANT, AntEntity.createAttributes().build())
+        FabricDefaultAttributeRegistry.register(MARROWMAW, MarrowmawEntity.createAttributes().build())
         FabricDefaultAttributeRegistry.register(RACCOON, RaccoonEntity.createAttributes().build())
         FabricDefaultAttributeRegistry.register(GLOOM, GloomEntity.createAttributes().build())
         FabricDefaultAttributeRegistry.register(SKELETON_WOLF, SkeletonWolfEntity.createAttributes().build())

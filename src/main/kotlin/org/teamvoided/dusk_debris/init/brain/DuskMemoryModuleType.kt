@@ -1,18 +1,21 @@
 package org.teamvoided.dusk_debris.init.brain
 
-import net.minecraft.core.Registry
+import com.mojang.serialization.Codec
 import net.minecraft.core.registries.BuiltInRegistries
-import net.minecraft.world.entity.ai.sensing.Sensor
-import net.minecraft.world.entity.ai.sensing.SensorType
+import net.minecraft.world.entity.ai.memory.MemoryModuleType
+import org.teamvoided.dusk_debris.DuskDebris
 import org.teamvoided.dusk_debris.DuskDebris.id
-import org.teamvoided.dusk_debris.entity.ai.brain.sensor.GiantEnemyJellyfishAttackEntiySensor
-import java.util.function.Supplier
+import org.teamvoided.dusk_debris.util.register
+import java.util.*
 
 object DuskMemoryModuleType {
 
+    val IS_SLEEPING: MemoryModuleType<Boolean> = register("is_sleeping")
 
-
-    private fun <U : MemoryModuleType<*>> register(id: String, factory: Supplier<U>): MemoryModuleType<U> {
-        return Registry.register(BuiltInRegistries.MEMORY_MODULE_TYPE, id(id), MemoryModuleType(factory))
+    private fun <U> register(string: String, codec: Codec<U>? = null): MemoryModuleType<U> {
+        return BuiltInRegistries.MEMORY_MODULE_TYPE.register(
+            id(string),
+            MemoryModuleType(Optional.ofNullable(codec))
+        )
     }
 }

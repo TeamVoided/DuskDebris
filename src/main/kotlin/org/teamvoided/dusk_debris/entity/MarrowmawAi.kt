@@ -1,18 +1,17 @@
 package org.teamvoided.dusk_debris.entity
 
 import com.google.common.collect.ImmutableList
-import com.google.common.collect.ImmutableMap
 import com.google.common.collect.ImmutableSet
 import com.mojang.datafixers.util.Pair
-import net.minecraft.core.GlobalPos
-import net.minecraft.core.Holder
 import net.minecraft.sounds.SoundEvents
+import net.minecraft.tags.EntityTypeTags
 import net.minecraft.tags.ItemTags
+import net.minecraft.tags.TagKey
 import net.minecraft.util.RandomSource
 import net.minecraft.util.valueproviders.UniformInt
 import net.minecraft.world.entity.EntityType
 import net.minecraft.world.entity.LivingEntity
-import net.minecraft.world.entity.PathfinderMob
+import net.minecraft.world.entity.Mob
 import net.minecraft.world.entity.ai.Brain
 import net.minecraft.world.entity.ai.behavior.*
 import net.minecraft.world.entity.ai.memory.MemoryModuleType
@@ -20,17 +19,22 @@ import net.minecraft.world.entity.ai.memory.MemoryStatus
 import net.minecraft.world.entity.ai.sensing.Sensor
 import net.minecraft.world.entity.ai.sensing.SensorType
 import net.minecraft.world.entity.ai.targeting.TargetingConditions
-import net.minecraft.world.entity.ai.village.poi.PoiType
-import net.minecraft.world.entity.ai.village.poi.PoiTypes
-import net.minecraft.world.entity.npc.Villager
+import net.minecraft.world.entity.animal.axolotl.Axolotl
+import net.minecraft.world.entity.animal.axolotl.AxolotlAi
 import net.minecraft.world.entity.schedule.Activity
 import net.minecraft.world.item.ItemStack
+import org.teamvoided.dusk_debris.entity.ai.brain.task.DebugWalk
 import org.teamvoided.dusk_debris.entity.ai.brain.task.RollAroundTask
 import org.teamvoided.dusk_debris.init.DuskEntities
+import org.teamvoided.dusk_debris.init.brain.DuskMemoryModuleType
+import org.teamvoided.dusk_debris.init.brain.DuskSensorType
+import java.util.*
+import java.util.function.BiConsumer
+import java.util.function.Function
 import java.util.function.Predicate
 
 object MarrowmawAi {
-    //Speed Multiplier
+    //SM -> SpeedMultiplier
     private const val SM_WHEN_IDLING = 1f
     private const val SM_WHEN_FOLLOWING_ADULT = 1.25f
     private const val SM_WHEN_TEMPTED = 1.25f
@@ -41,24 +45,28 @@ object MarrowmawAi {
     private const val MAX_JUMP_VELOCITY_MULTIPLIER: Float = 3.5714288f
     private val ADULT_FOLLOW_RANGE: UniformInt = UniformInt.of(5, 16)
     private val TIME_BETWEEN_RAMS: UniformInt = UniformInt.of(20, 60)
-    private val RAM_TARGET_CONDITIONS: TargetingConditions =
+    private val RAM_DAMAGING_CONDITIONS: TargetingConditions =
         TargetingConditions.forCombat().selector { livingEntity: LivingEntity ->
-            livingEntity.type != DuskEntities.MARROWMAW && livingEntity.level().worldBorder.isWithinBounds(livingEntity.boundingBox)
+            livingEntity.type != DuskEntities.MARROWMAW
+                    && livingEntity.level().worldBorder.isWithinBounds(livingEntity.boundingBox)
         }
-    private const val SPEED_MULTIPLIER_WHEN_RAMMING = 3f
+    val HOSTILE_TAG: TagKey<EntityType<*>> = EntityTypeTags.ILLAGER
+    val HUNT_TAG: TagKey<EntityType<*>> = EntityTypeTags.ZOMBIES
+    private const val SPEED_WHEN_RAMMING = 3.0
     private const val ADULT_RAM_KNOCKBACK_FORCE: Double = 2.5
     private const val BABY_RAM_KNOCKBACK_FORCE: Double = 1.0
 
     private val SENSOR_TYPES: ImmutableList<SensorType<out Sensor<in MarrowmawEntity>>> =
-        ImmutableList.of<SensorType<out Sensor<in MarrowmawEntity>>>(
+        ImmutableList.of(
             SensorType.NEAREST_LIVING_ENTITIES,
             SensorType.NEAREST_PLAYERS,
             SensorType.NEAREST_ITEMS,
             SensorType.NEAREST_ADULT,
             SensorType.HURT_BY,
-            SensorType.GOAT_TEMPTATIONS
+            DuskSensorType.MARROWMAW_ATTACKABLES,
+            DuskSensorType.MARROWMAW_TEMPTATIONS
         )
-    private val MEMORY_TYPES: ImmutableList<MemoryModuleType<*>> = ImmutableList.of<MemoryModuleType<*>>(
+    private val MEMORY_TYPES: ImmutableList<MemoryModuleType<*>> = ImmutableList.of(
         MemoryModuleType.LOOK_TARGET,
         MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES,
         MemoryModuleType.WALK_TARGET,
@@ -66,16 +74,16 @@ object MarrowmawAi {
         MemoryModuleType.PATH,
         MemoryModuleType.ATE_RECENTLY,
         MemoryModuleType.BREED_TARGET,
+        MemoryModuleType.TEMPTING_PLAYER,
+        MemoryModuleType.TEMPTATION_COOLDOWN_TICKS,
+        MemoryModuleType.IS_TEMPTED,
         MemoryModuleType.LONG_JUMP_COOLDOWN_TICKS,
         MemoryModuleType.LONG_JUMP_MID_JUMP,
-        MemoryModuleType.TEMPTING_PLAYER,
         MemoryModuleType.NEAREST_VISIBLE_ADULT,
-        MemoryModuleType.TEMPTATION_COOLDOWN_TICKS,
-        *arrayOf<MemoryModuleType<*>>(
-            MemoryModuleType.IS_TEMPTED,
-            MemoryModuleType.RAM_COOLDOWN_TICKS,
-            MemoryModuleType.ATTACK_TARGET
-        )
+        MemoryModuleType.RAM_COOLDOWN_TICKS,
+        MemoryModuleType.ATTACK_TARGET,
+        MemoryModuleType.HAS_HUNTING_COOLDOWN,
+        MemoryModuleType.NEAREST_ATTACKABLE
     )
 
     fun brainProvider(): Brain.Provider<MarrowmawEntity> {
@@ -88,15 +96,21 @@ object MarrowmawAi {
         marrowmaw.getBrain().setMemory(MemoryModuleType.RAM_COOLDOWN_TICKS, TIME_BETWEEN_RAMS.sample(randomSource))
     }
 
-    internal fun makeBrain(brain: Brain<MarrowmawEntity>): Brain<MarrowmawEntity> {
+    internal fun makeBrain(marrowmaw: MarrowmawEntity, brain: Brain<MarrowmawEntity>): Brain<MarrowmawEntity> {
         initCoreActivity(brain)
-        initIdleActivity(brain)
-        initLongJumpActivity(brain)
-        initRamActivity(brain)
+        initDebugActivity(brain)
+        //initIdleActivity(brain)
+        //initLongJumpActivity(brain)
+        //initRamActivity(brain)
         brain.setCoreActivities(ImmutableSet.of(Activity.CORE))
         brain.setDefaultActivity(Activity.IDLE)
         brain.useDefaultActivity()
         return brain
+    }
+
+    fun updateActivity(marrowmaw: MarrowmawEntity) {
+        marrowmaw.getBrain()
+            .setActiveActivityToFirstValid(ImmutableList.of(Activity.RAM, Activity.LONG_JUMP, Activity.IDLE))
     }
 
     private fun initCoreActivity(brain: Brain<MarrowmawEntity>) {
@@ -122,6 +136,7 @@ object MarrowmawAi {
                 Pair.of(0, AnimalMakeLove(DuskEntities.MARROWMAW)),
                 Pair.of(1, FollowTemptation { SM_WHEN_TEMPTED }),
                 Pair.of(2, BabyFollowAdult.create(ADULT_FOLLOW_RANGE, SM_WHEN_FOLLOWING_ADULT)),
+                Pair.of(3, StartAttacking.create { findNearestValidAttackTarget(it) }),
                 Pair.of(
                     3,
                     RunOne(
@@ -174,8 +189,8 @@ object MarrowmawAi {
                     0,
                     RollAroundTask(
                         { TIME_BETWEEN_RAMS },
-                        RAM_TARGET_CONDITIONS,
-                        SPEED_MULTIPLIER_WHEN_RAMMING,
+                        RAM_DAMAGING_CONDITIONS,
+                        SPEED_WHEN_RAMMING,
                         { if (it.isBaby) BABY_RAM_KNOCKBACK_FORCE else ADULT_RAM_KNOCKBACK_FORCE },
                         { SoundEvents.GOAT_RAM_IMPACT }
                     )
@@ -195,19 +210,43 @@ object MarrowmawAi {
             ),
             ImmutableSet.of(
                 Pair.of(MemoryModuleType.TEMPTING_PLAYER, MemoryStatus.VALUE_ABSENT),
-                Pair.of(MemoryModuleType.BREED_TARGET, MemoryStatus.VALUE_ABSENT),
                 Pair.of(MemoryModuleType.ATTACK_TARGET, MemoryStatus.VALUE_PRESENT),
                 Pair.of(MemoryModuleType.RAM_COOLDOWN_TICKS, MemoryStatus.VALUE_ABSENT)
             )
         )
     }
 
-    fun updateActivity(marrowmaw: MarrowmawEntity) {
-        marrowmaw.getBrain()
-            .setActiveActivityToFirstValid(ImmutableList.of(Activity.RAM, Activity.LONG_JUMP, Activity.IDLE))
+//    private fun initRestActivity(brain: Brain<MarrowmawEntity>) {
+//        brain.addActivityAndRemoveMemoryWhenStopped(
+//            Activity.REST,
+//            0,
+//            ImmutableList.of(
+//                EraseMemoryIf.create(Predicate { BehaviorUtils.isBreeding(it) }, DuskMemoryModuleType.IS_SLEEPING)
+//            ),
+//            DuskMemoryModuleType.IS_SLEEPING
+//        )
+//    }
+
+    private fun findNearestValidAttackTarget(marrowmaw: MarrowmawEntity): Optional<out LivingEntity> {
+        return if (BehaviorUtils.isBreeding(marrowmaw)) Optional.empty<LivingEntity>()
+        else marrowmaw.getBrain().getMemory(MemoryModuleType.NEAREST_ATTACKABLE)
     }
 
-    private val temptations: Predicate<ItemStack>
+    val temptations: Predicate<ItemStack>
         get() = Predicate { it.`is`(ItemTags.GOAT_FOOD) }
+
+    private fun initDebugActivity(brain: Brain<MarrowmawEntity>) {
+        brain.addActivityWithConditions(
+            Activity.IDLE,
+            ImmutableList.of(
+                Pair.of(0, DebugWalk.walk(SM_WHEN_IDLING)),
+            ),
+            ImmutableSet.of(
+                Pair.of(MemoryModuleType.WALK_TARGET, MemoryStatus.VALUE_ABSENT),
+                Pair.of(MemoryModuleType.ATTACK_TARGET, MemoryStatus.VALUE_ABSENT),
+                Pair.of(MemoryModuleType.LONG_JUMP_MID_JUMP, MemoryStatus.VALUE_ABSENT)
+            )
+        )
+    }
 }
 
