@@ -1,10 +1,8 @@
 package org.teamvoided.dusk_debris.entity.ai.brain.sensor
 
-import net.minecraft.tags.EntityTypeTags
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.ai.memory.MemoryModuleType
 import net.minecraft.world.entity.ai.sensing.NearestVisibleLivingEntitySensor
-import net.minecraft.world.entity.ai.sensing.Sensor
 import org.teamvoided.dusk_debris.entity.MarrowmawAi
 
 class MarrowmawAttackablesSensor : NearestVisibleLivingEntitySensor() {
@@ -27,11 +25,9 @@ class MarrowmawAttackablesSensor : NearestVisibleLivingEntitySensor() {
         return livingEntity2.distanceToSqr(livingEntity) <= TARGET_DETECTION_DISTANCE
     }
 
-    override fun getMemory(): MemoryModuleType<LivingEntity?> {
-        return MemoryModuleType.NEAREST_ATTACKABLE
-    }
+    override fun getMemory(): MemoryModuleType<LivingEntity> = MemoryModuleType.NEAREST_ATTACKABLE
 
     companion object {
-        const val TARGET_DETECTION_DISTANCE: Float = 8f * 8f
+        private const val TARGET_DETECTION_DISTANCE: Float = 8f * 8f
     }
 }

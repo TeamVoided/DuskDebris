@@ -1,7 +1,6 @@
 package org.teamvoided.dusk_debris.entity.marrowmaw
 
 import com.mojang.blaze3d.vertex.PoseStack
-import com.mojang.math.Axis
 import net.fabricmc.api.EnvType
 import net.fabricmc.api.Environment
 import net.minecraft.client.Minecraft
@@ -34,7 +33,7 @@ class MarrowmawRollingLayer(
         k: Float,
         l: Float
     ) {
-        if (entity.animationState == MarrowmawEntity.STATE_ROLL) {
+        if (entity.pose == MarrowmawEntity.POSE_ROLL) {
             val minecraft = Minecraft.getInstance()
             val glowLayer = minecraft.shouldEntityAppearGlowing(entity) && entity.isInvisible
             if (!entity.isInvisible || glowLayer) {
@@ -62,7 +61,7 @@ class MarrowmawRollingLayer(
         //poseStack.translate(0.2f, -0.35f, 0.5f)
         //poseStack.scale(-1f, -1f, 1f)
         //poseStack.rotateAround(Axis.YP.rotation(0f), 0f, 0.25f, 0f)
-        this.renderBlock(poseStack, multiBufferSource, i, glowLayer, BABY_ROLL_BLOCK, overlay, bakedModel)
+        renderBlock(poseStack, multiBufferSource, i, glowLayer, BABY_ROLL_BLOCK, overlay, bakedModel)
         poseStack.popPose()
     }
 

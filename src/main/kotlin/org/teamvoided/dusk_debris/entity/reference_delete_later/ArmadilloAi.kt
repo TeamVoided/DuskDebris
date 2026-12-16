@@ -1,4 +1,4 @@
-package org.teamvoided.dusk_debris.entity.reference_delete_later
+package net.minecraft.world.entity.animal.armadillo
 
 import com.google.common.collect.ImmutableList
 import com.google.common.collect.ImmutableMap
@@ -21,7 +21,6 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType
 import net.minecraft.world.entity.ai.memory.MemoryStatus
 import net.minecraft.world.entity.ai.sensing.Sensor
 import net.minecraft.world.entity.ai.sensing.SensorType
-import net.minecraft.world.entity.animal.armadillo.Armadillo
 import net.minecraft.world.entity.animal.armadillo.Armadillo.ArmadilloState
 import net.minecraft.world.entity.schedule.Activity
 import net.minecraft.world.item.ItemStack
@@ -39,15 +38,15 @@ object ArmadilloAi {
     private const val DEFAULT_CLOSE_ENOUGH_DIST = 2.0
     private const val BABY_CLOSE_ENOUGH_DIST = 1.0
     private val ADULT_FOLLOW_RANGE: UniformInt = UniformInt.of(5, 16)
-    private val SENSOR_TYPES: ImmutableList<SensorType<out Sensor<in Armadillo?>?>?> =
-        ImmutableList.of<SensorType<out Sensor<in Armadillo?>?>?>(
+    private val SENSOR_TYPES: ImmutableList<SensorType<out Sensor<in Armadillo>>> =
+        ImmutableList.of(
             SensorType.NEAREST_LIVING_ENTITIES,
             SensorType.HURT_BY,
             SensorType.ARMADILLO_TEMPTATIONS,
             SensorType.NEAREST_ADULT,
             SensorType.ARMADILLO_SCARE_DETECTED
         )
-    private val MEMORY_TYPES: ImmutableList<MemoryModuleType<*>?> = ImmutableList.of<MemoryModuleType<*>?>(
+    private val MEMORY_TYPES: ImmutableList<MemoryModuleType<*>> = ImmutableList.of(
         MemoryModuleType.IS_PANICKING,
         MemoryModuleType.HURT_BY,
         MemoryModuleType.HURT_BY_ENTITY,
@@ -60,14 +59,12 @@ object ArmadilloAi {
         MemoryModuleType.TEMPTATION_COOLDOWN_TICKS,
         MemoryModuleType.GAZE_COOLDOWN_TICKS,
         MemoryModuleType.IS_TEMPTED,
-        *arrayOf<MemoryModuleType<*>>(
-            MemoryModuleType.BREED_TARGET,
-            MemoryModuleType.NEAREST_VISIBLE_ADULT,
-            MemoryModuleType.DANGER_DETECTED_RECENTLY
-        )
+        MemoryModuleType.BREED_TARGET,
+        MemoryModuleType.NEAREST_VISIBLE_ADULT,
+        MemoryModuleType.DANGER_DETECTED_RECENTLY
     )
-    private val ARMADILLO_ROLLING_OUT: OneShot<Armadillo> =
-        BehaviorBuilder.create(Function { instance: BehaviorBuilder.Instance<Armadillo> ->
+    private val ARMADILLO_ROLLING_OUT: OneShot<Armadillo> = BehaviorBuilder.create(
+        Function { instance: BehaviorBuilder.Instance<Armadillo> ->
             instance.group(instance.absent(MemoryModuleType.DANGER_DETECTED_RECENTLY))
                 .apply(instance) { memoryAccessor: MemoryAccessor<Const.Mu<Unit>, Boolean> ->
                     Trigger { serverLevel: ServerLevel, armadillo: Armadillo, l: Long ->
@@ -105,10 +102,8 @@ object ArmadilloAi {
                 LookAtTargetSink(45, 90),
                 object : MoveToTargetSink() {
                     override fun checkExtraStartConditions(serverLevel: ServerLevel, mob: Mob): Boolean {
-                        if (mob is Armadillo) {
-                            if (mob.isScared) {
-                                return false
-                            }
+                        if (mob is Armadillo && mob.isScared) {
+                            return false
                         }
 
                         return super.checkExtraStartConditions(serverLevel, mob)
@@ -163,10 +158,7 @@ object ArmadilloAi {
             Activity.PANIC,
             ImmutableList.of(Pair.of(0, ArmadilloBallUp())),
             Set.of(
-                Pair.of(
-                    MemoryModuleType.DANGER_DETECTED_RECENTLY,
-                    MemoryStatus.VALUE_PRESENT
-                ),
+                Pair.of(MemoryModuleType.DANGER_DETECTED_RECENTLY, MemoryStatus.VALUE_PRESENT),
                 Pair.of(MemoryModuleType.IS_PANICKING, MemoryStatus.VALUE_ABSENT)
             )
         )
@@ -176,8 +168,8 @@ object ArmadilloAi {
         armadillo.getBrain().setActiveActivityToFirstValid(ImmutableList.of(Activity.PANIC, Activity.IDLE))
     }
 
-    val temptations: Predicate<ItemStack?>
-        get() = Predicate { it!!.`is`(ItemTags.ARMADILLO_FOOD) }
+    val temptations: Predicate<ItemStack>
+        get() = Predicate { it.`is`(ItemTags.ARMADILLO_FOOD) }
 
     class ArmadilloBallUp : Behavior<Armadillo>(Map.of(), BALL_UP_STAY_IN_STATE) {
         var nextPeekTimer: Int = 0
@@ -186,7 +178,7 @@ object ArmadilloAi {
         override fun tick(serverLevel: ServerLevel, armadillo: Armadillo, l: Long) {
             super.tick(serverLevel, armadillo, l)
             if (this.nextPeekTimer > 0) {
-                --this.nextPeekTimer
+                this.nextPeekTimer--
             }
 
             if (armadillo.shouldSwitchToScaredState()) {

@@ -17,7 +17,6 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType
 import net.minecraft.world.entity.ai.memory.MemoryStatus
 import net.minecraft.world.entity.ai.sensing.Sensor
 import net.minecraft.world.entity.ai.sensing.SensorType
-import net.minecraft.world.entity.animal.camel.Camel
 import net.minecraft.world.entity.schedule.Activity
 import net.minecraft.world.item.ItemStack
 import java.util.function.Function
@@ -54,7 +53,7 @@ object CamelAi {
         MemoryModuleType.NEAREST_VISIBLE_ADULT
     )
 
-    internal fun initMemories(camel: Camel, randomSource: RandomSource) {}
+    fun initMemories(camel: Camel, randomSource: RandomSource) {}
 
     fun brainProvider(): Brain.Provider<Camel> = Brain.provider(MEMORY_TYPES, SENSOR_TYPES)
 

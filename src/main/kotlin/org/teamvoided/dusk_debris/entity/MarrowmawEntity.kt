@@ -11,7 +11,6 @@ import net.minecraft.core.particles.ParticleTypes
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.protocol.game.DebugPackets
 import net.minecraft.network.syncher.EntityDataAccessor
-import net.minecraft.network.syncher.EntityDataSerializers
 import net.minecraft.network.syncher.SynchedEntityData
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.sounds.SoundEvent
@@ -38,17 +37,11 @@ import net.minecraft.world.level.ServerLevelAccessor
 import net.minecraft.world.level.block.RenderShape
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.gameevent.GameEvent
-import net.minecraft.world.phys.Vec3
 import org.teamvoided.dusk_debris.init.DuskEntities
 
 class MarrowmawEntity(entityType: EntityType<out MarrowmawEntity?>, level: Level) : Animal(entityType, level) {
     val roarAnimationState: AnimationState = AnimationState()
     val sleepAnimationState: AnimationState = AnimationState()
-    var animationState: Int
-        get() = entityData[MARROWMAW_STATE]
-        private set(state) {
-            entityData[MARROWMAW_STATE] = state
-        }
 
     init {
         this.getNavigation().setCanFloat(true)
@@ -131,37 +124,38 @@ class MarrowmawEntity(entityType: EntityType<out MarrowmawEntity?>, level: Level
     }
 
     override fun onSyncedDataUpdated(entityDataAccessor: EntityDataAccessor<*>) {
-        if (MARROWMAW_STATE == entityDataAccessor) {
-            stopAnimationStates()
-            when (animationState) {
-                STATE_IDLE, STATE_ROLL -> {}
-                STATE_ROAR -> roarAnimationState.startIfStopped(tickCount)
-                STATE_SLEEP -> sleepAnimationState.startIfStopped(tickCount)
+        if (this.level().isClientSide() && DATA_POSE == entityDataAccessor) {
+            this.resetAnimations()
+            when (pose) {
+                POSE_IDLE, POSE_ROLL -> {}
+                POSE_ROAR -> roarAnimationState.startIfStopped(tickCount)
+                POSE_SLEEP -> sleepAnimationState.startIfStopped(tickCount)
+                else -> {}
             }
-            refreshDimensions()
         }
+
         super.onSyncedDataUpdated(entityDataAccessor)
     }
 
-    private fun stopAnimationStates() {
+    private fun resetAnimations() {
         roarAnimationState.stop()
         sleepAnimationState.stop()
     }
 
     fun setStateIdle() {
-        animationState = STATE_IDLE
+        pose = POSE_IDLE
     }
 
     fun setStateRoar() {
-        animationState = STATE_ROAR
+        pose = POSE_ROAR
     }
 
     fun setStateRoll() {
-        animationState = STATE_ROLL
+        pose = POSE_ROLL
     }
 
     fun setStateSleep() {
-        animationState = STATE_SLEEP
+        pose = POSE_SLEEP
     }
 
     private fun emitRollingParticles() {
@@ -170,9 +164,9 @@ class MarrowmawEntity(entityType: EntityType<out MarrowmawEntity?>, level: Level
         if (blockState.renderShape != RenderShape.INVISIBLE) {
             for (i in 0..if (isBaby) 7 else 29) {
                 val vec3 = position().add(
-                    random.nextDouble() - random.nextDouble(),
-                    random.nextDouble() - random.nextDouble(),
-                    random.nextDouble() - random.nextDouble()
+                    randomParticleOffset(),
+                    randomParticleOffset(),
+                    randomParticleOffset()
                 )
                 level().addParticle(
                     BlockParticleOption(ParticleTypes.BLOCK, blockState),
@@ -197,7 +191,7 @@ class MarrowmawEntity(entityType: EntityType<out MarrowmawEntity?>, level: Level
 
     private fun randomParticleOffset(): Double {
         return if (isBaby) {
-            random.nextDouble() - random.nextDouble()
+            (random.nextDouble() - random.nextDouble()) * BABY_SIZE_SCALE
         } else {
             random.nextDouble() - random.nextDouble()
         }
@@ -205,19 +199,14 @@ class MarrowmawEntity(entityType: EntityType<out MarrowmawEntity?>, level: Level
 
     override fun defineSynchedData(builder: SynchedEntityData.Builder) {
         super.defineSynchedData(builder)
-        builder.define(MARROWMAW_STATE, STATE_IDLE)
     }
 
     override fun addAdditionalSaveData(compoundTag: CompoundTag) {
         super.addAdditionalSaveData(compoundTag)
-        compoundTag.putInt(STATE_STRING, animationState)
     }
 
     override fun readAdditionalSaveData(compoundTag: CompoundTag) {
         super.readAdditionalSaveData(compoundTag)
-        if (compoundTag.contains(STATE_STRING)) {
-            animationState = compoundTag.getInt(STATE_STRING)
-        }
     }
 
     override fun getAmbientSound(): SoundEvent = SoundEvents.GOAT_AMBIENT
@@ -311,15 +300,12 @@ class MarrowmawEntity(entityType: EntityType<out MarrowmawEntity?>, level: Level
                 .add(Attributes.MOVEMENT_SPEED, ADULT_STEP_HEIGHT)
         }
 
-        private val MARROWMAW_STATE: EntityDataAccessor<Int> =
-            SynchedEntityData.defineId(MarrowmawEntity::class.java, EntityDataSerializers.INT)
-        const val STATE_STRING = "MarrowmawState"
-        const val STATE_IDLE = 0
-        const val STATE_ROAR = 1
-        const val STATE_ROLLUP = 2
-        const val STATE_ROLL = 3
-        const val STATE_EXHAUSTED = 4
-        const val STATE_SLEEP = 5
+        val POSE_IDLE = Pose.STANDING
+        val POSE_ROAR = Pose.ROARING
+        val POSE_ROLLUP = Pose.CROUCHING
+        val POSE_ROLL = Pose.SPIN_ATTACK
+        val POSE_EXHAUSTED = Pose.INHALING
+        val POSE_SLEEP = Pose.SLEEPING
 
         const val BRAIN_PROFILER_STRING = "marrowmawBrain"
         const val ACTIVITY_PROFILER_STRING = "marrowmawActivityUpdate"
