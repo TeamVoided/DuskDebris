@@ -5,13 +5,13 @@ import org.teamvoided.dusk_debris.DuskDebris.log
 import org.teamvoided.dusk_debris.block.entity.BiomeTintBlockEntity
 import org.teamvoided.dusk_debris.block.entity.DisplayBlockEntity
 import org.teamvoided.dusk_debris.block.entity.StatueBlockEntity
-import org.teamvoided.dusk_debris.entity.raccoon.RaccoonEntity
+import org.teamvoided.dusk_debris.entity.DebugBrainInfo
 import org.teamvoided.dusk_debris.net.s2c.BlockEntityScreenPayload
 import org.teamvoided.dusk_debris.net.s2c.BlockEntityScreenPayload.Companion.STATUE_SCREEN
 import org.teamvoided.dusk_debris.net.s2c.BlockEntityScreenPayload.Companion.BIOME_TINT_SCREEN
 import org.teamvoided.dusk_debris.net.s2c.BlockEntityScreenPayload.Companion.DISPLAY_SCREEN
 import org.teamvoided.dusk_debris.net.s2c.FallingDustEmitterPayload
-import org.teamvoided.dusk_debris.net.s2c.RaccoonBrainInfoPayload
+import org.teamvoided.dusk_debris.net.s2c.BrainInfoPayload
 import org.teamvoided.dusk_debris.screen.BiomeSelectScreen
 import org.teamvoided.dusk_debris.screen.DisplayBEScreen
 import org.teamvoided.dusk_debris.screen.StatueScreen
@@ -23,7 +23,7 @@ object DuskNetClient {
         ClientPlayNetworking.registerGlobalReceiver(FallingDustEmitterPayload.ID, ::spawnFallingDustEmitterParticle)
 
         ClientPlayNetworking.registerGlobalReceiver(BlockEntityScreenPayload.ID, ::openBEScreen)
-        ClientPlayNetworking.registerGlobalReceiver(RaccoonBrainInfoPayload.ID, ::updateRaccoonData)
+        ClientPlayNetworking.registerGlobalReceiver(BrainInfoPayload.ID, ::updateBrainDebugData)
     }
 
     fun openBEScreen(payload: BlockEntityScreenPayload, ctx: ClientPlayNetworking.Context) {
@@ -49,15 +49,15 @@ object DuskNetClient {
         client.setScreen(screen)
     }
 
-    fun updateRaccoonData(payload: RaccoonBrainInfoPayload, ctx: ClientPlayNetworking.Context) {
+    fun updateBrainDebugData(payload: BrainInfoPayload, ctx: ClientPlayNetworking.Context) {
         val level = ctx.player().level() ?: return
-        val racoon = level.getEntity(payload.id) ?: return
-        if (racoon !is RaccoonEntity) {
+        val entity = level.getEntity(payload.id) ?: return
+        if (entity !is DebugBrainInfo) {
             return
         }
 
-        racoon.displayBrainData.clear()
-        racoon.displayBrainData.addAll(payload.text)
+        entity.displayBrainData.clear()
+        entity.displayBrainData.addAll(payload.text)
     }
 
     fun spawnFallingDustEmitterParticle(payload: FallingDustEmitterPayload, ctx: ClientPlayNetworking.Context) {

@@ -31,17 +31,17 @@ import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.phys.Vec3
 import org.teamvoided.dusk_debris.data.tags.DuskEntityTypeTags
 import org.teamvoided.dusk_debris.data.tags.DuskItemTags
+import org.teamvoided.dusk_debris.entity.DebugBrainInfo
 import org.teamvoided.dusk_debris.entity.ai.goal.raccoon.*
 import org.teamvoided.dusk_debris.entity.raccoon.RaccoonAlignment.Companion.getPreyTargets
 import org.teamvoided.dusk_debris.init.DuskAttachmentTypes
 import org.teamvoided.dusk_debris.init.DuskEntities
 import org.teamvoided.dusk_debris.init.DuskRegistryKeys
-import org.teamvoided.dusk_debris.net.s2c.RaccoonBrainInfoPayload
 import org.teamvoided.dusk_debris.util.text
 import kotlin.math.min
 
 class RaccoonEntity(type: EntityType<out RaccoonEntity>, world: Level) : Animal(type, world),
-    VariantHolder<Holder<RaccoonVariant>> {
+    VariantHolder<Holder<RaccoonVariant>>, DebugBrainInfo {
 
     var eatTicks = 0
     var hunger = 0
@@ -54,8 +54,8 @@ class RaccoonEntity(type: EntityType<out RaccoonEntity>, world: Level) : Animal(
     /**
      * Used to store debug info on the client
      */
-    var displayBrainData: MutableList<Component> = mutableListOf()
-    var hideDebug = false
+    override var displayBrainData: MutableList<Component> = mutableListOf()
+    override var hideDebug = false
 
     init {
         setCanPickUpLoot(true)
@@ -126,7 +126,7 @@ class RaccoonEntity(type: EntityType<out RaccoonEntity>, world: Level) : Animal(
     }
 
     override fun tick() {
-        sendRacoonData()
+        sendData(this)
         super.tick()
         if (!level().isClientSide) {
             if (barrelPos != DEFAULT_BARREL_POS && !level().getBlockState(barrelPos).`is`(Blocks.BARREL)) {
@@ -373,23 +373,7 @@ class RaccoonEntity(type: EntityType<out RaccoonEntity>, world: Level) : Animal(
         get() = entityData[BARREL_POS]
         set(value) = entityData.set(BARREL_POS, value)
 
-    fun sendRacoonData() {
-        if (level().isClientSide || hideDebug) {
-            return
-        }
-
-        val data = mutableListOf<Component>()
-        buildRacoonInfo(data)
-
-        for (player in level().players()) {
-            if (player is ServerPlayer) {
-                ServerPlayNetworking.send(player, RaccoonBrainInfoPayload(id, data))
-            }
-        }
-
-    }
-
-    fun buildRacoonInfo(list: MutableList<Component>) {
+    override fun buildInfo(list: MutableList<Component>) {
         list.add(text("Barrel Pos: ${if (barrelPos == DEFAULT_BARREL_POS) "[ None ]" else barrelPos}"))
         list.add(text("Eat Ticks: $eatTicks"))
         list.add(text("Hunger: $hunger"))

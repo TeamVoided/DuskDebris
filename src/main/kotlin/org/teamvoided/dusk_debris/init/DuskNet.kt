@@ -13,7 +13,7 @@ import org.teamvoided.dusk_debris.net.c2s.DisplayUpdatePayload
 import org.teamvoided.dusk_debris.net.c2s.StatueUpdatePayload
 import org.teamvoided.dusk_debris.net.s2c.BlockEntityScreenPayload
 import org.teamvoided.dusk_debris.net.s2c.FallingDustEmitterPayload
-import org.teamvoided.dusk_debris.net.s2c.RaccoonBrainInfoPayload
+import org.teamvoided.dusk_debris.net.s2c.BrainInfoPayload
 import kotlin.jvm.optionals.getOrNull
 
 object DuskNet {
@@ -22,7 +22,7 @@ object DuskNet {
         PayloadTypeRegistry.playS2C().register(FallingDustEmitterPayload.ID, FallingDustEmitterPayload.CODEC)
 
         PayloadTypeRegistry.playS2C().register(BlockEntityScreenPayload.ID, BlockEntityScreenPayload.CODEC)
-        PayloadTypeRegistry.playS2C().register(RaccoonBrainInfoPayload.ID, RaccoonBrainInfoPayload.CODEC)
+        PayloadTypeRegistry.playS2C().register(BrainInfoPayload.ID, BrainInfoPayload.CODEC)
 
         PayloadTypeRegistry.playC2S().register(BiomeTintUpdatePayload.ID, BiomeTintUpdatePayload.CODEC)
         ServerPlayNetworking.registerGlobalReceiver(BiomeTintUpdatePayload.ID, ::updateBiomeTint)
