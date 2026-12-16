@@ -7,6 +7,8 @@ import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.teamvoided.dusk_debris.block.DuskBlockFamilies
 import org.teamvoided.dusk_debris.init.*
+import org.teamvoided.dusk_debris.init.brain.DuskMemoryModuleType
+import org.teamvoided.dusk_debris.init.brain.DuskSensorType
 import org.teamvoided.dusk_debris.init.worldgen.DuskBiomeModifications
 import org.teamvoided.dusk_debris.module.DuskGameRules
 
@@ -36,6 +38,9 @@ object DuskDebris {
         DuskTabs.init()
 
         DuskPointsOfInterests.init()
+
+        DuskSensorType.init()
+        DuskMemoryModuleType.init()
 
         DuskAttachmentTypes.init()
         DuskRegistryKeys.init()

@@ -136,14 +136,9 @@ class RaccoonEntity(type: EntityType<out RaccoonEntity>, world: Level) : Animal(
     }
 
     override fun interactAt(player: Player, vec3: Vec3, hand: InteractionHand): InteractionResult {
-        if (hand == InteractionHand.MAIN_HAND) {
-            val stack = player.getItemInHand(hand)
-            if (stack.isEmpty) {
-                hideDebug = !hideDebug
-                return InteractionResult.SUCCESS
-            }
+        if (toggleDebugText(player, vec3, hand)){
+            return InteractionResult.SUCCESS
         }
-
         return super.interactAt(player, vec3, hand)
     }
 

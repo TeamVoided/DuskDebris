@@ -9,6 +9,7 @@ import net.minecraft.core.BlockPos
 import net.minecraft.core.particles.BlockParticleOption
 import net.minecraft.core.particles.ParticleTypes
 import net.minecraft.nbt.CompoundTag
+import net.minecraft.network.chat.Component
 import net.minecraft.network.protocol.game.DebugPackets
 import net.minecraft.network.syncher.EntityDataAccessor
 import net.minecraft.network.syncher.SynchedEntityData
@@ -37,9 +38,12 @@ import net.minecraft.world.level.ServerLevelAccessor
 import net.minecraft.world.level.block.RenderShape
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.gameevent.GameEvent
+import net.minecraft.world.phys.Vec3
 import org.teamvoided.dusk_debris.init.DuskEntities
+import org.teamvoided.dusk_debris.util.text
 
-class MarrowmawEntity(entityType: EntityType<out MarrowmawEntity?>, level: Level) : Animal(entityType, level) {
+class MarrowmawEntity(entityType: EntityType<out MarrowmawEntity?>, level: Level) : Animal(entityType, level),
+    DebugBrainInfo {
     val roarAnimationState: AnimationState = AnimationState()
     val sleepAnimationState: AnimationState = AnimationState()
 
@@ -102,7 +106,19 @@ class MarrowmawEntity(entityType: EntityType<out MarrowmawEntity?>, level: Level
         super.handleEntityEvent(b)
     }
 
-    override fun getAgeScale(): Float = if (isBaby) BABY_SIZE_SCALE else 1.0f
+    fun canMove(): Boolean {
+        return !(pose == POSE_SLEEP || pose == POSE_ROLL)
+    }
+
+    override fun isPushable(): Boolean {
+        return if (!canMove()) false else super.isPushable()
+    }
+
+    override fun knockback(d: Double, e: Double, f: Double) {
+        if (canMove()) super.knockback(d, e, f)
+    }
+
+    override fun getAgeScale(): Float = if (isBaby) BABY_SIZE_SCALE else 1f
     override fun getVoicePitch(): Float =
         (this.random.nextFloat() - this.random.nextFloat()) * 0.2f + if (this.isBaby) BABY_PITCH else 0.2f
 
@@ -115,6 +131,7 @@ class MarrowmawEntity(entityType: EntityType<out MarrowmawEntity?>, level: Level
     }
 
     override fun tick() {
+        sendData(this)
         super.tick()
         if (this.level().isClientSide()) {
             //when (animationState) {
@@ -266,11 +283,31 @@ class MarrowmawEntity(entityType: EntityType<out MarrowmawEntity?>, level: Level
     override fun spawnChildFromBreeding(serverLevel: ServerLevel, animal: Animal) {
         val ageableMob: AgeableMob = this.getBreedOffspring(serverLevel, animal)
         ageableMob.isBaby = true
-        ageableMob.moveTo(x, y + eyeHeight, z, 0.0f, 0.0f)
+        ageableMob.moveTo(x, y + eyeHeight, z, 0f, 0f)
         this.finalizeSpawnChildFromBreeding(serverLevel, animal, ageableMob)
         for (i in 0..random.nextInt(3)) {
             serverLevel.addFreshEntityWithPassengers(ageableMob)
         }
+    }
+
+    override var displayBrainData: MutableList<Component> = mutableListOf()
+    override var hideDebug: Boolean = false
+    override fun buildInfo(list: MutableList<Component>) {
+        list.add(text("Pose: $pose"))
+        list.add(text("Current Memories: "))
+        for (memory in MarrowmawAi.MEMORY_TYPES) {
+            if (getBrain().hasMemoryValue(memory)) {
+                val mem = getBrain().getMemory(memory)
+                list.add(text("  - $memory, $mem"))
+            }
+        }
+    }
+
+    override fun interactAt(player: Player, vec3: Vec3, hand: InteractionHand): InteractionResult {
+        if (toggleDebugText(player, vec3, hand)) {
+            return InteractionResult.SUCCESS
+        }
+        return super.interactAt(player, vec3, hand)
     }
 
     companion object {

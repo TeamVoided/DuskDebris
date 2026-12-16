@@ -124,10 +124,6 @@ class AntEntity(entityType: EntityType<out AntEntity>, level: Level) : Monster(e
         return isDiggingOrEmerging() || super.canCollideWith(entity)
     }
 
-    override fun canBeCollidedWith(): Boolean {
-        return if (isDiggingOrEmerging()) false else super.canBeCollidedWith()
-    }
-
     override fun isPushable(): Boolean {
         return if (isDiggingOrEmerging()) false else super.isPushable()
     }

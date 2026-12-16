@@ -13,6 +13,8 @@ import org.teamvoided.dusk_debris.entity.ai.brain.sensor.MarrowmawAttackablesSen
 import java.util.function.Supplier
 
 object DuskSensorType {
+    fun init() {}
+
     val GEJ_ATTACK_ENTITY_SENSOR = register("gej_attack_entity_sensor", ::GiantEnemyJellyfishAttackEntiySensor)
 
 

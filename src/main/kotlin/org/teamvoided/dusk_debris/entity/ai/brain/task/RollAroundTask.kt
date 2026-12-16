@@ -14,6 +14,7 @@ import net.minecraft.util.Mth
 import net.minecraft.util.valueproviders.UniformInt
 import net.minecraft.world.effect.MobEffects
 import net.minecraft.world.entity.LivingEntity
+import net.minecraft.world.entity.MoverType
 import net.minecraft.world.entity.ai.Brain
 import net.minecraft.world.entity.ai.attributes.Attributes
 import net.minecraft.world.entity.ai.behavior.Behavior
@@ -35,82 +36,74 @@ open class RollAroundTask(
     private val getImpactSound: Function<MarrowmawEntity, SoundEvent>
 ) : Behavior<MarrowmawEntity>(
     ImmutableMap.of(
-        COOLDOWN, MemoryStatus.VALUE_ABSENT,
-        TARGET, MemoryStatus.VALUE_PRESENT
+        MemoryModuleType.RAM_COOLDOWN_TICKS, MemoryStatus.VALUE_ABSENT,
+        MemoryModuleType.ATTACK_TARGET, MemoryStatus.VALUE_PRESENT
     ),
     TIME_OUT_DURATION
 ) {
     private var ramDirection: Vec3
     private var ramTime: Int
+    private var ticksSinceSound: Int
 
     init {
         ramDirection = Vec3.ZERO
         ramTime = RAM_DURATION
+        ticksSinceSound = 0
     }
 
     override fun checkExtraStartConditions(serverLevel: ServerLevel, marrowmaw: MarrowmawEntity): Boolean {
-        return marrowmaw.getBrain().hasMemoryValue(TARGET) && marrowmaw.onGround()
+        return marrowmaw.getBrain().hasMemoryValue(MemoryModuleType.ATTACK_TARGET) && marrowmaw.onGround()
     }
 
     override fun canStillUse(serverLevel: ServerLevel, marrowmaw: MarrowmawEntity, l: Long): Boolean {
-        return marrowmaw.getBrain().hasMemoryValue(TARGET) && ramTime >= 0
+        return marrowmaw.getBrain().hasMemoryValue(MemoryModuleType.ATTACK_TARGET)
+                && ramTime >= 0
+                && marrowmaw.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET).get().blockPosition()
+            .distSqr(marrowmaw.blockPosition()) < DISTANCE_CANCEL * DISTANCE_CANCEL
     }
 
     override fun start(serverLevel: ServerLevel, marrowmaw: MarrowmawEntity, l: Long) {
         val brain: Brain<*> = marrowmaw.getBrain()
         val blockPos = marrowmaw.blockPosition()
-        val targetPos = brain.getMemory(TARGET).get().position()
+        val targetPos = brain.getMemory(MemoryModuleType.ATTACK_TARGET).get().position()
         ramDirection = Vec3(blockPos.x - targetPos.x(), 0.0, blockPos.z - targetPos.z()).normalize()
-        //brain.setMemory(MemoryModuleType.WALK_TARGET, WalkTarget(targetPos, speed, 0))
+            .multiply(-speed, 0.0, -speed)
+        ramTime = RAM_DURATION
         marrowmaw.setStateRoll()
+        marrowmaw.getBrain().eraseMemory(MemoryModuleType.PATH)
     }
 
     override fun stop(serverLevel: ServerLevel, marrowmaw: MarrowmawEntity, l: Long) {
         marrowmaw.setStateIdle()
+        finishRam(serverLevel, marrowmaw)
+        marrowmaw.getBrain().eraseMemory(MemoryModuleType.ATTACK_TARGET)
     }
 
     override fun tick(serverLevel: ServerLevel, marrowmaw: MarrowmawEntity, l: Long) {
         ramTime--
-        tryCollide(serverLevel, marrowmaw)
+        if (ticksSinceSound <= SOUND_COOLDOWN_TICKS) ticksSinceSound++
+        if (marrowmaw.onGround()) rollAndRam(serverLevel, marrowmaw)
 
-        if (marrowmaw.onGround()) {
-            marrowmaw.addDeltaMovement(ramDirection.multiply(speed, speed, speed))
-        }
-        val rammedEntities = serverLevel.getNearbyEntities(
-            LivingEntity::class.java,
-            rammableEntities,
-            marrowmaw,
-            marrowmaw.boundingBox
-        )
+        val rammedEntities =
+            serverLevel.getNearbyEntities(LivingEntity::class.java, rammableEntities, marrowmaw, marrowmaw.boundingBox)
         if (rammedEntities.isNotEmpty()) {
             knockbackAndDamageEntities(serverLevel, marrowmaw, getKnockbackForce(marrowmaw), rammedEntities)
-            playImpact(serverLevel, marrowmaw)
-            //finishRam(serverLevel, marrowmaw)
-        }
-
-        if (ramTime < 0) {
-            finishRam(serverLevel, marrowmaw)
         }
     }
 
-    fun tryCollide(serverLevel: ServerLevel, marrowmaw: MarrowmawEntity) {
+    fun rollAndRam(serverLevel: ServerLevel, marrowmaw: MarrowmawEntity) {
+        marrowmaw.move(MoverType.SELF, ramDirection)
         if (marrowmaw.horizontalCollision) {
-            val vel = marrowmaw.deltaMovement
-            val bb = marrowmaw.boundingBox
-                .deflate(0.0, marrowmaw.eyeHeight.toDouble(), 0.0)
-                .move(0.0, vel.y + (marrowmaw.eyeHeight / 2), 0.0)
-            if (serverLevel.noCollision(marrowmaw, bb.move(vel.x, 0.0, 0.0))) {
-                marrowmaw.setDeltaMovement(-vel.x, vel.y, vel.z)
+            val vecCol: Vec3 = marrowmaw.collide(ramDirection)
+            if (!Mth.equal(ramDirection.x, vecCol.x)) {
                 playImpact(serverLevel, marrowmaw)
                 ramTime -= RAM_SLAM_DECAY
-                ramDirection.multiply(-1.0, 1.0, 1.0)
+                ramDirection = ramDirection.multiply(-1.0, 1.0, 1.0)
             }
-            //TODO(check to see if bb gets moved and doesent reset, since blockpos doesnt)
-            if (serverLevel.noCollision(marrowmaw, bb.move(0.0, 0.0, vel.z))) {
-                marrowmaw.setDeltaMovement(vel.x, vel.y, -vel.z)
+            if (!Mth.equal(ramDirection.z, vecCol.z)) {
                 playImpact(serverLevel, marrowmaw)
                 ramTime -= RAM_SLAM_DECAY
-                ramDirection.multiply(1.0, 1.0, -1.0)
+                ramDirection = ramDirection.multiply(1.0, 1.0, -1.0)
             }
         }
     }
@@ -132,10 +125,12 @@ open class RollAroundTask(
         knockbackForce: Float,
         rammedEntities: List<LivingEntity>
     ) {
-        val damageSource = serverLevel.damageSources().noAggroMobAttack(marrowmaw)
+        val damageSource = serverLevel.damageSources().mobAttack(marrowmaw)
+        var sound = false //so it doesnt spam
         rammedEntities.forEach { livingEntity ->
             if (livingEntity.hurt(damageSource, marrowmaw.getAttributeValue(Attributes.ATTACK_DAMAGE).toFloat())) {
                 EnchantmentHelper.doPostAttackEffects(serverLevel, livingEntity, damageSource)
+                sound = true
             }
             val rammedIsBlocking =
                 if (livingEntity.isDamageSourceBlocked(serverLevel.damageSources().mobAttack(marrowmaw))) 0.5f else 1f
@@ -148,23 +143,30 @@ open class RollAroundTask(
 
         if (marrowmaw.isBaby) {
             val brain = marrowmaw.brain
-            val target = brain.getMemory(TARGET).get()
+            val target = brain.getMemory(MemoryModuleType.ATTACK_TARGET).get()
             if (rammedEntities.contains(target)) {
-                marrowmaw.getBrain().eraseMemory(TARGET)
+                marrowmaw.getBrain().eraseMemory(MemoryModuleType.ATTACK_TARGET)
                 ramTime -= BABY_HIT_TARGET_DECAY
             }
+        }
+        if (sound) {
+            playImpact(serverLevel, marrowmaw)
         }
     }
 
     fun playImpact(serverLevel: ServerLevel, marrowmaw: MarrowmawEntity) {
-        serverLevel.playSound(
-            null as Player?,
-            marrowmaw,
-            getImpactSound.apply(marrowmaw),
-            SoundSource.NEUTRAL,
-            1f,
-            1f
-        )
+        //TODO(the ticksSinceSound is here because I have no check to not run if inside of "collision non suffocating")
+        if (ticksSinceSound >= SOUND_COOLDOWN_TICKS) {
+            ticksSinceSound = 0
+            serverLevel.playSound(
+                null as Player?,
+                marrowmaw,
+                getImpactSound.apply(marrowmaw),
+                SoundSource.NEUTRAL,
+                1f,
+                marrowmaw.voicePitch
+            )
+        }
     }
 
     private fun hasRammedHornBreakingBlock(serverLevel: ServerLevel, marrowmaw: MarrowmawEntity): Boolean {
@@ -177,7 +179,7 @@ open class RollAroundTask(
     private fun finishRam(serverLevel: ServerLevel, marrowmaw: MarrowmawEntity) {
         serverLevel.broadcastEntityEvent(marrowmaw, 59.toByte())
         marrowmaw.getBrain().setMemory(
-            COOLDOWN,
+            MemoryModuleType.RAM_COOLDOWN_TICKS,
             (getTimeBetweenRams.apply(marrowmaw)).sample(serverLevel.random)
         )
     }
@@ -189,8 +191,7 @@ open class RollAroundTask(
 
         private const val TIME_OUT_DURATION: Int = 5 * 20
         private const val RAM_SPEED_FORCE_FACTOR: Float = 1.65f
-
-        private val COOLDOWN: MemoryModuleType<Int> = MemoryModuleType.RAM_COOLDOWN_TICKS
-        private val TARGET: MemoryModuleType<LivingEntity> = MemoryModuleType.ATTACK_TARGET
+        private const val SOUND_COOLDOWN_TICKS: Int = 3
+        private const val DISTANCE_CANCEL: Float = 30f
     }
 }

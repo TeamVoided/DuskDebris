@@ -41,7 +41,7 @@ object MarrowmawAi {
     }
     val HOSTILE_TAG: TagKey<EntityType<*>> = EntityTypeTags.ILLAGER
     val HUNT_TAG: TagKey<EntityType<*>> = EntityTypeTags.ZOMBIES
-    private const val SPEED_WHEN_RAMMING = 3.0
+    private const val SPEED_WHEN_RAMMING = 0.6
     private const val ADULT_RAM_KNOCKBACK_FORCE: Double = 2.5
     private const val BABY_RAM_KNOCKBACK_FORCE: Double = 1.0
 
@@ -52,7 +52,7 @@ object MarrowmawAi {
         DuskSensorType.MARROWMAW_ATTACKABLES,
         DuskSensorType.MARROWMAW_TEMPTATIONS
     )
-    private val MEMORY_TYPES: ImmutableList<MemoryModuleType<*>> = ImmutableList.of(
+    val MEMORY_TYPES: ImmutableList<MemoryModuleType<*>> = ImmutableList.of(
         MemoryModuleType.LOOK_TARGET,
         MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES,
         MemoryModuleType.NEAREST_VISIBLE_ADULT,
@@ -132,8 +132,7 @@ object MarrowmawAi {
                 )
             ),
             ImmutableSet.of(
-                Pair.of(MemoryModuleType.ATTACK_TARGET, MemoryStatus.VALUE_ABSENT),
-                Pair.of(MemoryModuleType.RAM_TARGET, MemoryStatus.VALUE_ABSENT)
+                Pair.of(MemoryModuleType.ATTACK_TARGET, MemoryStatus.VALUE_ABSENT)
             )
         )
 
@@ -182,7 +181,6 @@ object MarrowmawAi {
             ),
             ImmutableSet.of(
                 Pair.of(MemoryModuleType.ATTACK_TARGET, MemoryStatus.VALUE_ABSENT),
-                Pair.of(MemoryModuleType.RAM_TARGET, MemoryStatus.VALUE_ABSENT),
                 Pair.of(MemoryModuleType.IS_TEMPTED, MemoryStatus.VALUE_ABSENT),
                 Pair.of(MemoryModuleType.BREED_TARGET, MemoryStatus.VALUE_ABSENT),
                 Pair.of(MemoryModuleType.WALK_TARGET, MemoryStatus.VALUE_ABSENT)

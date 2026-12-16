@@ -9,6 +9,7 @@ import org.teamvoided.dusk_debris.util.register
 import java.util.*
 
 object DuskMemoryModuleType {
+    fun init() {}
 
     val IS_SLEEPING: MemoryModuleType<Boolean> = register("is_sleeping")
 

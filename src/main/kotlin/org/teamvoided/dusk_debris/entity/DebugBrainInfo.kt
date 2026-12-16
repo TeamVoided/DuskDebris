@@ -3,7 +3,11 @@ package org.teamvoided.dusk_debris.entity
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking
 import net.minecraft.network.chat.Component
 import net.minecraft.server.level.ServerPlayer
+import net.minecraft.world.InteractionHand
+import net.minecraft.world.InteractionResult
 import net.minecraft.world.entity.Mob
+import net.minecraft.world.entity.player.Player
+import net.minecraft.world.phys.Vec3
 import org.teamvoided.dusk_debris.net.s2c.BrainInfoPayload
 
 interface DebugBrainInfo {
@@ -25,4 +29,12 @@ interface DebugBrainInfo {
     }
 
     fun buildInfo(list: MutableList<Component>)
+
+    fun toggleDebugText(player: Player, vec3: Vec3, hand: InteractionHand): Boolean {
+        if (hand == InteractionHand.MAIN_HAND && player.getItemInHand(hand).isEmpty) {
+            hideDebug = !hideDebug
+            return true
+        }
+        return false
+    }
 }
