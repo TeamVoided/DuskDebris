@@ -2,7 +2,7 @@
 // Source code recreated from a .class file by IntelliJ IDEA
 // (powered by Fernflower decompiler)
 //
-package org.teamvoided.dusk_debris.entity.ai.brain.task
+package org.teamvoided.dusk_debris.entity.ai.brain.task.marrowmaw
 
 import com.google.common.collect.ImmutableMap
 import net.minecraft.core.BlockPos
@@ -23,6 +23,9 @@ import net.minecraft.world.entity.ai.memory.MemoryStatus
 import net.minecraft.world.entity.ai.targeting.TargetingConditions
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.enchantment.EnchantmentHelper
+import net.minecraft.world.level.GameRules
+import net.minecraft.world.level.block.state.BlockState
+import net.minecraft.world.phys.AABB
 import net.minecraft.world.phys.Vec3
 import org.teamvoided.dusk_debris.entity.MarrowmawEntity
 import java.util.function.Function
@@ -39,15 +42,13 @@ open class RollAroundTask(
         MemoryModuleType.RAM_COOLDOWN_TICKS, MemoryStatus.VALUE_ABSENT,
         MemoryModuleType.ATTACK_TARGET, MemoryStatus.VALUE_PRESENT
     ),
-    TIME_OUT_DURATION
+    RAM_DURATION
 ) {
     private var ramDirection: Vec3
-    private var ramTime: Int
     private var ticksSinceSound: Int
 
     init {
         ramDirection = Vec3.ZERO
-        ramTime = RAM_DURATION
         ticksSinceSound = 0
     }
 
@@ -57,9 +58,7 @@ open class RollAroundTask(
 
     override fun canStillUse(serverLevel: ServerLevel, marrowmaw: MarrowmawEntity, l: Long): Boolean {
         return marrowmaw.getBrain().hasMemoryValue(MemoryModuleType.ATTACK_TARGET)
-                && ramTime >= 0
-                && marrowmaw.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET).get().blockPosition()
-            .distSqr(marrowmaw.blockPosition()) < DISTANCE_CANCEL * DISTANCE_CANCEL
+                && isStillClose(marrowmaw)
     }
 
     override fun start(serverLevel: ServerLevel, marrowmaw: MarrowmawEntity, l: Long) {
@@ -68,7 +67,6 @@ open class RollAroundTask(
         val targetPos = brain.getMemory(MemoryModuleType.ATTACK_TARGET).get().position()
         ramDirection = Vec3(blockPos.x - targetPos.x(), 0.0, blockPos.z - targetPos.z()).normalize()
             .multiply(-speed, 0.0, -speed)
-        ramTime = RAM_DURATION
         marrowmaw.setStateRoll()
         marrowmaw.getBrain().eraseMemory(MemoryModuleType.PATH)
     }
@@ -76,11 +74,17 @@ open class RollAroundTask(
     override fun stop(serverLevel: ServerLevel, marrowmaw: MarrowmawEntity, l: Long) {
         marrowmaw.setStateIdle()
         finishRam(serverLevel, marrowmaw)
-        marrowmaw.getBrain().eraseMemory(MemoryModuleType.ATTACK_TARGET)
+        val target = marrowmaw.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET)
+        target.ifPresent {
+            if (it.isAlive && isStillClose(marrowmaw)) {
+                marrowmaw.setRoarTarget(it)
+            } else {
+                marrowmaw.getBrain().eraseMemory(MemoryModuleType.ATTACK_TARGET)
+            }
+        }
     }
 
     override fun tick(serverLevel: ServerLevel, marrowmaw: MarrowmawEntity, l: Long) {
-        ramTime--
         if (ticksSinceSound <= SOUND_COOLDOWN_TICKS) ticksSinceSound++
         if (marrowmaw.onGround()) rollAndRam(serverLevel, marrowmaw)
 
@@ -92,17 +96,28 @@ open class RollAroundTask(
     }
 
     fun rollAndRam(serverLevel: ServerLevel, marrowmaw: MarrowmawEntity) {
+        if (serverLevel.gameRules.getBoolean(GameRules.RULE_MOBGRIEFING)) {
+            val aABB: AABB = marrowmaw.boundingBox.inflate(speed)
+
+            for (blockPos in BlockPos.betweenClosed(
+                Mth.floor(aABB.minX), Mth.floor(aABB.minY), Mth.floor(aABB.minZ),
+                Mth.floor(aABB.maxX), Mth.floor(aABB.maxY), Mth.floor(aABB.maxZ)
+            )) {
+                val blockState: BlockState = serverLevel.getBlockState(blockPos)
+                if (blockState.`is`(BlockTags.LEAVES)) {
+                    serverLevel.destroyBlock(blockPos, true, marrowmaw)
+                }
+            }
+        }
         marrowmaw.move(MoverType.SELF, ramDirection)
         if (marrowmaw.horizontalCollision) {
             val vecCol: Vec3 = marrowmaw.collide(ramDirection)
             if (!Mth.equal(ramDirection.x, vecCol.x)) {
                 playImpact(serverLevel, marrowmaw)
-                ramTime -= RAM_SLAM_DECAY
                 ramDirection = ramDirection.multiply(-1.0, 1.0, 1.0)
             }
             if (!Mth.equal(ramDirection.z, vecCol.z)) {
                 playImpact(serverLevel, marrowmaw)
-                ramTime -= RAM_SLAM_DECAY
                 ramDirection = ramDirection.multiply(1.0, 1.0, -1.0)
             }
         }
@@ -141,14 +156,6 @@ open class RollAroundTask(
             )
         }
 
-        if (marrowmaw.isBaby) {
-            val brain = marrowmaw.brain
-            val target = brain.getMemory(MemoryModuleType.ATTACK_TARGET).get()
-            if (rammedEntities.contains(target)) {
-                marrowmaw.getBrain().eraseMemory(MemoryModuleType.ATTACK_TARGET)
-                ramTime -= BABY_HIT_TARGET_DECAY
-            }
-        }
         if (sound) {
             playImpact(serverLevel, marrowmaw)
         }
@@ -184,14 +191,15 @@ open class RollAroundTask(
         )
     }
 
+    fun isStillClose(marrowmaw: MarrowmawEntity): Boolean {
+        return marrowmaw.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET).get().blockPosition()
+            .distSqr(marrowmaw.blockPosition()) < DISTANCE_CANCEL * DISTANCE_CANCEL
+    }
+
     companion object {
         private const val RAM_DURATION: Int = 10 * 20
-        private const val RAM_SLAM_DECAY: Int = 10
-        private const val BABY_HIT_TARGET_DECAY = RAM_DURATION / 3
-
-        private const val TIME_OUT_DURATION: Int = 5 * 20
         private const val RAM_SPEED_FORCE_FACTOR: Float = 1.65f
         private const val SOUND_COOLDOWN_TICKS: Int = 3
-        private const val DISTANCE_CANCEL: Float = 30f
+        private const val DISTANCE_CANCEL: Float = 32f
     }
 }

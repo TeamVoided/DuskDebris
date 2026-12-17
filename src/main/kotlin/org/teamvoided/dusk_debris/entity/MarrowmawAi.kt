@@ -1,10 +1,8 @@
 package org.teamvoided.dusk_debris.entity
 
 import com.google.common.collect.ImmutableList
-import com.google.common.collect.ImmutableMap
 import com.google.common.collect.ImmutableSet
 import com.mojang.datafixers.util.Pair
-import net.minecraft.server.level.ServerLevel
 import net.minecraft.sounds.SoundEvents
 import net.minecraft.tags.EntityTypeTags
 import net.minecraft.tags.ItemTags
@@ -15,16 +13,20 @@ import net.minecraft.world.entity.EntityType
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.ai.Brain
 import net.minecraft.world.entity.ai.behavior.*
+import net.minecraft.world.entity.ai.behavior.warden.Roar
 import net.minecraft.world.entity.ai.memory.MemoryModuleType
 import net.minecraft.world.entity.ai.memory.MemoryStatus
 import net.minecraft.world.entity.ai.sensing.Sensor
 import net.minecraft.world.entity.ai.sensing.SensorType
 import net.minecraft.world.entity.ai.targeting.TargetingConditions
+import net.minecraft.world.entity.monster.warden.Warden
 import net.minecraft.world.entity.schedule.Activity
 import net.minecraft.world.item.ItemStack
-import org.teamvoided.dusk_debris.entity.ai.brain.task.RollAroundTask
+import org.teamvoided.dusk_debris.entity.ai.brain.task.marrowmaw.MarrowmawRandomSleeping
+import org.teamvoided.dusk_debris.entity.ai.brain.task.marrowmaw.MarrowmawRoar
+import org.teamvoided.dusk_debris.entity.ai.brain.task.marrowmaw.RollAroundTask
+import org.teamvoided.dusk_debris.entity.ai.brain.task.marrowmaw.SetRoarTarget
 import org.teamvoided.dusk_debris.init.DuskEntities
-import org.teamvoided.dusk_debris.init.brain.DuskMemoryModuleType
 import org.teamvoided.dusk_debris.init.brain.DuskSensorType
 import java.util.*
 import java.util.function.Predicate
@@ -44,6 +46,7 @@ object MarrowmawAi {
     private const val SPEED_WHEN_RAMMING = 0.6
     private const val ADULT_RAM_KNOCKBACK_FORCE: Double = 2.5
     private const val BABY_RAM_KNOCKBACK_FORCE: Double = 1.0
+    private const val ROAR_DURATION = 20
 
     private val SENSOR_TYPES: ImmutableList<SensorType<out Sensor<in MarrowmawEntity>>> = ImmutableList.of(
         SensorType.NEAREST_LIVING_ENTITIES,
@@ -66,6 +69,7 @@ object MarrowmawAi {
         MemoryModuleType.IS_TEMPTED,
         MemoryModuleType.RAM_COOLDOWN_TICKS,
         MemoryModuleType.ATTACK_TARGET,
+        MemoryModuleType.ROAR_TARGET,
         MemoryModuleType.HAS_HUNTING_COOLDOWN,
         MemoryModuleType.NEAREST_ATTACKABLE
     )
@@ -119,7 +123,7 @@ object MarrowmawAi {
                 Pair.of(0, AnimalMakeLove(DuskEntities.MARROWMAW)),
                 Pair.of(1, FollowTemptation { SM_WHEN_TEMPTED }),
                 Pair.of(2, BabyFollowAdult.create(ADULT_FOLLOW_RANGE, SM_WHEN_FOLLOWING_ADULT)),
-                Pair.of(3, StartAttacking.create { findNearestValidAttackTarget(it) }),
+                Pair.of(3, SetRoarTarget.create { findNearestValidAttackTarget(it) }),
                 Pair.of(
                     3,
                     RunOne(
@@ -152,19 +156,7 @@ object MarrowmawAi {
                         { SoundEvents.GOAT_RAM_IMPACT }
                     )
                 ),
-                //Pair.of(
-                //    1,
-                //    PrepareRamNearestTarget(
-                //        {  TIME_BETWEEN_RAMS.minValue },
-                //        RAM_MIN_DISTANCE,
-                //        RAM_MAX_DISTANCE,
-                //        SM_WHEN_
-                //        PREPARING_TO_RAM,
-                //        RAM_TARGET_CONDITIONS,
-                //        RAM_PREPARE_TIME,
-                //        {  SoundEvents.GOAT_PREPARE_RAM }
-                //    )
-                //)
+                Pair.of(1, MarrowmawRoar(ROAR_DURATION))
             ),
             ImmutableSet.of(
                 Pair.of(MemoryModuleType.ATTACK_TARGET, MemoryStatus.VALUE_PRESENT),
@@ -173,40 +165,29 @@ object MarrowmawAi {
         )
     }
 
+    private fun initRoarActivity(brain: Brain<Warden?>) {
+        brain.addActivityAndRemoveMemoryWhenStopped(
+            Activity.ROAR,
+            10,
+            ImmutableList.of(Roar()),
+            MemoryModuleType.ROAR_TARGET
+        )
+    }
+
     private fun initSleepActivity(brain: Brain<MarrowmawEntity>) {
         brain.addActivityWithConditions(
             Activity.REST,
             ImmutableList.of(
-                Pair.of(0, RandomSleeping(80))
+                Pair.of(0, MarrowmawRandomSleeping(80))
             ),
             ImmutableSet.of(
+                Pair.of(MemoryModuleType.ROAR_TARGET, MemoryStatus.VALUE_ABSENT),
                 Pair.of(MemoryModuleType.ATTACK_TARGET, MemoryStatus.VALUE_ABSENT),
                 Pair.of(MemoryModuleType.IS_TEMPTED, MemoryStatus.VALUE_ABSENT),
                 Pair.of(MemoryModuleType.BREED_TARGET, MemoryStatus.VALUE_ABSENT),
                 Pair.of(MemoryModuleType.WALK_TARGET, MemoryStatus.VALUE_ABSENT)
             )
         )
-    }
-
-    class RandomSleeping(i: Int) : Behavior<MarrowmawEntity>(ImmutableMap.of()) {
-        private val minimalPoseTicks: Int = i * 20
-
-        override fun checkExtraStartConditions(serverLevel: ServerLevel, marrowmaw: MarrowmawEntity): Boolean {
-            return !marrowmaw.isInWater
-                    //&& marrowmaw.poseTime >= minimalPoseTicks.toLong()
-                    && !marrowmaw.isLeashed
-                    && marrowmaw.onGround()
-                    && !marrowmaw.hasControllingPassenger()
-            //&& marrowmaw.canCamelChangePose()
-        }
-
-        override fun start(serverLevel: ServerLevel, marrowmaw: MarrowmawEntity, l: Long) {
-            if (marrowmaw.pose == MarrowmawEntity.POSE_SLEEP) {
-                marrowmaw.setStateIdle()
-            } else if (!marrowmaw.isPanicking) {
-                marrowmaw.setStateSleep()
-            }
-        }
     }
 
     private fun findNearestValidAttackTarget(marrowmaw: MarrowmawEntity): Optional<out LivingEntity> {

@@ -30,6 +30,7 @@ class MarrowmawModel(val root: ModelPart) : HierarchicalModel<MarrowmawEntity>()
                 if (entity.isBaby) 8.6f else 9f,
                 if (entity.isBaby) 0.5f else 100f
             )
+            animate(entity.roarAnimationState, MarrowmawAnimations.ROAR, ageInTicks)
             animate(entity.sleepAnimationState, MarrowmawAnimations.SLEEPING, ageInTicks)
         }
     }

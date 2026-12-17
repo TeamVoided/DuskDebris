@@ -29,7 +29,9 @@ import net.minecraft.world.entity.*
 import net.minecraft.world.entity.ai.Brain
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier
 import net.minecraft.world.entity.ai.attributes.Attributes
+import net.minecraft.world.entity.ai.memory.MemoryModuleType
 import net.minecraft.world.entity.animal.Animal
+import net.minecraft.world.entity.monster.warden.AngerLevel
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.Level
@@ -114,13 +116,41 @@ class MarrowmawEntity(entityType: EntityType<out MarrowmawEntity?>, level: Level
         return if (!canMove()) false else super.isPushable()
     }
 
+    override fun hurt(damageSource: DamageSource, f: Float): Boolean {
+        val bl = super.hurt(damageSource, f)
+        if (!level().isClientSide && !isNoAi) {
+            val entity = damageSource.entity
+            if (brain.getMemory(MemoryModuleType.ATTACK_TARGET).isEmpty && entity is LivingEntity) {
+                if (damageSource.isDirect || closerThan(entity, 5.0)) {
+                    setAttackTarget(entity)
+                } else {
+                    setRoarTarget(entity)
+                }
+            }
+        }
+
+        return bl
+    }
+
     override fun knockback(d: Double, e: Double, f: Double) {
         if (canMove()) super.knockback(d, e, f)
     }
 
+    fun setAttackTarget(livingEntity: LivingEntity) {
+        getBrain().eraseMemory(MemoryModuleType.ROAR_TARGET)
+        getBrain().setMemory(MemoryModuleType.ATTACK_TARGET, livingEntity)
+        getBrain().eraseMemory(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE)
+    }
+
+    fun setRoarTarget(livingEntity: LivingEntity) {
+        getBrain().eraseMemory(MemoryModuleType.ATTACK_TARGET)
+        getBrain().setMemory(MemoryModuleType.ROAR_TARGET, livingEntity)
+        getBrain().eraseMemory(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE)
+    }
+
     override fun getAgeScale(): Float = if (isBaby) BABY_SIZE_SCALE else 1f
     override fun getVoicePitch(): Float =
-        (this.random.nextFloat() - this.random.nextFloat()) * 0.2f + if (this.isBaby) BABY_PITCH else 0.2f
+        (random.nextFloat() - random.nextFloat()) * 0.2f + if (isBaby) BABY_PITCH else 0.2f
 
     override fun getHeadRotSpeed(): Int = 35
 
@@ -134,9 +164,7 @@ class MarrowmawEntity(entityType: EntityType<out MarrowmawEntity?>, level: Level
         sendData(this)
         super.tick()
         if (this.level().isClientSide()) {
-            //when (animationState) {
-            //    STATE_ROLL -> emitRollingParticles()
-            //}
+            if (pose == POSE_ROLL) emitRollingParticles()
         }
     }
 
@@ -291,7 +319,7 @@ class MarrowmawEntity(entityType: EntityType<out MarrowmawEntity?>, level: Level
     }
 
     override var displayBrainData: MutableList<Component> = mutableListOf()
-    override var hideDebug: Boolean = false
+    override var hideDebug: Boolean = true
     override fun buildInfo(list: MutableList<Component>) {
         list.add(text("Pose: $pose"))
         list.add(text("Current Memories: "))
@@ -301,6 +329,7 @@ class MarrowmawEntity(entityType: EntityType<out MarrowmawEntity?>, level: Level
                 list.add(text("  - $memory, $mem"))
             }
         }
+        list.add(text(this.type.descriptionId))
     }
 
     override fun interactAt(player: Player, vec3: Vec3, hand: InteractionHand): InteractionResult {
