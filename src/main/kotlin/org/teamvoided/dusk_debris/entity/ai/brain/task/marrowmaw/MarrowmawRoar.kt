@@ -17,12 +17,15 @@ class MarrowmawRoar(duration: Int) : Behavior<MarrowmawEntity>(
     ),
     duration
 ) {
+    override fun checkExtraStartConditions(serverLevel: ServerLevel, marrowmaw: MarrowmawEntity): Boolean =
+        true//marrowmaw.onGround() && marrowmaw.canRoll
+
     override fun start(serverLevel: ServerLevel, marrowmaw: MarrowmawEntity, l: Long) {
         val brain = marrowmaw.getBrain()
         brain.eraseMemory(MemoryModuleType.WALK_TARGET)
         val targetEntity = marrowmaw.getBrain().getMemory(MemoryModuleType.ROAR_TARGET).get()
         BehaviorUtils.lookAtEntity(marrowmaw, targetEntity)
-        marrowmaw.setStateRoll()
+        marrowmaw.setStateRoar()
         marrowmaw.playSound(SoundEvents.GOAT_PREPARE_RAM, 2f, marrowmaw.voicePitch)
     }
 

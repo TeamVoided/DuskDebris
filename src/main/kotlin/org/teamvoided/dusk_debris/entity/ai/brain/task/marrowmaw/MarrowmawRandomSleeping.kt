@@ -10,18 +10,17 @@ class MarrowmawRandomSleeping(i: Int) : Behavior<MarrowmawEntity>(ImmutableMap.o
 
     override fun checkExtraStartConditions(serverLevel: ServerLevel, marrowmaw: MarrowmawEntity): Boolean {
         return !marrowmaw.isInWater
-                //&& marrowmaw.poseTime >= minimalPoseTicks.toLong()
+                && marrowmaw.poseTime >= minimalPoseTicks.toLong()
                 && !marrowmaw.isLeashed
                 && marrowmaw.onGround()
                 && !marrowmaw.hasControllingPassenger()
-        //&& marrowmaw.canCamelChangePose()
     }
 
     override fun start(serverLevel: ServerLevel, marrowmaw: MarrowmawEntity, l: Long) {
         if (marrowmaw.hasPose(MarrowmawEntity.POSE_SLEEP)) {
-            marrowmaw.setStateIdle()
+            marrowmaw.standUp()
         } else if (!marrowmaw.isPanicking) {
-            marrowmaw.setStateSleep()
+            marrowmaw.layDown()
         }
     }
 }

@@ -9,8 +9,8 @@ import net.minecraft.client.renderer.entity.EntityRenderer
 import net.minecraft.world.entity.EntityAttachment.NAME_TAG
 import net.minecraft.world.entity.Mob
 
-interface BrainInfoRenderer {
-    fun <T : Mob> renderBrainInfo(
+interface BrainInfoRenderer<T: Mob> {
+    fun renderBrainInfo(
         mob: T,
         tickDelta: Float,
         poseStack: PoseStack,
@@ -27,11 +27,11 @@ interface BrainInfoRenderer {
             poseStack.scale(0.025f, -0.025f, 0.025f)
             val matrix4f = poseStack.last().pose()
             val backgroundOp = Minecraft.getInstance().options.getBackgroundOpacity(0.25f)
-            val bgColor = (backgroundOp * 255.0f).toInt() shl 24
+            val bgColor = (backgroundOp * 255f).toInt() shl 24
 
-            for ((idx, text) in mob.displayBrainData.withIndex()) {
+            for ((idx, text) in mob.displayBrainData.asReversed().withIndex()) {
                 val yOffset = (idx + 1) * -10f
-                val xOffset = -font.width(text) / 2f
+                val xOffset = -100f
                 font.drawInBatch( // background
                     text,
                     xOffset, yOffset,

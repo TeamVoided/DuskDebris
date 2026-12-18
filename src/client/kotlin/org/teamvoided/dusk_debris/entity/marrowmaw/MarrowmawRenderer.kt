@@ -15,7 +15,7 @@ class MarrowmawRenderer(context: EntityRendererProvider.Context) :
         context,
         MarrowmawModel(context.bakeLayer(DuskEntityModelLayers.MARROWMAW)),
         1f
-    ), BrainInfoRenderer {
+    ), BrainInfoRenderer<MarrowmawEntity> {
     val adultModel: MarrowmawModel = MarrowmawModel(context.bakeLayer(DuskEntityModelLayers.MARROWMAW))
     val babyModel: MarrowmawModel = MarrowmawModel(context.bakeLayer(DuskEntityModelLayers.MAWLING))
 

@@ -14,7 +14,7 @@ import org.teamvoided.dusk_debris.entity.DuskEntityModelLayers
 
 class RaccoonEntityRenderer(ctx: EntityRendererProvider.Context) : MobRenderer<RaccoonEntity, RaccoonEntityModel>(
     ctx, RaccoonEntityModel(ctx.bakeLayer(DuskEntityModelLayers.RACCOON)), 0.55F
-), BrainInfoRenderer {
+), BrainInfoRenderer<RaccoonEntity> {
 
     init {
         addLayer(RaccoonEyesFeatureRenderer(this))

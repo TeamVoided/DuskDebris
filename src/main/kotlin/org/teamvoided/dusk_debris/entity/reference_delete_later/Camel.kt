@@ -62,7 +62,7 @@ class Camel(entityType: EntityType<out Camel>, level: Level) : AbstractHorse(ent
 
     override fun addAdditionalSaveData(compoundTag: CompoundTag) {
         super.addAdditionalSaveData(compoundTag)
-        compoundTag.putLong("LastPoseTick", this.entityData.get<Long>(LAST_POSE_CHANGE_TICK))
+        compoundTag.putLong("LastPoseTick", this.entityData.get(LAST_POSE_CHANGE_TICK))
     }
 
     override fun readAdditionalSaveData(compoundTag: CompoundTag) {
@@ -77,8 +77,8 @@ class Camel(entityType: EntityType<out Camel>, level: Level) : AbstractHorse(ent
 
     override fun defineSynchedData(builder: SynchedEntityData.Builder) {
         super.defineSynchedData(builder)
-        builder.define<Boolean>(DASH, false)
-        builder.define<Long>(LAST_POSE_CHANGE_TICK, 0L)
+        builder.define(DASH, false)
+        builder.define(LAST_POSE_CHANGE_TICK, 0L)
     }
 
     override fun finalizeSpawn(
@@ -104,13 +104,12 @@ class Camel(entityType: EntityType<out Camel>, level: Level) : AbstractHorse(ent
     }
 
     public override fun getDefaultDimensions(pose: Pose): EntityDimensions {
-        return if (pose == Pose.SITTING) SITTING_DIMENSIONS.scale(this.ageScale) else super.getDefaultDimensions(
-            pose
-        )
+        return if (pose == Pose.SITTING) SITTING_DIMENSIONS.scale(this.ageScale)
+        else super.getDefaultDimensions(pose)
     }
 
     override fun customServerAiStep() {
-        this.level().getProfiler().push("camelBrain")
+        this.level().profiler.push("camelBrain")
         val brain = this.getBrain()
         (brain as Brain<Camel>).tick(this.level() as ServerLevel, this)
         this.level().profiler.pop()
@@ -122,7 +121,7 @@ class Camel(entityType: EntityType<out Camel>, level: Level) : AbstractHorse(ent
 
     override fun tick() {
         super.tick()
-        if (this.isDashing && this.dashCooldown < 50 && (this.onGround() || this.isInLiquid() || this.isPassenger())) {
+        if (this.isDashing && this.dashCooldown < 50 && (this.onGround() || this.isInLiquid || this.isPassenger)) {
             this.isDashing = false
         }
 
@@ -211,7 +210,7 @@ class Camel(entityType: EntityType<out Camel>, level: Level) : AbstractHorse(ent
     }
 
     override fun getRiddenSpeed(player: Player): Float {
-        val f = if (player.isSprinting && this.jumpCooldown == 0) 0.1f else 0f
+        val f = if (player.isSprinting && this.jumpCooldown == 0) RUNNING_SPEED_BONUS else 0f
         return this.getAttributeValue(Attributes.MOVEMENT_SPEED).toFloat() + f
     }
 
@@ -238,18 +237,18 @@ class Camel(entityType: EntityType<out Camel>, level: Level) : AbstractHorse(ent
     }
 
     override fun executeRidersJump(f: Float, vec3: Vec3) {
-        val d = this.getJumpPower().toDouble()
+        val d = this.jumpPower.toDouble()
         this.addDeltaMovement(
-            this.getLookAngle()
+            this.lookAngle
                 .multiply(1.0, 0.0, 1.0)
                 .normalize()
                 .scale(
-                    (22.2222f * f).toDouble() * this.getAttributeValue(Attributes.MOVEMENT_SPEED) * this.getBlockSpeedFactor()
+                    (DASH_HORIZONTAL_MOMENTUM * f).toDouble() * this.getAttributeValue(Attributes.MOVEMENT_SPEED) * this.blockSpeedFactor
                         .toDouble()
                 )
-                .add(0.0, (1.4285f * f).toDouble() * d, 0.0)
+                .add(0.0, (DASH_VERTICAL_MOMENTUM * f).toDouble() * d, 0.0)
         )
-        this.dashCooldown = 55
+        this.dashCooldown = DASH_COOLDOWN_TICKS
         this.isDashing = true
         this.hasImpulse = true
     }
@@ -363,7 +362,7 @@ class Camel(entityType: EntityType<out Camel>, level: Level) : AbstractHorse(ent
             if (!bl && !bl2 && !bl3) {
                 return false
             } else {
-                if (!this.isSilent()) {
+                if (!this.isSilent) {
                     val soundEvent = this.eatingSound
                     this.level()
                         .playSound(
@@ -429,68 +428,66 @@ class Camel(entityType: EntityType<out Camel>, level: Level) : AbstractHorse(ent
             }
         }
 
-        return Vec3(0.0, h.toDouble(), (g * f).toDouble()).yRot(-this.getYRot() * (Math.PI / 180.0).toFloat())
+        return Vec3(0.0, h.toDouble(), (g * f).toDouble()).yRot(-this.yRot * (Math.PI / 180.0).toFloat())
     }
 
     override fun getAgeScale(): Float {
-        return if (this.isBaby) 0.45f else 1f
+        return if (this.isBaby) BABY_SCALE else 1f
     }
 
     private fun getBodyAnchorAnimationYOffset(
-        bl: Boolean,
-        f: Float,
+        alwaysTrue: Boolean,
+        leashOffset: Float,
         entityDimensions: EntityDimensions,
-        g: Float
+        ageScale: Float
     ): Double {
-        var d = (entityDimensions.height() - 0.375f * g).toDouble()
-        val h = g * 1.43f
-        val i = h - g * 0.2f
+        var height = entityDimensions.height() - 0.375 * ageScale
+        val h = ageScale * SITTING_HEIGHT_DIFFERENCE
+        val i = h - ageScale * 0.2f
         val j = h - i
-        val bl2 = this.isInPoseTransition
-        val bl3 = this.isCamelSitting
-        if (bl2) {
-            val k = if (bl3) SITDOWN_DURATION_TICKS else STANDUP_DURATION_TICKS
+        val isTransitioning = isInPoseTransition
+        val isSitting = isCamelSitting
+        if (isTransitioning) {
+            val duration = if (isSitting) SITDOWN_DURATION_TICKS else STANDUP_DURATION_TICKS
             val l: Int
             val m: Float
-            if (bl3) {
+            if (isSitting) {
                 l = 28
-                m = if (bl) 0.5f else 0.1f
+                m = if (alwaysTrue) 0.5f else 0.1f
             } else {
-                l = if (bl) 24 else 32
-                m = if (bl) 0.6f else 0.35f
+                l = if (alwaysTrue) 24 else 32
+                m = if (alwaysTrue) 0.6f else 0.35f
             }
 
-            val n = Mth.clamp(this.poseTime.toFloat() + f, 0f, k.toFloat())
+            val n = Mth.clamp(this.poseTime.toFloat() + leashOffset, 0f, duration.toFloat())
             val bl4 = n < l.toFloat()
-            val o = if (bl4) n / l.toFloat() else (n - l.toFloat()) / (k - l).toFloat()
+            val o = if (bl4) n / l.toFloat() else (n - l.toFloat()) / (duration - l).toFloat()
             val p = h - m * i
-            d += if (bl3) Mth.lerp(o, if (bl4) h else p, if (bl4) p else j).toDouble() else Mth.lerp(
+            height += if (isSitting) Mth.lerp(o, if (bl4) h else p, if (bl4) p else j).toDouble() else Mth.lerp(
                 o,
                 if (bl4) j - h else j - p,
                 if (bl4) j - p else 0f
             ).toDouble()
         }
 
-        if (bl3 && !bl2) {
-            d += j.toDouble()
+        if (isSitting && !isTransitioning) {
+            height += j.toDouble()
         }
 
-        return d
+        return height
     }
 
-    override fun getLeashOffset(f: Float): Vec3 {
-        val entityDimensions = this.getDimensions(this.getPose())
-        val g = this.getAgeScale()
+    override fun getLeashOffset(leashOffset: Float): Vec3 {
+        val entityDimensions = this.getDimensions(this.pose)
+        val ageScale = this.ageScale
         return Vec3(
             0.0,
-            this.getBodyAnchorAnimationYOffset(true, f, entityDimensions, g) - (0.2f * g).toDouble(),
-            (entityDimensions.width() * 0.56f).toDouble()
+            this.getBodyAnchorAnimationYOffset(true, leashOffset, entityDimensions, ageScale) - (0.2 * ageScale),
+            entityDimensions.width() * 0.56
         )
     }
 
-    override fun getMaxHeadYRot(): Int {
-        return 30
-    }
+    override fun getMaxHeadYRot(): Int = MAX_HEAD_Y_ROT
 
     override fun canAddPassenger(entity: Entity): Boolean {
         return this.passengers.size <= 2
@@ -542,7 +539,7 @@ class Camel(entityType: EntityType<out Camel>, level: Level) : AbstractHorse(ent
 
     @VisibleForTesting
     fun resetLastPoseChangeTick(l: Long) {
-        this.entityData.set<Long>(LAST_POSE_CHANGE_TICK, l)
+        this.entityData.set(LAST_POSE_CHANGE_TICK, l)
     }
 
     private fun resetLastPoseChangeTickToFullStand(l: Long) {
@@ -558,7 +555,7 @@ class Camel(entityType: EntityType<out Camel>, level: Level) : AbstractHorse(ent
 
     override fun onSyncedDataUpdated(entityDataAccessor: EntityDataAccessor<*>) {
         if (!this.firstTick && DASH == entityDataAccessor) {
-            this.dashCooldown = if (this.dashCooldown == 0) 55 else this.dashCooldown
+            this.dashCooldown = if (this.dashCooldown == 0) DASH_COOLDOWN_TICKS else this.dashCooldown
         }
 
         super.onSyncedDataUpdated(entityDataAccessor)
@@ -621,12 +618,12 @@ class Camel(entityType: EntityType<out Camel>, level: Level) : AbstractHorse(ent
         private const val STANDUP_DURATION_TICKS = 52
         private const val IDLE_MINIMAL_DURATION_TICKS = 80
         private const val SITTING_HEIGHT_DIFFERENCE = 1.43f
-        val DASH: EntityDataAccessor<Boolean> =
+        private val DASH: EntityDataAccessor<Boolean> =
             SynchedEntityData.defineId(Camel::class.java, EntityDataSerializers.BOOLEAN)
-        val LAST_POSE_CHANGE_TICK: EntityDataAccessor<Long> =
+        private val LAST_POSE_CHANGE_TICK: EntityDataAccessor<Long> =
             SynchedEntityData.defineId(Camel::class.java, EntityDataSerializers.LONG)
         private val SITTING_DIMENSIONS: EntityDimensions =
-            EntityDimensions.scalable(EntityType.CAMEL.width, EntityType.CAMEL.height - 1.43f)
+            EntityDimensions.scalable(EntityType.CAMEL.width, EntityType.CAMEL.height - SITTING_HEIGHT_DIFFERENCE)
                 .withEyeHeight(0.845f)
 
         fun createAttributes(): AttributeSupplier.Builder {
