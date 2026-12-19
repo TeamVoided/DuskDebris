@@ -15,10 +15,6 @@ import org.teamvoided.dusk_debris.entity.block.treasure_chest.TreasureChestBlock
 import org.teamvoided.dusk_debris.entity.chill_charge.render.ChillChargeEntityModel
 import org.teamvoided.dusk_debris.entity.dice.render.DiceEntityModel
 import org.teamvoided.dusk_debris.entity.dust_bunny.render.DustBunnyEntityModel
-import org.teamvoided.dusk_debris.entity.jellyfish.tiny.model.TinyEnemyJellyfishCoreModel
-import org.teamvoided.dusk_debris.entity.jellyfish.tiny.model.TinyEnemyJellyfishModel
-import org.teamvoided.dusk_debris.entity.jellyfish.volaphyra.model.VolaphyraCoreModel
-import org.teamvoided.dusk_debris.entity.jellyfish.volaphyra.model.VolaphyraMesogleaModel
 import org.teamvoided.dusk_debris.entity.magic.vengeful_spirit.VengefulSpiritModel
 import org.teamvoided.dusk_debris.entity.marrowmaw.MarrowmawModel
 import org.teamvoided.dusk_debris.entity.piffling.model.PifflingPumpkinModel
@@ -46,12 +42,12 @@ object DuskEntityModelLayers {
     val TUFF_GOLEM: ModelLayerLocation = registerMain("tuff_golem")
     val TUFF_GOLEM_ROBE: ModelLayerLocation = register("tuff_golem", "robe")
 
-    val VOLAPHYRA: ModelLayerLocation = registerMain("volaphyra")
-    val VOLAPHYRA_MESOGLEA: ModelLayerLocation = register("volaphyra", "mesoglea")
-    val VOLAPHYRA_CORE: ModelLayerLocation = registerMain("volaphyra_core")
+    //val VOLAPHYRA: ModelLayerLocation = registerMain("volaphyra")
+    //val VOLAPHYRA_MESOGLEA: ModelLayerLocation = register("volaphyra", "mesoglea")
+    //val VOLAPHYRA_CORE: ModelLayerLocation = registerMain("volaphyra_core")
 
-    val TINY_ENEMY_JELLYFISH: ModelLayerLocation = registerMain("tiny_enemy_jellyfish")
-    val TINY_ENEMY_JELLYFISH_MESOGLEA: ModelLayerLocation = register("tiny_enemy_jellyfish", "mesoglea")
+    //val TINY_ENEMY_JELLYFISH: ModelLayerLocation = registerMain("tiny_enemy_jellyfish")
+    //val TINY_ENEMY_JELLYFISH_MESOGLEA: ModelLayerLocation = register("tiny_enemy_jellyfish", "mesoglea")
 
     val VENGEFUL_SPIRIT: ModelLayerLocation = registerMain("vengeful_spirit")
 
@@ -85,18 +81,18 @@ object DuskEntityModelLayers {
         EntityModelLayerRegistry.registerModelLayer(TUFF_GOLEM, TuffGolemEntityModel::texturedModelData)
         EntityModelLayerRegistry.registerModelLayer(TUFF_GOLEM_ROBE, TuffGolemCloakModel::texturedModelData)
 
-        EntityModelLayerRegistry.registerModelLayer(VOLAPHYRA, VolaphyraCoreModel::texturedModelData)
-        EntityModelLayerRegistry.registerModelLayer(VOLAPHYRA_MESOGLEA, VolaphyraMesogleaModel::texturedModelData)
-        EntityModelLayerRegistry.registerModelLayer(VOLAPHYRA_CORE, VolaphyraCoreModel::texturedModelData)
+        //EntityModelLayerRegistry.registerModelLayer(VOLAPHYRA, VolaphyraCoreModel::texturedModelData)
+        //EntityModelLayerRegistry.registerModelLayer(VOLAPHYRA_MESOGLEA, VolaphyraMesogleaModel::texturedModelData)
+        //EntityModelLayerRegistry.registerModelLayer(VOLAPHYRA_CORE, VolaphyraCoreModel::texturedModelData)
 
-        EntityModelLayerRegistry.registerModelLayer(
-            TINY_ENEMY_JELLYFISH,
-            TinyEnemyJellyfishCoreModel::texturedModelData
-        )
-        EntityModelLayerRegistry.registerModelLayer(
-            TINY_ENEMY_JELLYFISH_MESOGLEA,
-            TinyEnemyJellyfishModel::texturedModelData
-        )
+        //EntityModelLayerRegistry.registerModelLayer(
+        //    TINY_ENEMY_JELLYFISH,
+        //    TinyEnemyJellyfishCoreModel::texturedModelData
+        //)
+        //EntityModelLayerRegistry.registerModelLayer(
+        //    TINY_ENEMY_JELLYFISH_MESOGLEA,
+        //    TinyEnemyJellyfishModel::texturedModelData
+        //)
 
         EntityModelLayerRegistry.registerModelLayer(VENGEFUL_SPIRIT, VengefulSpiritModel::texturedModelData)
 

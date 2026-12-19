@@ -89,9 +89,9 @@ class EntityTypeTagsProvider(output: FabricDataOutput, registriesFuture: Complet
             .forceAddTag(DuskEntityTypeTags.BLUNDERBOMB_DOES_NOT_DAMAGE)
 
         getOrCreateTagBuilder(DuskEntityTypeTags.JELLYFISH)
-            .add(DuskEntities.VOLAPHYRA)
-            .add(DuskEntities.VOLAPHYRA_CORE)
-            .add(DuskEntities.TINY_ENEMY_JELLYFISH)
+            //.add(DuskEntities.VOLAPHYRA)
+            //.add(DuskEntities.VOLAPHYRA_CORE)
+            //.add(DuskEntities.TINY_ENEMY_JELLYFISH)
         getOrCreateTagBuilder(DuskEntityTypeTags.FOG_CANYON_ENTITIES)
             .forceAddTag(DuskEntityTypeTags.JELLYFISH)
         getOrCreateTagBuilder(DuskEntityTypeTags.DONT_POP_FOG_BUBBLES)

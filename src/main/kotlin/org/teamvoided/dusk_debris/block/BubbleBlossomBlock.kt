@@ -71,14 +71,14 @@ class BubbleBlossomBlock(settings: Properties) : Block(settings) {
             val spawnCap = world.chunkSource.lastSpawnState
             if (spawnCap != null && spawnCap.mobCategoryCounts.getInt(MobCategory.AMBIENT) < MobCategory.AMBIENT.maxInstancesPerChunk) {
                 repeat(random.nextInt(4) + 1) {
-                    SpawnUtil.trySpawnMob(
-                        DuskEntities.TINY_ENEMY_JELLYFISH,
-                        MobSpawnType.TRIGGERED,
-                        world,
-                        pos,
-                        20, 5, 6,
-                        spawnInAirStrategy
-                    )
+                    //SpawnUtil.trySpawnMob(
+                    //    DuskEntities.TINY_ENEMY_JELLYFISH,
+                    //    MobSpawnType.TRIGGERED,
+                    //    world,
+                    //    pos,
+                    //    20, 5, 6,
+                    //    spawnInAirStrategy
+                    //)
                 }
             }
         }

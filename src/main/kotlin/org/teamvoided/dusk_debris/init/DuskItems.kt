@@ -42,12 +42,12 @@ import org.teamvoided.dusk_debris.item.throwable_bomb.nethershroom_throwable_ite
 object DuskItems {
     val ITEMS = mutableListOf<Item>()
 
-    val TINY_JELLYFISH = register(
-        "tiny_jellyfish", EntityItem(
-            DuskEntities.TINY_ENEMY_JELLYFISH, SoundEvents.BUCKET_EMPTY_TADPOLE,
-            Item.Properties().stacksTo(1).component(DataComponents.BUCKET_ENTITY_DATA, CustomData.EMPTY)
-        )
-    )
+    //val TINY_JELLYFISH = register(
+    //    "tiny_jellyfish", EntityItem(
+    //        DuskEntities.TINY_ENEMY_JELLYFISH, SoundEvents.BUCKET_EMPTY_TADPOLE,
+    //        Item.Properties().stacksTo(1).component(DataComponents.BUCKET_ENTITY_DATA, CustomData.EMPTY)
+    //    )
+    //)
     val DEBUG_SPELL_ITEM = register("debug_spell_item", DebugSpellItem(Item.Properties().stacksTo(1).rarity(Rarity.EPIC)))
 
     val MACE_BLAZE = register(

@@ -14,9 +14,6 @@ import org.teamvoided.dusk_debris.entity.dice.DiceEntityRenderer
 import org.teamvoided.dusk_debris.entity.dust_bunny.DustBunnyEntityRenderer
 import org.teamvoided.dusk_debris.entity.flying_pumpkin.FlyingBlockItemEntityRenderer
 import org.teamvoided.dusk_debris.entity.gunpowder_barrel.GunpowderBarrelEntityRenderer
-import org.teamvoided.dusk_debris.entity.jellyfish.tiny.TinyEnemyJellyfishEntityRenderer
-import org.teamvoided.dusk_debris.entity.jellyfish.volaphyra.VolaphyraCoreEntityRenderer
-import org.teamvoided.dusk_debris.entity.jellyfish.volaphyra.VolaphyraEntityRenderer
 import org.teamvoided.dusk_debris.entity.lazer.LazerEntityRenderer
 import org.teamvoided.dusk_debris.entity.magic.vengeful_spirit.VengefulSpiritRenderer
 import org.teamvoided.dusk_debris.entity.marrowmaw.MarrowmawRenderer
@@ -43,9 +40,9 @@ object DuskEntitiesClient {
         register(DuskEntities.WITHER_SKELETON_HORSE, ::WitherSkeletonHorseEntityRenderer)
         register(DuskEntities.TUFF_GOLEM, ::TuffGolemEntityRenderer)
         register(DuskEntities.TWISTING_SOUL_CHARGE, ::NoopRenderer)
-        register(DuskEntities.VOLAPHYRA, ::VolaphyraEntityRenderer)
-        register(DuskEntities.VOLAPHYRA_CORE, ::VolaphyraCoreEntityRenderer)
-        register(DuskEntities.TINY_ENEMY_JELLYFISH, ::TinyEnemyJellyfishEntityRenderer)
+        //register(DuskEntities.VOLAPHYRA, ::VolaphyraEntityRenderer)
+        //register(DuskEntities.VOLAPHYRA_CORE, ::VolaphyraCoreEntityRenderer)
+        //register(DuskEntities.TINY_ENEMY_JELLYFISH, ::TinyEnemyJellyfishEntityRenderer)
 
         register(DuskEntities.VENGEFUL_SPIRIT, ::VengefulSpiritRenderer)
 
