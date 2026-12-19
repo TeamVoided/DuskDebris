@@ -42,7 +42,8 @@ import net.minecraft.world.level.block.RenderShape
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.gameevent.GameEvent
 import net.minecraft.world.phys.Vec3
-import org.teamvoided.dusk_debris.entity.DebugBrainInfo.Companion.COLOR_DEFAULT
+import org.teamvoided.dusk_debris.entity.DebugBrainInfo.Companion.COLOR_DEFAULT_1
+import org.teamvoided.dusk_debris.entity.DebugBrainInfo.Companion.COLOR_DEFAULT_2
 import org.teamvoided.dusk_debris.entity.DebugBrainInfo.Companion.COLOR_ENTITY_TYPE
 import org.teamvoided.dusk_debris.init.DuskEntities
 import org.teamvoided.dusk_debris.util.text
@@ -76,6 +77,16 @@ class MarrowmawEntity(entityType: EntityType<out MarrowmawEntity?>, level: Level
     //    this.brain = brain.copyWithoutBehaviors()
     //    //this.registerBrainGoals(this.getBrain())
     //}
+
+    override fun customServerAiStep() {
+        level().profiler.push(BRAIN_PROFILER_STRING)
+        getBrain().tick(level() as ServerLevel, this)
+        level().profiler.pop()
+        level().profiler.push(ACTIVITY_PROFILER_STRING)
+        MarrowmawAi.updateActivity(this)
+        level().profiler.pop()
+        super.customServerAiStep()
+    }
 
     override fun mobInteract(player: Player, interactionHand: InteractionHand): InteractionResult {
         val itemStack = player.getItemInHand(interactionHand)
@@ -114,10 +125,11 @@ class MarrowmawEntity(entityType: EntityType<out MarrowmawEntity?>, level: Level
         val bl = super.hurt(damageSource, f)
         if (!level().isClientSide && !isNoAi) {
             val entity = damageSource.entity
-            if (brain.getMemory(MemoryModuleType.ATTACK_TARGET).isEmpty && entity is LivingEntity) {
-                if (damageSource.isDirect || closerThan(entity, 5.0)) {
-                    setAttackTarget(entity)
-                } else {
+            if (brain.getMemory(MemoryModuleType.ATTACK_TARGET).isEmpty
+                && entity is LivingEntity
+                && MarrowmawAi.ATTACKABLES.test(this, entity)
+            ) {
+                if (damageSource.isDirect || closerThan(entity, 32.0)) {
                     setRoarTarget(entity)
                 }
             }
@@ -166,10 +178,12 @@ class MarrowmawEntity(entityType: EntityType<out MarrowmawEntity?>, level: Level
     private fun setupSleepAnimationStates() {
         if (hasPose(POSE_ROAR)) {
             roarAnimationState.startIfStopped(tickCount)
+            //getUpAnimationState
             //layDownAnimationState.stop()
             sleepAnimationState.stop()
-            //getUpAnimationState
         } else if (isMarrowmawVisuallySleeping) {
+            roarAnimationState.stop()
+            //getUpAnimationState.stop()
             if (isVisuallySittingDown) {
                 //layDownAnimationState.startIfStopped(tickCount)
                 sleepAnimationState.stop()
@@ -177,12 +191,11 @@ class MarrowmawEntity(entityType: EntityType<out MarrowmawEntity?>, level: Level
                 //layDownAnimationState.stop()
                 sleepAnimationState.startIfStopped(tickCount)
             }
-            //getUpAnimationState.stop()
         } else {
-            //roarAnimationState.stop()
+            roarAnimationState.stop()
+            //getUpAnimationState.animateWhen(isInPoseTransition() && this.getPoseTime() >= 0L, this.tickCount)
             //layDownAnimationState.stop()
             sleepAnimationState.stop()
-            //getUpAnimationState.animateWhen(isInPoseTransition() && this.getPoseTime() >= 0L, this.tickCount)
         }
     }
 
@@ -367,9 +380,16 @@ class MarrowmawEntity(entityType: EntityType<out MarrowmawEntity?>, level: Level
     override var hideDebug: Boolean = true
     override fun buildInfo(list: MutableList<Component>) {
         list.add(text(type.descriptionId).withColor(COLOR_ENTITY_TYPE))
-        list.add(text(if (isBaby) "Mawling" else "Marrowmaw").withColor(COLOR_DEFAULT))
-        list.add(text("Pose: $pose").withColor(COLOR_DEFAULT))
-        animationMemoryText(this, listOf("Roar" to roarAnimationState, "Sleep" to sleepAnimationState), list)
+        list.add(text(if (isBaby) "Mawling" else "Marrowmaw").withColor(COLOR_DEFAULT_1))
+        list.add(text("Health: $health").withColor(COLOR_DEFAULT_2))
+        list.add(text("Pose: $pose").withColor(COLOR_DEFAULT_1))
+        list.add(text(DATA_STRING_LAST_POSE + ", "+  entityData.get(LAST_POSE_CHANGE_TICK)).withColor(COLOR_DEFAULT_2))
+        animationMemoryText(
+            this, listOf(
+                "Roar" to roarAnimationState,
+                "Sleep" to sleepAnimationState
+            ), list
+        )
         brainMemoryText(this, list)
     }
 
@@ -381,7 +401,7 @@ class MarrowmawEntity(entityType: EntityType<out MarrowmawEntity?>, level: Level
     }
 
     companion object {
-        val LONG_JUMPING_DIMENSIONS: EntityDimensions = EntityDimensions.scalable(0.9f, 1.3f).scale(0.7f)
+        //val LONG_JUMPING_DIMENSIONS: EntityDimensions = EntityDimensions.scalable(0.9f, 1.3f).scale(0.7f)
         const val FALL_DAMAGE_REDUCTION = 13.0
 
         private const val ADULT_ATTACK_DAMAGE = 10.0
@@ -419,6 +439,9 @@ class MarrowmawEntity(entityType: EntityType<out MarrowmawEntity?>, level: Level
         private const val DATA_STRING_LAST_POSE = "LastPoseTick"
         private val LAST_POSE_CHANGE_TICK: EntityDataAccessor<Long> =
             SynchedEntityData.defineId(MarrowmawEntity::class.java, EntityDataSerializers.LONG)
+
+        const val BRAIN_PROFILER_STRING = "marrowmawBrain"
+        const val ACTIVITY_PROFILER_STRING = "marrowmawActivityUpdate"
 
         fun checkMarrowmawSpawnRules(
             entityType: EntityType<MarrowmawEntity>,

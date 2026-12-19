@@ -44,7 +44,8 @@ interface DebugBrainInfo {
     }
 
     fun brainMemoryText(entity: Mob, list: MutableList<Component>) {
-        list.add(text("Current Memories: ").withColor(COLOR_DEFAULT))
+        list.add(text("Current Memories: ").withColor(COLOR_DEFAULT_2))
+        var colorToggle = true
         for (memory in MarrowmawAi.MEMORY_TYPES) {
             if (entity.getBrain().hasMemoryValue(memory)) {
                 when (val mem = entity.getBrain().getMemory(memory).getOrNull()) {
@@ -56,9 +57,7 @@ interface DebugBrainInfo {
                     }
 
                     is PositionTracker -> list.add(
-                        text("  - $memory, ${mem.currentBlockPosition()}").withColor(
-                            COLOR_LIST
-                        )
+                        text("  - $memory, ${mem.currentBlockPosition()}").withColor(COLOR_LIST)
                     )
 
                     is WalkTarget -> list.add(
@@ -68,8 +67,9 @@ interface DebugBrainInfo {
                     else -> list.add(text("  - $memory, $mem").withColor(COLOR_LIST))
                 }
             } else {
-                list.add(text("  - $memory, empty").withColor(COLOR_LIST))
+                list.add(text("  - $memory, empty").withColor(COLOR_DISABLED))
             }
+            colorToggle = !colorToggle
         }
     }
 
@@ -78,16 +78,18 @@ interface DebugBrainInfo {
         animationsList: List<Pair<String, AnimationState>>,
         list: MutableList<Component>
     ) {
-        list.add(text("Current Animations: ").withColor(COLOR_DEFAULT))
+        list.add(text("Current Animations: ").withColor(COLOR_DEFAULT_1))
         animationsList.forEach { (string, state) ->
-            list.add(text("  - $string, ${state.isStarted}").withColor(if (state.isStarted) COLOR_LIST else COLOR_SUB_LIST))
+            list.add(text("  - $string, ${state.isStarted}").withColor(if (state.isStarted) COLOR_LIST else COLOR_DISABLED))
         }
     }
 
     companion object {
-        const val COLOR_ENTITY_TYPE = 0xFFFF00
-        const val COLOR_DEFAULT = 0xEE6666
-        const val COLOR_LIST = 0xDDDDDD
-        const val COLOR_SUB_LIST = 0xAAAAAA
+        const val COLOR_ENTITY_TYPE = 0x99FF00
+        const val COLOR_DEFAULT_1 = 0xEEC166
+        const val COLOR_DEFAULT_2 = 0xEE6633
+        const val COLOR_LIST = 0xEEEEEE
+        const val COLOR_SUB_LIST = 0xBBBBBB
+        const val COLOR_DISABLED = 0x999999
     }
 }

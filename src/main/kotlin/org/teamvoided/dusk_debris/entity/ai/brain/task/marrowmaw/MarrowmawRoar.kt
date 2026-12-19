@@ -7,6 +7,7 @@ import net.minecraft.world.entity.ai.behavior.Behavior
 import net.minecraft.world.entity.ai.behavior.BehaviorUtils
 import net.minecraft.world.entity.ai.memory.MemoryModuleType
 import net.minecraft.world.entity.ai.memory.MemoryStatus
+import org.teamvoided.dusk_debris.entity.MarrowmawAi
 import org.teamvoided.dusk_debris.entity.MarrowmawEntity
 import java.util.function.Consumer
 
@@ -35,7 +36,10 @@ class MarrowmawRoar(duration: Int) : Behavior<MarrowmawEntity>(
         if (marrowmaw.hasPose(MarrowmawEntity.POSE_ROAR)) {
             marrowmaw.setStateIdle()
         }
-        marrowmaw.getBrain().getMemory(MemoryModuleType.ROAR_TARGET)
-            .ifPresent(Consumer { marrowmaw.setAttackTarget(it) })
+        val roarTarget =  marrowmaw.getBrain().getMemory(MemoryModuleType.ROAR_TARGET)
+        if (roarTarget.isPresent && MarrowmawAi.ATTACKABLES.test(marrowmaw, roarTarget.get())){
+            marrowmaw.setAttackTarget(roarTarget.get())
+        }
+        marrowmaw.getBrain().eraseMemory(MemoryModuleType.ROAR_TARGET)
     }
 }

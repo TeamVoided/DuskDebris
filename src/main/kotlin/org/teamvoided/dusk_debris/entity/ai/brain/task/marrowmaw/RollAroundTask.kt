@@ -59,8 +59,9 @@ open class RollAroundTask(
     }
 
     override fun canStillUse(serverLevel: ServerLevel, marrowmaw: MarrowmawEntity, l: Long): Boolean {
-        return marrowmaw.getBrain().hasMemoryValue(MemoryModuleType.ATTACK_TARGET)
-                && isStillClose(marrowmaw)
+        val target = marrowmaw.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET)
+        return target.isPresent
+                && isStillClose(marrowmaw, target.get())
                 && ramsInRow < RAMS_IN_ROW
     }
 
@@ -80,7 +81,7 @@ open class RollAroundTask(
         finishRam(serverLevel, marrowmaw)
         val target = marrowmaw.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET)
         target.ifPresent {
-            if (it.isAlive && isStillClose(marrowmaw)) {
+            if (rammableEntities.test(marrowmaw, it) && isStillClose(marrowmaw, it)) {
                 marrowmaw.setRoarTarget(it)
             } else {
                 marrowmaw.getBrain().eraseMemory(MemoryModuleType.ATTACK_TARGET)
@@ -195,9 +196,8 @@ open class RollAroundTask(
         marrowmaw.getBrain().setMemory(MemoryModuleType.RAM_COOLDOWN_TICKS, getTimeBetweenRams)
     }
 
-    fun isStillClose(marrowmaw: MarrowmawEntity): Boolean {
-        return marrowmaw.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET).get().blockPosition()
-            .distSqr(marrowmaw.blockPosition()) < DISTANCE_CANCEL * DISTANCE_CANCEL
+    fun isStillClose(marrowmaw: MarrowmawEntity, target: LivingEntity): Boolean {
+        return target.blockPosition().distSqr(marrowmaw.blockPosition()) < DISTANCE_CANCEL * DISTANCE_CANCEL
     }
 
     companion object {

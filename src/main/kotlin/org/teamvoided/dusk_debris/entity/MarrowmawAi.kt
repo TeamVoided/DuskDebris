@@ -19,6 +19,7 @@ import net.minecraft.world.entity.ai.memory.MemoryStatus
 import net.minecraft.world.entity.ai.sensing.Sensor
 import net.minecraft.world.entity.ai.sensing.SensorType
 import net.minecraft.world.entity.ai.targeting.TargetingConditions
+import net.minecraft.world.entity.player.Player
 import net.minecraft.world.entity.schedule.Activity
 import net.minecraft.world.item.ItemStack
 import org.teamvoided.dusk_debris.entity.ai.brain.task.marrowmaw.MarrowmawRandomSleeping
@@ -36,16 +37,19 @@ object MarrowmawAi {
     private const val SM_WHEN_FOLLOWING_ADULT = 1.25f
     private const val SM_WHEN_TEMPTED = 1.25f
     private val ADULT_FOLLOW_RANGE: UniformInt = UniformInt.of(5, 16)
-    private const val TIME_BETWEEN_ROLLS: Int = 5 * 20
-    private val ROLL_DAMAGING_CONDITIONS: TargetingConditions = TargetingConditions.forCombat().selector {
-        it.type != DuskEntities.MARROWMAW && it.level().worldBorder.isWithinBounds(it.boundingBox)
+    private const val TIME_BETWEEN_ROLLS: Int = 2 * 20
+    val ATTACKABLES: TargetingConditions = TargetingConditions.forCombat().selector {
+        it !is Player
+                && it.type != DuskEntities.MARROWMAW
+                && it.isAlive
+                && it.level().worldBorder.isWithinBounds(it.boundingBox)
     }
     val HOSTILE_TAG: TagKey<EntityType<*>> = EntityTypeTags.ILLAGER
     val HUNT_TAG: TagKey<EntityType<*>> = EntityTypeTags.ZOMBIES
     private const val SPEED_WHEN_ROLLING = 0.6
     private const val ADULT_ROLL_KNOCKBACK_FORCE: Double = 2.5
     private const val BABY_ROLL_KNOCKBACK_FORCE: Double = 1.0
-    private const val ROAR_DURATION = 20
+    private const val ROAR_DURATION = 18
 
     private val SENSOR_TYPES: ImmutableList<SensorType<out Sensor<in MarrowmawEntity>>> = ImmutableList.of(
         SensorType.NEAREST_LIVING_ENTITIES,
@@ -86,11 +90,20 @@ object MarrowmawAi {
         initIdleActivity(brain)
         initRamActivity(brain)
         initRoarActivity(brain)
-        //initSleepActivity(brain)
         brain.setCoreActivities(ImmutableSet.of(Activity.CORE))
         brain.setDefaultActivity(Activity.IDLE)
         brain.useDefaultActivity()
         return brain
+    }
+
+    fun updateActivity(marrowmaw: MarrowmawEntity) {
+        marrowmaw.getBrain().setActiveActivityToFirstValid(
+            ImmutableList.of(
+                Activity.ROAR,
+                Activity.FIGHT,
+                Activity.IDLE,
+            )
+        )
     }
 
     private fun initCoreActivity(brain: Brain<MarrowmawEntity>) {
@@ -155,7 +168,7 @@ object MarrowmawAi {
                     0,
                     RollAroundTask(
                         TIME_BETWEEN_ROLLS,
-                        ROLL_DAMAGING_CONDITIONS,
+                        ATTACKABLES,
                         SPEED_WHEN_ROLLING,
                         { if (it.isBaby) BABY_ROLL_KNOCKBACK_FORCE else ADULT_ROLL_KNOCKBACK_FORCE },
                         { SoundEvents.GOAT_RAM_IMPACT }
@@ -194,7 +207,6 @@ object MarrowmawAi {
     }
 
     private fun findNearestValidAttackTarget(marrowmaw: MarrowmawEntity): Optional<out LivingEntity> {
-        return marrowmaw.getBrain().getMemory(MemoryModuleType.NEAREST_ATTACKABLE)
         return if (BehaviorUtils.isBreeding(marrowmaw)) Optional.empty<LivingEntity>()
         else marrowmaw.getBrain().getMemory(MemoryModuleType.NEAREST_ATTACKABLE)
     }
