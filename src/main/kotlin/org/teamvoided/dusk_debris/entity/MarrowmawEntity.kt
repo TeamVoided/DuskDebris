@@ -390,7 +390,7 @@ class MarrowmawEntity(entityType: EntityType<out MarrowmawEntity?>, level: Level
                 "Sleep" to sleepAnimationState
             ), list
         )
-        brainMemoryText(this, list)
+        brainMemoryText(this, MarrowmawAi.MEMORY_TYPES, list)
     }
 
     override fun interactAt(player: Player, vec3: Vec3, hand: InteractionHand): InteractionResult {

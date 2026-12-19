@@ -38,6 +38,10 @@ import org.teamvoided.dusk_debris.entity.skeleton.WitherSkeletonWolfEntity
 object DuskEntities {
     val ENTITIES = mutableSetOf<EntityType<*>>()
 
+    //NOTES:
+    // entityTrackingRange is how many chunks away from the player will a mob be loaded
+
+
     //        val CRAB = register(
 //        "crab", EntityType.Builder
 //            .create(EntityType.EntityFactory(::CrabEntity), SpawnGroup.CREATURE)
@@ -101,6 +105,7 @@ object DuskEntities {
             .sized(0.6f, 0.7f)
             .eyeHeight(0.4F)
             .clientTrackingRange(8)
+            .immuneTo(Blocks.SWEET_BERRY_BUSH)
     )
 
     val FALLING_DUST = register(

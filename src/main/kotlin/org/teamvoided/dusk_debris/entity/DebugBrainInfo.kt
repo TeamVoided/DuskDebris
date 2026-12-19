@@ -1,5 +1,6 @@
 package org.teamvoided.dusk_debris.entity
 
+import com.google.common.collect.ImmutableList
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking
 import net.minecraft.network.chat.Component
 import net.minecraft.server.level.ServerPlayer
@@ -7,6 +8,7 @@ import net.minecraft.world.InteractionHand
 import net.minecraft.world.entity.AnimationState
 import net.minecraft.world.entity.Mob
 import net.minecraft.world.entity.ai.behavior.PositionTracker
+import net.minecraft.world.entity.ai.memory.MemoryModuleType
 import net.minecraft.world.entity.ai.memory.NearestVisibleLivingEntities
 import net.minecraft.world.entity.ai.memory.WalkTarget
 import net.minecraft.world.entity.player.Player
@@ -43,10 +45,10 @@ interface DebugBrainInfo {
         return false
     }
 
-    fun brainMemoryText(entity: Mob, list: MutableList<Component>) {
+    fun brainMemoryText(entity: Mob, memoryList: ImmutableList<MemoryModuleType<*>>, list: MutableList<Component>) {
         list.add(text("Current Memories: ").withColor(COLOR_DEFAULT_2))
         var colorToggle = true
-        for (memory in MarrowmawAi.MEMORY_TYPES) {
+        for (memory in memoryList) {
             if (entity.getBrain().hasMemoryValue(memory)) {
                 when (val mem = entity.getBrain().getMemory(memory).getOrNull()) {
                     is NearestVisibleLivingEntities -> {
