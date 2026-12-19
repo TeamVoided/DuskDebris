@@ -1,4 +1,4 @@
-package org.teamvoided.dusk_debris.entity.ai.goal
+package org.teamvoided.dusk_debris.entity.ai.goal.tuff_golem
 
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.Mob

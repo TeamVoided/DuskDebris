@@ -27,9 +27,9 @@ import net.minecraft.world.level.ServerLevelAccessor
 import net.minecraft.world.level.gameevent.GameEvent
 import org.teamvoided.dusk_debris.data.tags.DuskEntityTypeTags
 import org.teamvoided.dusk_debris.data.tags.DuskItemTags
-import org.teamvoided.dusk_debris.entity.ai.goal.PickupAndDropItemGoal
-import org.teamvoided.dusk_debris.entity.ai.goal.ShowOffGoal
-import org.teamvoided.dusk_debris.entity.ai.goal.TuffGolemHome
+import org.teamvoided.dusk_debris.entity.ai.goal.tuff_golem.PickupAndDropItemGoal
+import org.teamvoided.dusk_debris.entity.ai.goal.tuff_golem.ShowOffGoal
+import org.teamvoided.dusk_debris.entity.ai.goal.tuff_golem.TuffGolemHome
 import java.util.*
 
 class TuffGolemEntity(entityType: EntityType<out TuffGolemEntity>, world: Level) : AbstractGolem(entityType, world) {
