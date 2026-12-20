@@ -7,6 +7,7 @@ import net.minecraft.world.entity.ai.sensing.SensorType
 import net.minecraft.world.entity.ai.sensing.TemptingSensor
 import org.teamvoided.dusk_debris.DuskDebris.id
 import org.teamvoided.dusk_debris.entity.MarrowmawAi
+import org.teamvoided.dusk_debris.entity.ai.brain.sensor.LeaderSensor
 import org.teamvoided.dusk_debris.entity.ai.brain.sensor.MarrowmawAttackablesSensor
 import java.util.function.Supplier
 
@@ -14,6 +15,7 @@ object DuskSensorType {
     fun init() {}
 
     //val JELLYFISH_ATTACK_ENTITY_SENSOR = register("jellyfish_attack_entity_sensor", ::JellyfishAttackEntiySensor)
+    val NEAREST_LEADER: SensorType<LeaderSensor> = register("nearest_leader", ::LeaderSensor)
 
 
     val MARROWMAW_TEMPTATIONS: SensorType<TemptingSensor> =

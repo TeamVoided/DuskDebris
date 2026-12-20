@@ -7,6 +7,7 @@ import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.EntityType
 import net.minecraft.world.entity.Mob
 import net.minecraft.world.entity.MobCategory
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier
 import net.minecraft.world.entity.animal.horse.AbstractHorse
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.SpawnEggItem
@@ -14,6 +15,8 @@ import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.phys.Vec3
 import org.teamvoided.dusk_debris.DuskDebris.id
 import org.teamvoided.dusk_debris.entity.*
+import org.teamvoided.dusk_debris.entity.jellyfish.AbstractJellyfishEntity
+import org.teamvoided.dusk_debris.entity.jellyfish.TinyJellyfish
 import org.teamvoided.dusk_debris.entity.projectile.ChillChargeEntity
 import org.teamvoided.dusk_debris.entity.projectile.DiceEntity
 import org.teamvoided.dusk_debris.entity.projectile.FlyingPumpkinProjectile
@@ -82,6 +85,7 @@ object DuskEntities {
     val ANT = register(
         "ant",
         0x9A4E44, 0x662920,
+        AntEntity.createAttributes(),
         EntityType.Builder.of(::AntEntity, MobCategory.MONSTER)
             .sized(0.8f, 0.8f)
             .eyeHeight(0.6F)
@@ -91,6 +95,7 @@ object DuskEntities {
     val MARROWMAW = register(
         "marrowmaw",
         0xe8e8e6, 0x7f7f7d,
+        MarrowmawEntity.createAttributes(),
         EntityType.Builder.of(::MarrowmawEntity, MobCategory.CREATURE)
             .sized(2f, 2f)
             .eyeHeight(0.6F)
@@ -101,6 +106,7 @@ object DuskEntities {
     val RACCOON = register(
         "raccoon",
         0x536174, 0x191d22,
+        RaccoonEntity.createAttributes(),
         EntityType.Builder.of(::RaccoonEntity, MobCategory.CREATURE)
             .sized(0.6f, 0.7f)
             .eyeHeight(0.4F)
@@ -115,10 +121,12 @@ object DuskEntities {
             .eyeHeight(0.15f)
     )
 
-    val GLOOM = skeleton("gloomed", 0x222222, 0x222222, ::GloomEntity)
+    val GLOOM = skeleton("gloomed", 0x222222, 0x222222, GloomEntity.createAttributes(), ::GloomEntity)
 
     val SKELETON_WOLF = register(
         "skeleton_wolf",
+        0x888855, 0x888855,
+        SkeletonWolfEntity.createAttributes(),
         EntityType.Builder.of(::SkeletonWolfEntity, MobCategory.MONSTER)
             .sized(0.6F, 0.85F)
             .eyeHeight(0.68F)
@@ -127,6 +135,8 @@ object DuskEntities {
     )
     val WITHER_SKELETON_WOLF = register(
         "wither_skeleton_wolf",
+        0x555555, 0x555555,
+        SkeletonWolfEntity.createAttributes(),
         EntityType.Builder.of(::WitherSkeletonWolfEntity, MobCategory.MONSTER)
             .fireImmune()
             .immuneTo(Blocks.WITHER_ROSE)
@@ -137,6 +147,8 @@ object DuskEntities {
     )
     val WITHER_SKELETON_HORSE = register(
         "wither_skeleton_horse",
+        0x444444, 0x444444,
+        AbstractHorse.createBaseHorseAttributes(),
         EntityType.Builder.of(::WitherSkeletonHorseEntity, MobCategory.MONSTER)
             .fireImmune()
             .immuneTo(Blocks.WITHER_ROSE)
@@ -146,7 +158,9 @@ object DuskEntities {
             .clientTrackingRange(10)
     )
     val TUFF_GOLEM = register(
-        "tuff_golem", EntityType.Builder.of(::TuffGolemEntity, MobCategory.MONSTER)
+        "tuff_golem", 0x666666, 0x3333CC,
+        TuffGolemEntity.createAttributes(),
+        EntityType.Builder.of(::TuffGolemEntity, MobCategory.MONSTER)
             .sized(0.7f, 1f)
             .passengerAttachments(1f)
             .clientTrackingRange(10)
@@ -161,6 +175,18 @@ object DuskEntities {
             .fireImmune()
     )
 
+    val TINY_JELLYFISH = register(
+        "tiny_jellyfish",
+        0xECEAED,
+        0x9AF1B2,
+        AbstractJellyfishEntity.createAttributes(),
+        EntityType.Builder.of(::TinyJellyfish, MobCategory.AMBIENT)
+            .sized(0.5f, 0.5f)
+            .eyeHeight(0.25f)
+            .passengerAttachments(0.5f)
+            .clientTrackingRange(8)
+    )
+
 //    val VOLAPHYRA = register(
 //        "volaphyra", 0xFEFCFF, 0x37CE56, EntityType.Builder.of(::VolaphyraEntity, MobCategory.MONSTER)
 //            .sized(1f, 1f)
@@ -173,16 +199,6 @@ object DuskEntities {
 //            .sized(0.5f, 0.5f)
 //            .eyeHeight(0.25f)
 //            .passengerAttachments(0.25f)
-//            .clientTrackingRange(8)
-//    )
-//    val TINY_ENEMY_JELLYFISH = register(
-//        "tiny_enemy_jellyfish",
-//        0xECEAED,
-//        0x9AF1B2,
-//        EntityType.Builder.of(::TinyEnemyJellyfishEntity, MobCategory.AMBIENT)
-//            .sized(0.5f, 0.5f)
-//            .eyeHeight(0.25f)
-//            .passengerAttachments(0.5f)
 //            .clientTrackingRange(8)
 //    )
 
@@ -268,10 +284,11 @@ object DuskEntities {
         id: String,
         priCol: Int,
         secCol: Int,
+        builder: AttributeSupplier.Builder,
         factory: EntityType.EntityFactory<T>
     ): EntityType<T> {
         return register(
-            id, priCol, secCol, EntityType.Builder.of(factory, MobCategory.MONSTER)
+            id, priCol, secCol, builder, EntityType.Builder.of(factory, MobCategory.MONSTER)
                 .sized(0.6f, 1.99f)
                 .eyeHeight(1.74f)
                 .ridingOffset(-0.7f)
@@ -280,26 +297,6 @@ object DuskEntities {
     }
 
     fun init() {
-//        FabricDefaultAttributeRegistry.register(CRAB, CrabEntity.createAttributes().build())
-        FabricDefaultAttributeRegistry.register(ANT, AntEntity.createAttributes().build())
-        FabricDefaultAttributeRegistry.register(MARROWMAW, MarrowmawEntity.createAttributes().build())
-        FabricDefaultAttributeRegistry.register(RACCOON, RaccoonEntity.createAttributes().build())
-        FabricDefaultAttributeRegistry.register(GLOOM, GloomEntity.createAttributes().build())
-        FabricDefaultAttributeRegistry.register(SKELETON_WOLF, SkeletonWolfEntity.createAttributes().build())
-        FabricDefaultAttributeRegistry.register(WITHER_SKELETON_WOLF, SkeletonWolfEntity.createAttributes().build())
-        FabricDefaultAttributeRegistry.register(
-            WITHER_SKELETON_HORSE,
-            AbstractHorse.createBaseHorseAttributes().build()
-        )
-        FabricDefaultAttributeRegistry.register(TUFF_GOLEM, TuffGolemEntity.createAttributes().build())
-        //FabricDefaultAttributeRegistry.register(VOLAPHYRA, VolaphyraEntity.createAttributes().build())
-        //FabricDefaultAttributeRegistry.register(VOLAPHYRA_CORE, VolaphyraCoreEntity.createAttributes().build())
-        //FabricDefaultAttributeRegistry.register(
-        //    TINY_ENEMY_JELLYFISH,
-        //    TinyEnemyJellyfishEntity.createAttributes().build()
-        //)
-        // DnD Entities
-        //        FabricDefaultAttributeRegistry.register(BIRD_TEST, BirdEntity.createAttributes().build())
         FabricDefaultAttributeRegistry.register(DUST_BUNNY, DustBunnyEntity.createAttributes().build())
         FabricDefaultAttributeRegistry.register(PIFFLING_PUMPKIN, PifflingPumpkinEntity.createAttributes().build())
     }
@@ -308,10 +305,12 @@ object DuskEntities {
         id: String,
         priCol: Int,
         secCol: Int,
+        builder: AttributeSupplier.Builder,
         entityType: EntityType.Builder<T>
     ): EntityType<T> {
         val regEntityType = register(id, entityType)
         DuskItems.register(id + "_spawn_egg", (SpawnEggItem(regEntityType, priCol, secCol, Item.Properties())))
+        FabricDefaultAttributeRegistry.register(regEntityType, builder.build())
         return regEntityType
     }
 

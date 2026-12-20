@@ -63,6 +63,14 @@ object GoatAi {
         return brain
     }
 
+    private fun updateActivity(goat: Goat) {
+        goat.getBrain()
+            .setActiveActivityToFirstValid(ImmutableList.of(Activity.RAM, Activity.LONG_JUMP, Activity.IDLE))
+    }
+
+    private val temptations: Predicate<ItemStack>
+        get() = Predicate { it.`is`(ItemTags.GOAT_FOOD) }
+
     private fun initCoreActivity(brain: Brain<Goat>) {
         brain.addActivity(
             Activity.CORE,
@@ -173,13 +181,5 @@ object GoatAi {
             )
         )
     }
-
-    private fun updateActivity(goat: Goat) {
-        goat.getBrain()
-            .setActiveActivityToFirstValid(ImmutableList.of(Activity.RAM, Activity.LONG_JUMP, Activity.IDLE))
-    }
-
-    private val temptations: Predicate<ItemStack>
-        get() = Predicate { it.`is`(ItemTags.GOAT_FOOD) }
 }
 

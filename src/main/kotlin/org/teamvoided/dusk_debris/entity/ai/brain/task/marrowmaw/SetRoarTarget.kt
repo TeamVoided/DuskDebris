@@ -26,20 +26,19 @@ object SetRoarTarget {
                 it.absent(MemoryModuleType.ROAR_TARGET),
                 it.absent(MemoryModuleType.ATTACK_TARGET),
                 it.registered(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE)
-            )
-                .apply<Trigger<E>>(it) { roarTarget: MemoryAccessor<Const.Mu<Unit>, LivingEntity>, attackTarget: MemoryAccessor<Const.Mu<Unit>, LivingEntity>, cantRreachTargetSince: MemoryAccessor<OptionalBox.Mu, Long> ->
-                    Trigger { serverLevel: ServerLevel, entity: E, l: Long ->
-                        val target: Optional<out LivingEntity> = function.apply(entity)
-                        Objects.requireNonNull<E>(entity)
-                        if (target.isEmpty || !MarrowmawAi.ATTACKABLES.test(entity, target.get())) {
-                            return@Trigger false
-                        } else {
-                            roarTarget.set(target.get())
-                            cantRreachTargetSince.erase()
-                            return@Trigger true
-                        }
+            ).apply<Trigger<E>>(it) { roarTarget, attackTarget, cantRreachTargetSince ->
+                Trigger { serverLevel, entity, l ->
+                    val target: Optional<out LivingEntity> = function.apply(entity)
+                    Objects.requireNonNull<E>(entity)
+                    if (target.isEmpty || !MarrowmawAi.ATTACKABLES.test(entity, target.get())) {
+                        return@Trigger false
+                    } else {
+                        roarTarget.set(target.get())
+                        cantRreachTargetSince.erase()
+                        return@Trigger true
                     }
                 }
+            }
         }
     }
 }
