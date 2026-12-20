@@ -7,7 +7,6 @@ import net.minecraft.sounds.SoundEvents
 import net.minecraft.tags.ItemTags
 import net.minecraft.util.RandomSource
 import net.minecraft.util.valueproviders.UniformInt
-import net.minecraft.world.entity.AgeableMob
 import net.minecraft.world.entity.EntityType
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.PathfinderMob
@@ -15,6 +14,8 @@ import net.minecraft.world.entity.ai.Brain
 import net.minecraft.world.entity.ai.behavior.*
 import net.minecraft.world.entity.ai.memory.MemoryModuleType
 import net.minecraft.world.entity.ai.memory.MemoryStatus
+import net.minecraft.world.entity.ai.sensing.Sensor
+import net.minecraft.world.entity.ai.sensing.SensorType
 import net.minecraft.world.entity.ai.targeting.TargetingConditions
 import net.minecraft.world.entity.animal.goat.Goat
 import net.minecraft.world.entity.schedule.Activity
@@ -45,6 +46,35 @@ object GoatAi {
     private const val RAM_MIN_DISTANCE: Int = 4
     private const val ADULT_RAM_KNOCKBACK_FORCE: Double = 2.5
     private const val BABY_RAM_KNOCKBACK_FORCE: Double = 1.0
+
+
+    private val SENSOR_TYPES: ImmutableList<SensorType<out Sensor<in Goat>>> =
+        ImmutableList.of(
+            SensorType.NEAREST_LIVING_ENTITIES,
+            SensorType.NEAREST_PLAYERS,
+            SensorType.NEAREST_ITEMS,
+            SensorType.NEAREST_ADULT,
+            SensorType.HURT_BY,
+            SensorType.GOAT_TEMPTATIONS
+        )
+    private val MEMORY_TYPES: ImmutableList<MemoryModuleType<*>> = ImmutableList.of(
+        MemoryModuleType.LOOK_TARGET,
+        MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES,
+        MemoryModuleType.WALK_TARGET,
+        MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE,
+        MemoryModuleType.PATH,
+        MemoryModuleType.ATE_RECENTLY,
+        MemoryModuleType.BREED_TARGET,
+        MemoryModuleType.LONG_JUMP_COOLDOWN_TICKS,
+        MemoryModuleType.LONG_JUMP_MID_JUMP,
+        MemoryModuleType.TEMPTING_PLAYER,
+        MemoryModuleType.NEAREST_VISIBLE_ADULT,
+        MemoryModuleType.TEMPTATION_COOLDOWN_TICKS,
+        MemoryModuleType.IS_TEMPTED,
+        MemoryModuleType.RAM_COOLDOWN_TICKS,
+        MemoryModuleType.RAM_TARGET,
+        MemoryModuleType.IS_PANICKING
+    )
 
     private fun initMemories(goat: Goat, randomSource: RandomSource?) {
         goat.getBrain()
@@ -106,15 +136,9 @@ object GoatAi {
                     )
                 )
             ),
-            ImmutableSet.of<Pair<MemoryModuleType<*>, MemoryStatus>>(
-                Pair.of<MemoryModuleType<*>, MemoryStatus>(
-                    MemoryModuleType.RAM_TARGET,
-                    MemoryStatus.VALUE_ABSENT
-                ),
-                Pair.of<MemoryModuleType<*>, MemoryStatus>(
-                    MemoryModuleType.LONG_JUMP_MID_JUMP,
-                    MemoryStatus.VALUE_ABSENT
-                )
+            ImmutableSet.of(
+                Pair.of(MemoryModuleType.RAM_TARGET, MemoryStatus.VALUE_ABSENT),
+                Pair.of(MemoryModuleType.LONG_JUMP_MID_JUMP, MemoryStatus.VALUE_ABSENT)
             )
         )
     }
@@ -131,7 +155,7 @@ object GoatAi {
                         MAX_LONG_JUMP_HEIGHT,
                         MAX_LONG_JUMP_WIDTH,
                         MAX_JUMP_VELOCITY_MULTIPLIER
-                    ) { if (it!!.isScreamingGoat) SoundEvents.GOAT_SCREAMING_LONG_JUMP else SoundEvents.GOAT_LONG_JUMP }
+                    ) { if (it.isScreamingGoat) SoundEvents.GOAT_SCREAMING_LONG_JUMP else SoundEvents.GOAT_LONG_JUMP }
                 )
             ),
             ImmutableSet.of(
@@ -153,31 +177,31 @@ object GoatAi {
                 Pair.of(
                     0,
                     RamTarget(
-                        { if (it!!.isScreamingGoat) TIME_BETWEEN_RAMS_SCREAMER else TIME_BETWEEN_RAMS },
+                        { if (it.isScreamingGoat) TIME_BETWEEN_RAMS_SCREAMER else TIME_BETWEEN_RAMS },
                         RAM_TARGET_CONDITIONS,
                         SPEED_MULTIPLIER_WHEN_RAMMING,
-                        { if (it!!.isBaby) BABY_RAM_KNOCKBACK_FORCE else ADULT_RAM_KNOCKBACK_FORCE },
-                        { if (it!!.isScreamingGoat) SoundEvents.GOAT_SCREAMING_RAM_IMPACT else SoundEvents.GOAT_RAM_IMPACT },
-                        { if (it!!.isScreamingGoat) SoundEvents.GOAT_SCREAMING_HORN_BREAK else SoundEvents.GOAT_HORN_BREAK }
+                        { if (it.isBaby) BABY_RAM_KNOCKBACK_FORCE else ADULT_RAM_KNOCKBACK_FORCE },
+                        { if (it.isScreamingGoat) SoundEvents.GOAT_SCREAMING_RAM_IMPACT else SoundEvents.GOAT_RAM_IMPACT },
+                        { if (it.isScreamingGoat) SoundEvents.GOAT_SCREAMING_HORN_BREAK else SoundEvents.GOAT_HORN_BREAK }
                     )
                 ),
                 Pair.of(
                     1,
                     PrepareRamNearestTarget(
-                        { if (it!!.isScreamingGoat) TIME_BETWEEN_RAMS_SCREAMER.minValue else TIME_BETWEEN_RAMS.minValue },
+                        { if (it.isScreamingGoat) TIME_BETWEEN_RAMS_SCREAMER.minValue else TIME_BETWEEN_RAMS.minValue },
                         RAM_MIN_DISTANCE,
                         RAM_MAX_DISTANCE,
                         SM_WHEN_PREPARING_TO_RAM,
                         RAM_TARGET_CONDITIONS,
                         RAM_PREPARE_TIME,
-                        { if (it!!.isScreamingGoat) SoundEvents.GOAT_SCREAMING_PREPARE_RAM else SoundEvents.GOAT_PREPARE_RAM }
+                        { if (it.isScreamingGoat) SoundEvents.GOAT_SCREAMING_PREPARE_RAM else SoundEvents.GOAT_PREPARE_RAM }
                     )
                 )
             ),
             ImmutableSet.of(
                 Pair.of(MemoryModuleType.TEMPTING_PLAYER, MemoryStatus.VALUE_ABSENT),
                 Pair.of(MemoryModuleType.BREED_TARGET, MemoryStatus.VALUE_ABSENT),
-                Pair.of(                    MemoryModuleType.RAM_COOLDOWN_TICKS,                    MemoryStatus.VALUE_ABSENT                )
+                Pair.of(MemoryModuleType.RAM_COOLDOWN_TICKS, MemoryStatus.VALUE_ABSENT)
             )
         )
     }

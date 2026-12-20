@@ -45,7 +45,7 @@ interface DebugBrainInfo {
         return false
     }
 
-    fun brainMemoryText(entity: Mob, memoryList: ImmutableList<MemoryModuleType<*>>, list: MutableList<Component>) {
+    fun brainMemoryText(entity: Mob, memoryList: List<MemoryModuleType<*>>, list: MutableList<Component>) {
         list.add(text("Current Memories: ").withColor(COLOR_DEFAULT_2))
         var colorToggle = true
         for (memory in memoryList) {

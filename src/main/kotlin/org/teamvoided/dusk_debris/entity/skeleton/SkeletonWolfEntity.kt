@@ -33,7 +33,6 @@ import net.minecraft.world.item.ProjectileWeaponItem
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.ServerLevelAccessor
 import org.teamvoided.dusk_debris.data.tags.DuskEntityTypeTags
-import org.teamvoided.dusk_debris.init.DuskEntities
 import java.util.*
 
 open class SkeletonWolfEntity(entityType: EntityType<out SkeletonWolfEntity>, world: Level) :
@@ -190,7 +189,8 @@ open class SkeletonWolfEntity(entityType: EntityType<out SkeletonWolfEntity>, wo
     }
 
     public override fun getDefaultDimensions(pose: Pose): EntityDimensions {
-        return if (this.isBaby) BABY_DIMENSIONS else super.getDefaultDimensions(pose)
+        return if (this.isBaby) super.getDefaultDimensions(pose).scale(0.5f).withEyeHeight(0.34f)
+        else super.getDefaultDimensions(pose)
     }
 
 
@@ -216,8 +216,6 @@ open class SkeletonWolfEntity(entityType: EntityType<out SkeletonWolfEntity>, wo
         private val BABY: EntityDataAccessor<Boolean> =
             SynchedEntityData.defineId(SkeletonWolfEntity::class.java, EntityDataSerializers.BOOLEAN)
         private val ANGER_TIME_RANGE: UniformInt = TimeUtil.rangeOfSeconds(20, 39)
-        private val BABY_DIMENSIONS: EntityDimensions =
-            DuskEntities.SKELETON_WOLF.dimensions.scale(0.5f).withEyeHeight(0.34f)
 
         fun createAttributes(): AttributeSupplier.Builder {
             return createMobAttributes()
@@ -229,6 +227,5 @@ open class SkeletonWolfEntity(entityType: EntityType<out SkeletonWolfEntity>, wo
         fun shouldBeBaby(random: RandomSource): Boolean {
             return random.nextFloat() < 0.05f
         }
-
     }
 }
