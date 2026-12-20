@@ -67,5 +67,6 @@ object DuskParticlesClient {
 
 
         ins.register(DuskParticles.FALLING_DUST, FallingDustParticle::Factory)
+        ins.register(DuskParticles.ROAR, RoarParticle::Factory)
     }
 }

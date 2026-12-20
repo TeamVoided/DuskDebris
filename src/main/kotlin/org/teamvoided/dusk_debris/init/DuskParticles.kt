@@ -102,6 +102,7 @@ object DuskParticles {
 
     //colorables
     val FALLING_DUST = register("falling_dust", complex(ColorOption::codec, ColorOption::streamCodec))
+    val ROAR = register("roar", complex(ColorOption::codec, ColorOption::streamCodec))
 
     //emitters
     val FALLING_DUST_EMITTER = register("falling_dust_emitter")
