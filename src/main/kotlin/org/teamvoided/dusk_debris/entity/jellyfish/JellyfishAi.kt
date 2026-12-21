@@ -3,24 +3,42 @@ package org.teamvoided.dusk_debris.entity.jellyfish
 import com.google.common.collect.ImmutableList
 import com.google.common.collect.ImmutableSet
 import com.mojang.datafixers.util.Pair
+import net.minecraft.sounds.SoundEvents
 import net.minecraft.util.valueproviders.UniformInt
+import net.minecraft.world.entity.AgeableMob
+import net.minecraft.world.entity.EntityType
+import net.minecraft.world.entity.LivingEntity
+import net.minecraft.world.entity.PathfinderMob
 import net.minecraft.world.entity.ai.Brain
 import net.minecraft.world.entity.ai.behavior.*
 import net.minecraft.world.entity.ai.memory.MemoryModuleType
 import net.minecraft.world.entity.ai.memory.MemoryStatus
 import net.minecraft.world.entity.ai.sensing.Sensor
 import net.minecraft.world.entity.ai.sensing.SensorType
+import net.minecraft.world.entity.ai.targeting.TargetingConditions
+import net.minecraft.world.entity.animal.goat.Goat
+import net.minecraft.world.entity.animal.goat.GoatAi
 import net.minecraft.world.entity.schedule.Activity
+import org.teamvoided.dusk_debris.data.tags.DuskEntityTypeTags
 import org.teamvoided.dusk_debris.entity.ai.brain.task.FollowLeader
+import org.teamvoided.dusk_debris.entity.ai.brain.task.HeftyPrepareRamNearestTarget
 import org.teamvoided.dusk_debris.entity.ai.brain.task.JellyfishPanic
 import org.teamvoided.dusk_debris.init.brain.DuskMemoryModuleType
 import org.teamvoided.dusk_debris.init.brain.DuskSensorType
+import java.util.function.Function
 
 object JellyfishAi {
     private const val SPEED_MULTIPLIER_WHEN_PANICKING = 2f
     private const val SPEED_MULTIPLIER_WHEN_FOLLOWING = 1.5f
     private val LEADER_FOLLOW_RANGE: UniformInt = UniformInt.of(3, 16)
     private val HEFTY_TIME_BETWEEN_RAMS: UniformInt = UniformInt.of(5 * 20, 10 * 20)
+    const val HEFTY_RAM_MIN_DISTANCE: Int = 7
+    const val HEFTY_RAM_MAX_DISTANCE: Int = 10
+    const val HEFTY_RAM_PREPARE_TIME: Int = 20
+    private val HEFTY_RAM_DAMAGE_CONDITIONS: TargetingConditions = TargetingConditions.forCombat().selector {
+        it.type.`is`(DuskEntityTypeTags.FOG_CANYON_ENTITIES)
+                && it.level().worldBorder.isWithinBounds(it.boundingBox)
+    }
 
     val BASIC_SENSOR_TYPES: List<SensorType<out Sensor<in JellyfishEntity>>> = listOf(
         SensorType.NEAREST_LIVING_ENTITIES,
@@ -37,7 +55,7 @@ object JellyfishAi {
     val BASIC_ACTIVITY = listOf(Activity.IDLE)
 
     val TINY_SENSOR_TYPES: List<SensorType<out Sensor<in JellyfishEntity>>> = BASIC_SENSOR_TYPES + listOf(
-        DuskSensorType.NEAREST_LEADER
+        DuskSensorType.JELLYFISH_LEADER_SENSOR
     )
     val TINY_MEMORY_TYPES = BASIC_MEMORY_TYPES + listOf(
         MemoryModuleType.IS_PANICKING,
@@ -96,7 +114,6 @@ object JellyfishAi {
         )
     }
 
-
     private fun initTinyIdleActivity(brain: Brain<TinyJellyfishEntity>) {
         brain.addActivityWithConditions(
             Activity.IDLE,
@@ -117,6 +134,7 @@ object JellyfishAi {
         )
     }
 
+
     private fun initHeftyCoreActivity(brain: Brain<JellyfishEntity>) {
         brain.addActivity(
             Activity.CORE,
@@ -129,31 +147,53 @@ object JellyfishAi {
         )
     }
 
+    private fun initHeftyIdleActivity(brain: Brain<JellyfishEntity>) {
+        brain.addActivityWithConditions(
+            Activity.IDLE,
+            ImmutableList.of(
+                Pair.of(
+                    0, SetEntityLookTargetSometimes.create(EntityType.PLAYER, 6.0f, UniformInt.of(30, 60))
+                ),
+                Pair.of(
+                    3,
+                    RunOne(
+                        ImmutableList.of(
+                            Pair.of(RandomStroll.fly(1f), 2),
+                            Pair.of(SetWalkTargetFromLookTarget.create(1.0f, 3), 2),
+                            Pair.of(DoNothing(30, 60), 1)
+                        )
+                    )
+                )
+            ),
+            ImmutableSet.of(
+                Pair.of(MemoryModuleType.RAM_TARGET, MemoryStatus.VALUE_ABSENT),
+                Pair.of(MemoryModuleType.LONG_JUMP_MID_JUMP, MemoryStatus.VALUE_ABSENT)
+            )
+        )
+    }
+
     private fun initHeftyRamActivity(brain: Brain<JellyfishEntity>) {
         brain.addActivityWithConditions(
             Activity.RAM,
             ImmutableList.of(
                 Pair.of(
                     0,
-                    RamTarget(
-                        { TIME_BETWEEN_RAMS },
-                        RAM_TARGET_CONDITIONS,
-                        SPEED_MULTIPLIER_WHEN_RAMMING,
-                        { ADULT_RAM_KNOCKBACK_FORCE },
-                        {  SoundEvents.GOAT_RAM_IMPACT },
-                        {  SoundEvents.GOAT_HORN_BREAK }
+                    HeftyRamTarget(
+                        HEFTY_TIME_BETWEEN_RAMS,
+                        HEFTY_RAM_DAMAGE_CONDITIONS,
+                        1.25f,
+                        SoundEvents.GOAT_RAM_IMPACT
                     )
                 ),
                 Pair.of(
                     1,
-                    PrepareRamNearestTarget(
-                        { TIME_BETWEEN_RAMS.minValue },
-                        RAM_MIN_DISTANCE,
-                        RAM_MAX_DISTANCE,
-                        SM_WHEN_PREPARING_TO_RAM,
-                        RAM_TARGET_CONDITIONS,
-                        RAM_PREPARE_TIME,
-                        { SoundEvents.GOAT_PREPARE_RAM }
+                    HeftyPrepareRamNearestTarget(
+                        HEFTY_TIME_BETWEEN_RAMS.minValue,
+                        HEFTY_RAM_MIN_DISTANCE,
+                        HEFTY_RAM_MAX_DISTANCE,
+                        HEFTY_RAM_DAMAGE_CONDITIONS,
+                        HEFTY_RAM_PREPARE_TIME,
+                        SoundEvents.GOAT_PREPARE_RAM
                     )
                 )
             ),
@@ -162,5 +202,4 @@ object JellyfishAi {
             )
         )
     }
-
 }
