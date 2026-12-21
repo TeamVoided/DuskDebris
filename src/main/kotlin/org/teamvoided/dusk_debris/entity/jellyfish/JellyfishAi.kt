@@ -41,17 +41,20 @@ object JellyfishAi {
         DuskSensorType.JELLYFISH_SENSOR
     )
     val BASIC_MEMORY_TYPES = listOf(
+        MemoryModuleType.NEAREST_LIVING_ENTITIES,
         MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES,
         MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE,
         MemoryModuleType.LOOK_TARGET,
         MemoryModuleType.WALK_TARGET,
-        MemoryModuleType.PATH
+        MemoryModuleType.PATH,
+        MemoryModuleType.NEAREST_VISIBLE_NEMESIS,
+        DuskMemoryModuleType.NEARBY_JELLYFISH_LEADERS,
+        DuskMemoryModuleType.NEAREST_VISIBLE_LEADER,
     )
     val BASIC_ACTIVITY = listOf(Activity.IDLE)
 
     val TINY_MEMORY_TYPES = BASIC_MEMORY_TYPES + listOf(
-        MemoryModuleType.IS_PANICKING,
-        DuskMemoryModuleType.NEAREST_VISIBLE_LEADER
+        MemoryModuleType.IS_PANICKING
     )
 
     val HEFTY_MEMORY_TYPES = BASIC_MEMORY_TYPES + listOf(

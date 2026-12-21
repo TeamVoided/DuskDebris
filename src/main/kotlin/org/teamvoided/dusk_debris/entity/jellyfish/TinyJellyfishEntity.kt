@@ -11,11 +11,9 @@ import net.minecraft.world.level.Level
 
 class TinyJellyfishEntity(entityType: EntityType<out PathfinderMob>, level: Level) :
     JellyfishEntity(entityType, level) {
-    var leader: Boolean
+    override var isLeader: Boolean
         get() = entityData.get(LEAD_DATA_ID)
         set(b) = entityData.set(LEAD_DATA_ID, b)
-
-    override fun isLeader(): Boolean = leader
 
 
     var panicking: Boolean
@@ -48,14 +46,14 @@ class TinyJellyfishEntity(entityType: EntityType<out PathfinderMob>, level: Leve
 
     override fun addAdditionalSaveData(compoundTag: CompoundTag) {
         super.addAdditionalSaveData(compoundTag)
-        compoundTag.putBoolean(LEADER_DATA_STRING, leader)
-        compoundTag.putBoolean(PANIC_DATA_STRING, leader)
+        compoundTag.putBoolean(LEADER_DATA_STRING, isLeader)
+        compoundTag.putBoolean(PANIC_DATA_STRING, isLeader)
     }
 
     override fun readAdditionalSaveData(compoundTag: CompoundTag) {
         super.readAdditionalSaveData(compoundTag)
-        if (compoundTag.contains(LEADER_DATA_STRING)) leader = compoundTag.getBoolean(LEADER_DATA_STRING)
-        if (compoundTag.contains(PANIC_DATA_STRING)) leader = compoundTag.getBoolean(PANIC_DATA_STRING)
+        if (compoundTag.contains(LEADER_DATA_STRING)) isLeader = compoundTag.getBoolean(LEADER_DATA_STRING)
+        if (compoundTag.contains(PANIC_DATA_STRING)) isLeader = compoundTag.getBoolean(PANIC_DATA_STRING)
     }
 
     override fun brainInfo(list: MutableList<Component>) {

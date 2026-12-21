@@ -15,7 +15,9 @@ import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.phys.Vec3
 import org.teamvoided.dusk_debris.DuskDebris.id
 import org.teamvoided.dusk_debris.entity.*
+import org.teamvoided.dusk_debris.entity.jellyfish.HeftyJellyfishEntity
 import org.teamvoided.dusk_debris.entity.jellyfish.JellyfishEntity
+import org.teamvoided.dusk_debris.entity.jellyfish.JellyfishEntity.Companion.heftyJellyfish
 import org.teamvoided.dusk_debris.entity.jellyfish.JellyfishEntity.Companion.tinyJellyfish
 import org.teamvoided.dusk_debris.entity.jellyfish.TinyJellyfishEntity
 import org.teamvoided.dusk_debris.entity.projectile.ChillChargeEntity
@@ -177,8 +179,12 @@ object DuskEntities {
     )
 
     val TINY_JELLYFISH = register(
-        "tiny_jellyfish", 0xECEAED, 0x9AF1B2, JellyfishEntity.tinyJellyfishAttributes(),
+        "tiny_jellyfish", 0xd4ade7, 0x9AF1B2, JellyfishEntity.tinyJellyfishAttributes(),
         EntityType.Builder.of(::TinyJellyfishEntity, MobCategory.AMBIENT).tinyJellyfish()
+    )
+    val HEFTY_JELLYFISH = register(
+        "hefty_jellyfish", 0x9f6db8, 0x9AF1B2, JellyfishEntity.heftyJellyfishAttributes(),
+        EntityType.Builder.of(::HeftyJellyfishEntity, MobCategory.AMBIENT).heftyJellyfish()
     )
 
 //    val VOLAPHYRA = register(

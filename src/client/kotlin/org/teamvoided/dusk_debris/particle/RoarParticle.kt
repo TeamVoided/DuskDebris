@@ -23,6 +23,7 @@ class RoarParticle(
         rCol = color.red
         gCol = color.green
         bCol = color.blue
+        alpha = color.alpha
         xo = x
         yo = y
         zo = z
@@ -51,15 +52,13 @@ class RoarParticle(
         quaternionf: Quaternionf,
         tickDelta: Float
     ) {
-
-        //super.renderRotatedQuad(vertexConsumer, camera, quaternionf, tickDelta)
-
-        val offsetter = (age + tickDelta) / (lifetime / 2)
+        val lifetime2 = (lifetime / 2)
+        val offsetter = if (lifetime2 == 0) 0f else ((age + tickDelta) / (lifetime / 2))
         val vec3 = camera.position
-        val posX = (lerp(tickDelta.toDouble(), this.xo, this.x) - vec3.x).toFloat() * offsetter
-        val posY = (lerp(tickDelta.toDouble(), this.yo, this.y) - vec3.y).toFloat() * offsetter
-        val posZ = (lerp(tickDelta.toDouble(), this.zo, this.z) - vec3.z).toFloat() * offsetter
-        this.renderRotatedQuad(vertexConsumer, quaternionf, posX, posY, posZ, tickDelta)
+        val posX = (lerp(tickDelta.toDouble(), xo, x) - vec3.x).toFloat() * offsetter
+        val posY = (lerp(tickDelta.toDouble(), yo, y) - vec3.y).toFloat() * offsetter
+        val posZ = (lerp(tickDelta.toDouble(), zo, z) - vec3.z).toFloat() * offsetter
+        renderRotatedQuad(vertexConsumer, quaternionf, posX, posY, posZ, tickDelta)
     }
 
 
@@ -78,6 +77,17 @@ class RoarParticle(
             val particle = RoarParticle(world, posX, posY, posZ, velX, velY, velZ, type)
             particle.pickSprite(spriteProvider)
             return particle
+        }
+    }
+
+    companion object {
+        val FACING_CAMERA = FacingCameraMode { quaternionf: Quaternionf, camera: Camera, f: Float ->
+            quaternionf.set(
+                0.0f,
+                camera.rotation().y,
+                0.0f,
+                camera.rotation().w
+            )
         }
     }
 }

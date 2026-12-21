@@ -128,6 +128,25 @@ open class JellyfishEntity(entityType: EntityType<out PathfinderMob>, level: Lev
         }
     }
 
+    fun createNewJellyfishFromCopy(
+        jellyfish: JellyfishEntity,
+        xOffset: Double,
+        yOffset: Double,
+        zOffset: Double
+    ) {
+        jellyfish.customName = customName
+        jellyfish.setNoAi(isNoAi)
+        jellyfish.isInvulnerable = isInvulnerable
+        jellyfish.moveTo(
+            x + xOffset,
+            y + yOffset,
+            z + zOffset,
+            random.nextFloat() * 360f,
+            0f
+        )
+        level().addFreshEntity(jellyfish)
+    }
+
     private fun makeDeathParticles() {
         for (i in 0..(bbHeight * 19).toInt()) {
             val velX = random.nextGaussian() * 0.04 * bbHeight
@@ -142,8 +161,7 @@ open class JellyfishEntity(entityType: EntityType<out PathfinderMob>, level: Lev
     }
 
     open val particle: ParticleOptions = ParticleTypes.BUBBLE
-
-    open fun isLeader(): Boolean = true
+    open var isLeader: Boolean = true
 
     override fun sendDebugPackets() {
         super.sendDebugPackets()
@@ -201,7 +219,7 @@ open class JellyfishEntity(entityType: EntityType<out PathfinderMob>, level: Lev
         list.add(text(type.descriptionId).withColor(COLOR_ENTITY_TYPE))
         list.add(text("Health: $health").withColor(COLOR_DEFAULT_1))
         list.add(text("Pose: $pose").withColor(COLOR_DEFAULT_2))
-        list.add(text("Is Leader: ${isLeader()}").withColor(COLOR_DEFAULT_1))
+        list.add(text("Is Leader: $isLeader").withColor(COLOR_DEFAULT_1))
         brainInfo(list)
     }
 
@@ -254,7 +272,7 @@ open class JellyfishEntity(entityType: EntityType<out PathfinderMob>, level: Lev
                     && levelAccessor.getBlockState(blockPos.above()).`is`(Blocks.WATER)
         }
 
-        fun EntityType.Builder<TinyJellyfishEntity>.tinyJellyfish(): EntityType.Builder<TinyJellyfishEntity> {
+        fun EntityType.Builder<out JellyfishEntity>.tinyJellyfish(): EntityType.Builder<out JellyfishEntity> {
             return this
                 .sized(TINY_SIZE, TINY_SIZE)
                 .eyeHeight(TINY_SIZE / 2)
@@ -262,7 +280,15 @@ open class JellyfishEntity(entityType: EntityType<out PathfinderMob>, level: Lev
                 .clientTrackingRange(5) //match bat
         }
 
-        fun EntityType.Builder<GiantJellyfishEntity>.giantJellyfish(): EntityType.Builder<GiantJellyfishEntity> {
+        fun EntityType.Builder<out JellyfishEntity>.heftyJellyfish(): EntityType.Builder<out JellyfishEntity> {
+            return this
+                .sized(HEFTY_SIZE, HEFTY_SIZE)
+                .eyeHeight(HEFTY_SIZE / 2)
+                .passengerAttachments(HEFTY_SIZE)
+                .clientTrackingRange(10) //match goat
+        }
+
+        fun EntityType.Builder<out JellyfishEntity>.giantJellyfish(): EntityType.Builder<out JellyfishEntity> {
             return this
                 .sized(GIANT_SIZE, GIANT_SIZE)
                 .eyeHeight(GIANT_SIZE / 2)

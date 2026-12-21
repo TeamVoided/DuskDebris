@@ -28,7 +28,7 @@ object FollowLeader { //GET DOWN MR PRESIDENT!
                 it.absent(MemoryModuleType.WALK_TARGET)
             ).apply(it) { nearestLeader, lookTarget, walkTarget ->
                 Trigger { serverLevel, ageableMob, l ->
-                    if (!ageableMob.isLeader()) {
+                    if (!ageableMob.isLeader) {
                         val leader = it.get(nearestLeader)
                         if (ageableMob.closerThan(leader, (possibleDistance.maxValue + 1).toDouble())
                             && !ageableMob.closerThan(leader, possibleDistance.minValue.toDouble())

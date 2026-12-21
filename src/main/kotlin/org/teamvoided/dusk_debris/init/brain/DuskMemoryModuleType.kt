@@ -15,6 +15,7 @@ object DuskMemoryModuleType {
     val IS_SLEEPING: MemoryModuleType<Boolean> = register("is_sleeping")
     val NEAREST_VISIBLE_LEADER: MemoryModuleType<JellyfishEntity> = register("nearest_visible_leader")
     val NEARBY_JELLYFISH_LEADERS: MemoryModuleType<MutableList<JellyfishEntity>> = register("nearby_jellyfish_leaders")
+    val NEAREST_VISIBLE_JELLYFISH_LEADERS: MemoryModuleType<MutableList<JellyfishEntity>> = register("nearest_visible_jellyfish_leaders")
     //in reality the NEARBY_JELLYFISH_LEADERS memory is just nearby jellyfish minus irrelevant tinys
 
 

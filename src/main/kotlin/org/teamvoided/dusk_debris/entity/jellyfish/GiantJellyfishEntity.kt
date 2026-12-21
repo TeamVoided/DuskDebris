@@ -26,7 +26,7 @@ class GiantJellyfishEntity(entityType: EntityType<out PathfinderMob>, level: Lev
         get() = this.entityData.get(DATA_ID_ANTICIPATION)
         set(l) = this.entityData.set(DATA_ID_ANTICIPATION, l)
 
-    var invulnerable: Boolean = false
+    var bossInvulnerable: Boolean = false
         set(value) {
             field = value
             bossEvent.color = if (value) BossEvent.BossBarColor.GREEN else BossEvent.BossBarColor.PURPLE
@@ -41,7 +41,7 @@ class GiantJellyfishEntity(entityType: EntityType<out PathfinderMob>, level: Lev
     override fun hurt(damageSource: DamageSource, f: Float): Boolean {
         return if (this.isInvulnerableTo(damageSource)
             || damageSource.`is`(DamageTypeTags.WITHER_IMMUNE_TO)
-            || (invulnerable && !damageSource.`is`(DamageTypeTags.BYPASSES_INVULNERABILITY))
+            || (bossInvulnerable && !damageSource.`is`(DamageTypeTags.BYPASSES_INVULNERABILITY))
             || (damageSource.entity?.type?.`is`(DuskEntityTypeTags.JELLYFISH) ?: false)
         ) {
             false
@@ -109,8 +109,6 @@ class GiantJellyfishEntity(entityType: EntityType<out PathfinderMob>, level: Lev
         super.stopSeenByPlayer(serverPlayer)
         bossEvent.removePlayer(serverPlayer)
     }
-
-    override fun isLeader(): Boolean = true
 
     companion object {
         private const val DEATH_TIME: Long = 4 * 20

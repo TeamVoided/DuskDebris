@@ -8,7 +8,6 @@ import net.minecraft.client.model.geom.ModelLayerLocation
 import net.minecraft.client.model.geom.builders.CubeDeformation
 import net.minecraft.client.model.geom.builders.LayerDefinition
 import org.teamvoided.dusk_debris.DuskDebris.id
-import org.teamvoided.dusk_debris.entity.DuskEntityModelLayers.createOuterArmor
 import org.teamvoided.dusk_debris.entity.ant.model.AntEntityModel
 import org.teamvoided.dusk_debris.entity.bird.render.BirdEntityModel
 import org.teamvoided.dusk_debris.entity.block.CelestalBellBlockEntityRenderer
@@ -16,7 +15,8 @@ import org.teamvoided.dusk_debris.entity.block.treasure_chest.TreasureChestBlock
 import org.teamvoided.dusk_debris.entity.chill_charge.render.ChillChargeEntityModel
 import org.teamvoided.dusk_debris.entity.dice.render.DiceEntityModel
 import org.teamvoided.dusk_debris.entity.dust_bunny.render.DustBunnyEntityModel
-import org.teamvoided.dusk_debris.entity.jellyfish.model.TinyJellyfishModel
+import org.teamvoided.dusk_debris.entity.jellyfish.JellyfishEntity
+import org.teamvoided.dusk_debris.entity.jellyfish.model.JellyfishModel
 import org.teamvoided.dusk_debris.entity.magic.vengeful_spirit.VengefulSpiritModel
 import org.teamvoided.dusk_debris.entity.marrowmaw.MarrowmawModel
 import org.teamvoided.dusk_debris.entity.piffling.model.PifflingPumpkinModel
@@ -44,8 +44,8 @@ object DuskEntityModelLayers {
     val TUFF_GOLEM: ModelLayerLocation = registerMain("tuff_golem", TuffGolemEntityModel::texturedModelData)
     val TUFF_GOLEM_ROBE: ModelLayerLocation = register("tuff_golem", "robe", TuffGolemCloakModel::texturedModelData)
 
-    val TINY_JELLYFISH: ModelLayerLocation = registerMain("tiny_enemy_jellyfish", TinyJellyfishModel::outerModelData)
-
+    val TINY_JELLYFISH: ModelLayerLocation = registerMain("tiny_jellyfish") { JellyfishModel.tinyOuterModelData() }
+    val HEFTY_JELLYFISH: ModelLayerLocation = registerMain("hefty_jellyfish") { JellyfishModel.heftyOuterModelData() }
 
     val VENGEFUL_SPIRIT: ModelLayerLocation = registerMain("vengeful_spirit", VengefulSpiritModel::texturedModelData)
 

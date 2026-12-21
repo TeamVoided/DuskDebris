@@ -3,8 +3,6 @@ package org.teamvoided.dusk_debris.entity.jellyfish
 import net.minecraft.world.entity.EntityType
 import net.minecraft.world.entity.PathfinderMob
 import net.minecraft.world.level.Level
-import net.minecraft.world.phys.Vec3
-import org.joml.Vector3d
 import org.teamvoided.dusk_debris.init.DuskEntities
 
 open class HeftyJellyfishEntity(entityType: EntityType<out PathfinderMob>, level: Level) :
@@ -24,31 +22,11 @@ open class HeftyJellyfishEntity(entityType: EntityType<out PathfinderMob>, level
             deathResultEntities().forEach {
                 val jellyfish = it.create(this.level())
                 if (jellyfish != null) {
-                    createNewEntityFromCopy(jellyfish, getRandomX(0.75), randomY * 0.75 + 0.5, getRandomZ(0.75))
+                    createNewJellyfishFromCopy(jellyfish, getRandomX(0.75), randomY * 0.75 + 0.5, getRandomZ(0.75))
                 }
             }
         }
-
         super.remove(removalReason)
-    }
-
-    private fun createNewEntityFromCopy(
-        jellyfish: JellyfishEntity,
-        xOffset: Double,
-        yOffset: Double,
-        zOffset: Double
-    ) {
-        jellyfish.customName = customName
-        jellyfish.setNoAi(isNoAi)
-        jellyfish.isInvulnerable = isInvulnerable
-        jellyfish.moveTo(
-            x + xOffset,
-            y + yOffset,
-            z + zOffset,
-            random.nextFloat() * 360f,
-            0f
-        )
-        level().addFreshEntity(jellyfish)
     }
 
     companion object {
