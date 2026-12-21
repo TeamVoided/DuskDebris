@@ -262,7 +262,7 @@ open class JellyfishEntity(entityType: EntityType<out PathfinderMob>, level: Lev
                 .clientTrackingRange(5) //match bat
         }
 
-        fun EntityType.Builder<BossJellyfishEntity>.giantJellyfish(): EntityType.Builder<BossJellyfishEntity> {
+        fun EntityType.Builder<GiantJellyfishEntity>.giantJellyfish(): EntityType.Builder<GiantJellyfishEntity> {
             return this
                 .sized(GIANT_SIZE, GIANT_SIZE)
                 .eyeHeight(GIANT_SIZE / 2)

@@ -5,10 +5,7 @@ import com.google.common.collect.ImmutableSet
 import com.mojang.datafixers.util.Pair
 import net.minecraft.sounds.SoundEvents
 import net.minecraft.util.valueproviders.UniformInt
-import net.minecraft.world.entity.AgeableMob
 import net.minecraft.world.entity.EntityType
-import net.minecraft.world.entity.LivingEntity
-import net.minecraft.world.entity.PathfinderMob
 import net.minecraft.world.entity.ai.Brain
 import net.minecraft.world.entity.ai.behavior.*
 import net.minecraft.world.entity.ai.memory.MemoryModuleType
@@ -16,8 +13,6 @@ import net.minecraft.world.entity.ai.memory.MemoryStatus
 import net.minecraft.world.entity.ai.sensing.Sensor
 import net.minecraft.world.entity.ai.sensing.SensorType
 import net.minecraft.world.entity.ai.targeting.TargetingConditions
-import net.minecraft.world.entity.animal.goat.Goat
-import net.minecraft.world.entity.animal.goat.GoatAi
 import net.minecraft.world.entity.schedule.Activity
 import org.teamvoided.dusk_debris.data.tags.DuskEntityTypeTags
 import org.teamvoided.dusk_debris.entity.ai.brain.task.FollowLeader
@@ -25,7 +20,6 @@ import org.teamvoided.dusk_debris.entity.ai.brain.task.HeftyPrepareRamNearestTar
 import org.teamvoided.dusk_debris.entity.ai.brain.task.JellyfishPanic
 import org.teamvoided.dusk_debris.init.brain.DuskMemoryModuleType
 import org.teamvoided.dusk_debris.init.brain.DuskSensorType
-import java.util.function.Function
 
 object JellyfishAi {
     private const val SPEED_MULTIPLIER_WHEN_PANICKING = 2f
@@ -43,7 +37,8 @@ object JellyfishAi {
     val BASIC_SENSOR_TYPES: List<SensorType<out Sensor<in JellyfishEntity>>> = listOf(
         SensorType.NEAREST_LIVING_ENTITIES,
         SensorType.NEAREST_PLAYERS,
-        SensorType.HURT_BY
+        SensorType.HURT_BY,
+        DuskSensorType.JELLYFISH_SENSOR
     )
     val BASIC_MEMORY_TYPES = listOf(
         MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES,
@@ -54,9 +49,6 @@ object JellyfishAi {
     )
     val BASIC_ACTIVITY = listOf(Activity.IDLE)
 
-    val TINY_SENSOR_TYPES: List<SensorType<out Sensor<in JellyfishEntity>>> = BASIC_SENSOR_TYPES + listOf(
-        DuskSensorType.JELLYFISH_LEADER_SENSOR
-    )
     val TINY_MEMORY_TYPES = BASIC_MEMORY_TYPES + listOf(
         MemoryModuleType.IS_PANICKING,
         DuskMemoryModuleType.NEAREST_VISIBLE_LEADER
@@ -70,8 +62,9 @@ object JellyfishAi {
 
     fun brainProvider(jellyfish: JellyfishEntity): Brain.Provider<JellyfishEntity> {
         return when (jellyfish) {
-            is TinyJellyfishEntity -> Brain.provider(TINY_MEMORY_TYPES, TINY_SENSOR_TYPES)
-            else -> Brain.provider(HEFTY_MEMORY_TYPES, BASIC_SENSOR_TYPES)
+            is TinyJellyfishEntity -> Brain.provider(TINY_MEMORY_TYPES, BASIC_SENSOR_TYPES)
+            is HeftyJellyfishEntity -> Brain.provider(HEFTY_MEMORY_TYPES, BASIC_SENSOR_TYPES)
+            else -> error("unnaceptable jellyfish type for brainProvider, ${jellyfish.type}")
         }
     }
 
@@ -80,14 +73,24 @@ object JellyfishAi {
         jellyfish: JellyfishEntity,
         brain: Brain<JellyfishEntity>
     ): Brain<JellyfishEntity> {
-        if (jellyfish is TinyJellyfishEntity) {
-            val tinyBrain = brain as Brain<TinyJellyfishEntity>
-            initTinyCoreActivity(tinyBrain)
-            initTinyIdleActivity(tinyBrain)
-            tinyBrain.setCoreActivities(ImmutableSet.of(Activity.CORE))
-        } else { //hefty jellyfish
-            initHeftyCoreActivity(brain)
+        when (jellyfish) {
+            is TinyJellyfishEntity -> {
+                val tinyBrain = brain as Brain<TinyJellyfishEntity>
+                initTinyCoreActivity(tinyBrain)
+                initTinyIdleActivity(tinyBrain)
+            }
+
+            is HeftyJellyfishEntity -> {
+                initHeftyCoreActivity(brain)
+                initHeftyIdleActivity(brain)
+                initHeftyRamActivity(brain)
+            }
+
+            else -> {
+                error("unnaceptable jellyfish type for makeBrain, ${jellyfish.type}")
+            }
         }
+        brain.setCoreActivities(ImmutableSet.of(Activity.CORE))
         brain.setDefaultActivity(Activity.IDLE)
         brain.useDefaultActivity()
         return brain
@@ -96,7 +99,8 @@ object JellyfishAi {
     fun updateActivity(jellyfish: JellyfishEntity) {
         val activity = when (jellyfish) {
             is TinyJellyfishEntity -> BASIC_ACTIVITY
-            else -> HEFTY_ACTIVITY
+            is HeftyJellyfishEntity -> HEFTY_ACTIVITY
+            else -> error("unnaceptable jellyfish type for updateActivity, ${jellyfish.type}")
         }
         jellyfish.getBrain().setActiveActivityToFirstValid(activity)
     }

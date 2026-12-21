@@ -10,7 +10,7 @@ import org.teamvoided.dusk_debris.entity.jellyfish.JellyfishEntity
 import org.teamvoided.dusk_debris.init.brain.DuskMemoryModuleType
 import kotlin.jvm.optionals.getOrNull
 
-class JellyfishSpecificSensor : Sensor<JellyfishEntity>() {
+class JellyfishSpecificSensor : Sensor<LivingEntity>() {
     override fun requires(): MutableSet<MemoryModuleType<*>> {
         return ImmutableSet.of(
             MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES,
@@ -19,9 +19,9 @@ class JellyfishSpecificSensor : Sensor<JellyfishEntity>() {
         )
     }
 
-    override fun doTick(serverLevel: ServerLevel, jellyfish: JellyfishEntity) {
-        val brain = jellyfish.getBrain()
-        val pos = jellyfish.position()
+    override fun doTick(serverLevel: ServerLevel, livingEntity: LivingEntity) {
+        val brain = livingEntity.getBrain()
+        val pos = livingEntity.position()
         var closest: JellyfishEntity? = null
         val nearbyLeader: MutableList<JellyfishEntity> = Lists.newArrayList()
         for (livingEntityNear in brain.getMemory(MemoryModuleType.NEAREST_LIVING_ENTITIES).getOrNull() ?: listOf()) {

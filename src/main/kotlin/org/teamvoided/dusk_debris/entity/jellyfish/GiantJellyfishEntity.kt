@@ -1,6 +1,5 @@
 package org.teamvoided.dusk_debris.entity.jellyfish
 
-import com.google.common.collect.ImmutableList
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.chat.Component
 import net.minecraft.network.syncher.EntityDataAccessor
@@ -9,18 +8,20 @@ import net.minecraft.network.syncher.SynchedEntityData
 import net.minecraft.server.level.ServerBossEvent
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.tags.DamageTypeTags
-import net.minecraft.tags.EntityTypeTags
 import net.minecraft.world.BossEvent
 import net.minecraft.world.damagesource.DamageSource
-import net.minecraft.world.entity.EntityEvent
 import net.minecraft.world.entity.EntityType
 import net.minecraft.world.entity.PathfinderMob
 import net.minecraft.world.level.Level
 import org.teamvoided.dusk_debris.data.tags.DuskEntityTypeTags
 import org.teamvoided.dusk_debris.init.DuskEntities
 
-class BossJellyfishEntity(entityType: EntityType<out PathfinderMob>, level: Level) :
+class GiantJellyfishEntity(entityType: EntityType<out PathfinderMob>, level: Level) :
     HeftyJellyfishEntity(entityType, level) {
+    var phase: Byte
+        get() = this.entityData.get(DATA_ID_PHASE)
+        set(p) = this.entityData.set(DATA_ID_PHASE, maxOf(START_PHASE, minOf(p, FINAL_PHASE)))
+
     var anticipationTicks: Long
         get() = this.entityData.get(DATA_ID_ANTICIPATION)
         set(l) = this.entityData.set(DATA_ID_ANTICIPATION, l)
@@ -73,16 +74,20 @@ class BossJellyfishEntity(entityType: EntityType<out PathfinderMob>, level: Leve
 
     override fun defineSynchedData(builder: SynchedEntityData.Builder) {
         super.defineSynchedData(builder)
+        builder.define(DATA_ID_PHASE, START_PHASE)
         builder.define(DATA_ID_ANTICIPATION, ANTICIPATION_TIME)
     }
 
     override fun addAdditionalSaveData(compoundTag: CompoundTag) {
         super.addAdditionalSaveData(compoundTag)
+        compoundTag.putByte(PHASE_DATA_STRING, phase)
         compoundTag.putLong(ANTICIPATION_DATA_STRING, anticipationTicks)
     }
 
     override fun readAdditionalSaveData(compoundTag: CompoundTag) {
         super.readAdditionalSaveData(compoundTag)
+        if (compoundTag.contains(PHASE_DATA_STRING)) phase =
+            compoundTag.getByte(PHASE_DATA_STRING)
         if (compoundTag.contains(ANTICIPATION_DATA_STRING)) anticipationTicks =
             compoundTag.getLong(ANTICIPATION_DATA_STRING)
         if (hasCustomName()) bossEvent.setName(getDisplayName())
@@ -112,27 +117,18 @@ class BossJellyfishEntity(entityType: EntityType<out PathfinderMob>, level: Leve
         private const val ANTICIPATION_TIME: Long = 7 * 20
         private const val ANTICIPATION_DATA_STRING: String = "anticipation"
         private val DATA_ID_ANTICIPATION: EntityDataAccessor<Long> =
-            SynchedEntityData.defineId(BossJellyfishEntity::class.java, EntityDataSerializers.LONG)
+            SynchedEntityData.defineId(GiantJellyfishEntity::class.java, EntityDataSerializers.LONG)
+
+        private const val START_PHASE: Byte = 1
+        private const val FINAL_PHASE: Byte = 6
+        private const val PHASE_DATA_STRING: String = "phase"
+        private val DATA_ID_PHASE: EntityDataAccessor<Byte> =
+            SynchedEntityData.defineId(GiantJellyfishEntity::class.java, EntityDataSerializers.BYTE)
 
         private val BOSS_COST_MAP = mapOf<Int, EntityType<out JellyfishEntity>>(
             1 to DuskEntities.TINY_JELLYFISH,
             5 to DuskEntities.TINY_JELLYFISH,
             7 to DuskEntities.TINY_JELLYFISH
-        )
-
-        private val DEATH_RESULT_ENTITIES: List<EntityType<out JellyfishEntity>> = listOf(
-            DuskEntities.TINY_JELLYFISH,
-            DuskEntities.TINY_JELLYFISH,
-            DuskEntities.TINY_JELLYFISH,
-            DuskEntities.TINY_JELLYFISH,
-            DuskEntities.TINY_JELLYFISH,
-            DuskEntities.TINY_JELLYFISH,
-            DuskEntities.TINY_JELLYFISH,
-            DuskEntities.TINY_JELLYFISH,
-            //    DuskEntities.HEFTY_JELLYFISH,
-            //    DuskEntities.HEFTY_JELLYFISH,
-            //    DuskEntities.HEFTY_JELLYFISH,
-            //    DuskEntities.VOLATILE_JELLYFISH
         )
     }
 }
