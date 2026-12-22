@@ -12,15 +12,18 @@ import net.minecraft.world.BossEvent
 import net.minecraft.world.damagesource.DamageSource
 import net.minecraft.world.entity.EntityType
 import net.minecraft.world.entity.PathfinderMob
+import net.minecraft.world.entity.monster.Enemy
 import net.minecraft.world.level.Level
 import org.teamvoided.dusk_debris.data.tags.DuskEntityTypeTags
 import org.teamvoided.dusk_debris.init.DuskEntities
 
 class GiantJellyfishEntity(entityType: EntityType<out PathfinderMob>, level: Level) :
     HeftyJellyfishEntity(entityType, level) {
-    var phase: Byte
-        get() = this.entityData.get(DATA_ID_PHASE)
-        set(p) = this.entityData.set(DATA_ID_PHASE, maxOf(START_PHASE, minOf(p, FINAL_PHASE)))
+    override val defaultTypeOrPhase: Byte = 0
+    override var jellyfishTypeOrBossPhase: Byte //overrides so setting phase doesent change values
+        get() = this.entityData.get(DATA_ID_TYPE_OR_PHASE)
+        set(b) = this.entityData.set(DATA_ID_TYPE_OR_PHASE, b)
+    //brain should have a memory value of phase and will roar in brain when [value phase] =/= [brain phase]
 
     var anticipationTicks: Long
         get() = this.entityData.get(DATA_ID_ANTICIPATION)
@@ -37,6 +40,10 @@ class GiantJellyfishEntity(entityType: EntityType<out PathfinderMob>, level: Lev
         BossEvent.BossBarColor.GREEN,
         BossEvent.BossBarOverlay.NOTCHED_6
     )
+
+    init {
+        xpReward = Enemy.XP_REWARD_BOSS
+    }
 
     override fun hurt(damageSource: DamageSource, f: Float): Boolean {
         return if (this.isInvulnerableTo(damageSource)
@@ -74,20 +81,16 @@ class GiantJellyfishEntity(entityType: EntityType<out PathfinderMob>, level: Lev
 
     override fun defineSynchedData(builder: SynchedEntityData.Builder) {
         super.defineSynchedData(builder)
-        builder.define(DATA_ID_PHASE, START_PHASE)
         builder.define(DATA_ID_ANTICIPATION, ANTICIPATION_TIME)
     }
 
     override fun addAdditionalSaveData(compoundTag: CompoundTag) {
         super.addAdditionalSaveData(compoundTag)
-        compoundTag.putByte(PHASE_DATA_STRING, phase)
         compoundTag.putLong(ANTICIPATION_DATA_STRING, anticipationTicks)
     }
 
     override fun readAdditionalSaveData(compoundTag: CompoundTag) {
         super.readAdditionalSaveData(compoundTag)
-        if (compoundTag.contains(PHASE_DATA_STRING)) phase =
-            compoundTag.getByte(PHASE_DATA_STRING)
         if (compoundTag.contains(ANTICIPATION_DATA_STRING)) anticipationTicks =
             compoundTag.getLong(ANTICIPATION_DATA_STRING)
         if (hasCustomName()) bossEvent.setName(getDisplayName())
@@ -119,9 +122,6 @@ class GiantJellyfishEntity(entityType: EntityType<out PathfinderMob>, level: Lev
 
         private const val START_PHASE: Byte = 1
         private const val FINAL_PHASE: Byte = 6
-        private const val PHASE_DATA_STRING: String = "phase"
-        private val DATA_ID_PHASE: EntityDataAccessor<Byte> =
-            SynchedEntityData.defineId(GiantJellyfishEntity::class.java, EntityDataSerializers.BYTE)
 
         private val BOSS_COST_MAP = mapOf<Int, EntityType<out JellyfishEntity>>(
             1 to DuskEntities.TINY_JELLYFISH,

@@ -7,6 +7,9 @@ import net.minecraft.core.particles.ParticleTypes
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.chat.Component
 import net.minecraft.network.protocol.game.DebugPackets
+import net.minecraft.network.syncher.EntityDataAccessor
+import net.minecraft.network.syncher.EntityDataSerializers
+import net.minecraft.network.syncher.SynchedEntityData
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.sounds.SoundEvent
 import net.minecraft.sounds.SoundEvents
@@ -24,6 +27,7 @@ import net.minecraft.world.entity.ai.control.FlyingMoveControl
 import net.minecraft.world.entity.ai.control.LookControl
 import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation
 import net.minecraft.world.entity.ai.navigation.PathNavigation
+import net.minecraft.world.entity.animal.Pufferfish
 import net.minecraft.world.entity.monster.Enemy
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.level.Level
@@ -43,12 +47,13 @@ open class JellyfishEntity(entityType: EntityType<out PathfinderMob>, level: Lev
     PathfinderMob(entityType, level), DebugBrainInfo {
     val idleAnimationState: AnimationState = AnimationState()
     var idleAnimationTimeout = 0
+    open val defaultTypeOrPhase: Byte = JellyfishType.MODEST.ordinal.toByte()
 
     init {
         moveControl = FlyingMoveControl(this, 20, true)
         lookControl = JellyfishLookControl(this)
         isNoGravity = true
-        xpReward = Enemy.XP_REWARD_SMALL
+        xpReward = Enemy.XP_REWARD_MEDIUM
     }
 
     override fun createNavigation(level: Level): PathNavigation {
@@ -164,17 +169,50 @@ open class JellyfishEntity(entityType: EntityType<out PathfinderMob>, level: Lev
     open val particle: ParticleOptions = ParticleTypes.BUBBLE
     open var isLeader: Boolean = true
 
+
+    override fun canCollideWith(entity: Entity): Boolean {
+        return canJellyfishCollide(this, entity)
+    }
+
+    fun canJellyfishCollide(entity: Entity, entity2: Entity): Boolean {
+        return (entity2.canBeCollidedWith() || entity2.isPushable) && !entity.isPassengerOfSameVehicle(entity2)
+    }
+
+    override fun canBeCollidedWith(): Boolean {
+        return true
+    }
+
+    override fun isPushable(): Boolean {
+        return false
+    }
+
+    override fun doPush(entity: Entity) {}
+
+    override fun pushEntities() {}
+
+    override fun isIgnoringBlockTriggers(): Boolean {
+        return true
+    }
+
     override fun sendDebugPackets() {
         super.sendDebugPackets()
         DebugPackets.sendEntityBrain(this)
     }
 
+    override fun defineSynchedData(builder: SynchedEntityData.Builder) {
+        super.defineSynchedData(builder)
+        builder.define(DATA_ID_TYPE_OR_PHASE, defaultTypeOrPhase)
+    }
+
     override fun addAdditionalSaveData(compoundTag: CompoundTag) {
         super.addAdditionalSaveData(compoundTag)
+        compoundTag.putByte(PHASE_DATA_STRING, jellyfishTypeOrBossPhase)
     }
 
     override fun readAdditionalSaveData(compoundTag: CompoundTag) {
         super.readAdditionalSaveData(compoundTag)
+        if (compoundTag.contains(PHASE_DATA_STRING)) jellyfishTypeOrBossPhase =
+            compoundTag.getByte(PHASE_DATA_STRING)
     }
 
     override fun getMaxSpawnClusterSize(): Int = 8
@@ -219,8 +257,9 @@ open class JellyfishEntity(entityType: EntityType<out PathfinderMob>, level: Lev
     override fun buildInfo(list: MutableList<Component>) {
         list.add(text(type.descriptionId).withColor(COLOR_ENTITY_TYPE))
         list.add(text("Health: $health").withColor(COLOR_DEFAULT_1))
-        list.add(text("Pose: $pose").withColor(COLOR_DEFAULT_2))
-        list.add(text("Is Leader: $isLeader").withColor(COLOR_DEFAULT_1))
+        list.add(text("Jellyfish Type: $jellyfishTypeOrBossPhase").withColor(COLOR_DEFAULT_2))
+        list.add(text("Pose: $pose").withColor(COLOR_DEFAULT_1))
+        list.add(text("Is Leader: $isLeader").withColor(COLOR_DEFAULT_2))
         brainInfo(list)
     }
 
@@ -231,6 +270,118 @@ open class JellyfishEntity(entityType: EntityType<out PathfinderMob>, level: Lev
     override fun interactAt(player: Player, vec3: Vec3, hand: InteractionHand): InteractionResult {
         if (toggleDebugText(player, vec3, hand)) return InteractionResult.SUCCESS
         return super.interactAt(player, vec3, hand)
+    }
+
+    open var jellyfishTypeOrBossPhase: Byte
+        get() = this.entityData.get(DATA_ID_TYPE_OR_PHASE)
+        set(b) {
+            this.refreshType(b.typeFromOrdinal())
+            return this.entityData.set(DATA_ID_TYPE_OR_PHASE, b)
+        }
+
+    //this should only run on entity creation and volatile core creation
+    fun JellyfishEntity.refreshType(type: JellyfishType) {
+        this.attributes.assignBaseValues(AttributeMap(type.attributes().build()))
+        this.isLeader = type.leaderChance(this.random)
+        this.xpReward = type.xpReward()
+        //should I also set health relative to previous max health? would only really matter for volatile
+        //this.jellyfishTypeOrBossPhase = type.ordinal.toByte() SHOULD BE DONE IN THE SET TYPE FUNCTION
+    }
+
+
+    public override fun getDefaultDimensions(pose: Pose): EntityDimensions {
+        return super.getDefaultDimensions(pose).scale(jellyfishTypeOrBossPhase.typeFromOrdinal().size())
+    }
+
+    enum class JellyfishType {
+        TINY,
+        VOLATILE_CORE,
+        MODEST, //use modest for default everything like entity registering
+        VOLATILE,
+        CRACKLE,
+        HEFTY,
+        CHARGER;
+
+        //grabbed constantly
+        fun size(): Float {
+            return when (this) {
+                TINY, VOLATILE_CORE -> TINY_SIZE
+                MODEST, VOLATILE, CRACKLE -> MODEST_SIZE
+                HEFTY, CHARGER -> HEFTY_SIZE
+                else -> err("size")
+            }
+        }
+
+        //grabbed many times
+        fun solid(): Boolean = this != TINY
+        fun typeCollidesWith(other: Entity): Boolean? {
+            return if (this == VOLATILE_CORE) {
+                false
+            } else if (this.solid()) {
+                true
+            } else {
+                null
+            }
+        }
+
+        fun deathTime(): Long {
+            return when (this) {
+                TINY -> TINY_DEATH_TIME
+                MODEST, CRACKLE -> MODEST_DEATH_TIME
+                VOLATILE, VOLATILE_CORE -> VOLATILE_CORE_LIFETIME
+                HEFTY, CHARGER -> HEFTY_DEATH_TIME
+                else -> err("death time")
+            }
+        }
+
+        //grabbed once
+        fun attributes(): AttributeSupplier.Builder {
+            return when (this) {
+                TINY -> tinyJellyfishAttributes()
+                MODEST, CRACKLE -> modestJellyfishAttributes()
+                VOLATILE, VOLATILE_CORE -> volatileJellyfishAttributes()
+                HEFTY, CHARGER -> heftyJellyfishAttributes()
+                else -> err("attributes")
+            }
+        }
+
+        fun leaderChance(random: RandomSource): Boolean {
+            return when (this) {
+                TINY -> random.nextInt(10) == 0
+                MODEST -> random.nextInt(5) != 0
+                VOLATILE_CORE -> false
+                else -> true
+            }
+        }
+
+        fun onDeathSpawn(random: RandomSource): List<JellyfishType> {
+            if (this == HEFTY || this == CHARGER) {
+                val list = mutableListOf<JellyfishType>()
+                val count = random.nextInt(3, 7)
+                if (count == 2) list.add(MODEST)
+                for (i in 0..count) {
+                    list.add(TINY)
+                }
+                return list
+            } else {
+                return listOf()
+            }
+        }
+
+        fun xpReward(): Int {
+            return when (this) {
+                VOLATILE_CORE -> 0
+                TINY -> Enemy.XP_REWARD_SMALL
+                MODEST, CRACKLE -> Enemy.XP_REWARD_MEDIUM
+                VOLATILE -> Enemy.XP_REWARD_LARGE
+                HEFTY, CHARGER -> Enemy.XP_REWARD_HUGE
+                else -> err("xpReward")
+
+            }
+        }
+
+
+        private fun err(string: String): Nothing = error("havent done $string for ${this.ordinal}, or known as $this")
     }
 
     companion object {
@@ -254,10 +405,13 @@ open class JellyfishEntity(entityType: EntityType<out PathfinderMob>, level: Lev
         const val BRAIN_PROFILER_STRING = "basicJellyfishBrain"
         const val ACTIVITY_PROFILER_STRING = "basicJellyfishActivityUpdate"
 
+        private const val PHASE_DATA_STRING: String = "type_or_phase"
+        val DATA_ID_TYPE_OR_PHASE: EntityDataAccessor<Byte> =
+            SynchedEntityData.defineId(JellyfishEntity::class.java, EntityDataSerializers.BYTE)
+
         private fun createJellyfishAttributes(): AttributeSupplier.Builder = createMobAttributes()
             .add(Attributes.MOVEMENT_SPEED, SLOW_SPEED)
             .add(Attributes.FLYING_SPEED, SLOW_SPEED)
-
 
         fun tinyJellyfishAttributes(): AttributeSupplier.Builder = createJellyfishAttributes()
             .add(Attributes.MAX_HEALTH, 2.0)
@@ -312,5 +466,8 @@ open class JellyfishEntity(entityType: EntityType<out PathfinderMob>, level: Lev
                 .passengerAttachments(GIANT_SIZE)
                 .clientTrackingRange(10) //match wither
         }
+
+        private fun Byte.typeFromOrdinal(): JellyfishType = JellyfishType.entries[this.toInt()]
+
     }
 }
