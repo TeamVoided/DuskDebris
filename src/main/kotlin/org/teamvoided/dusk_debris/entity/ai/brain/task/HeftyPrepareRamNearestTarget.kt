@@ -37,13 +37,14 @@ class HeftyPrepareRamNearestTarget<E : JellyfishEntity>(
 
     override fun start(serverLevel: ServerLevel, jellyfish: E, l: Long) {
         val brain = jellyfish.getBrain()
-        brain.getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES)
-            .flatMap { nearestVisibleLivingEntities ->
-                nearestVisibleLivingEntities.findClosest { ramTargeting.test(jellyfish, it) }
-            }.ifPresent {
-                ramCandidate = it
-                brain.setMemory(MemoryModuleType.RAM_TARGET, it.position())
-            }
+        ramCandidate = brain.getMemory(MemoryModuleType.NEAREST_VISIBLE_NEMESIS).getOrNull()
+        //brain.getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES)
+        //    .flatMap { nearestVisibleLivingEntities ->
+        //        nearestVisibleLivingEntities.findClosest { ramTargeting.test(jellyfish, it) }
+        //    }.ifPresent {
+        //        ramCandidate = it
+        //        brain.setMemory(MemoryModuleType.RAM_TARGET, it.position())
+        //    }
     }
 
     override fun stop(serverLevel: ServerLevel, jellyfish: E, l: Long) {
@@ -51,13 +52,13 @@ class HeftyPrepareRamNearestTarget<E : JellyfishEntity>(
         if (!brain.hasMemoryValue(MemoryModuleType.RAM_TARGET)) {
             brain.setMemory(MemoryModuleType.RAM_COOLDOWN_TICKS, getCooldownOnFail)
         } else if (ramCandidate != null && ramCandidate!!.isAlive) {
-            brain.setMemory(MemoryModuleType.RAM_TARGET, ramCandidate!!.position())
+            brain.setMemory(MemoryModuleType.RAM_TARGET, ramCandidate!!.position().add(0.0, 1.0, 0.0))
         }
         ramCandidate = null
     }
 
     override fun canStillUse(serverLevel: ServerLevel, jellyfish: E, l: Long): Boolean {
-        return jellyfish.getBrain().hasMemoryValue(MemoryModuleType.RAM_TARGET)
+        return ramCandidate != null //jellyfish.getBrain().hasMemoryValue(MemoryModuleType.RAM_TARGET)
     }
 
     override fun tick(serverLevel: ServerLevel, jellyfish: E, l: Long) {
@@ -82,8 +83,8 @@ class HeftyPrepareRamNearestTarget<E : JellyfishEntity>(
     }
 
     companion object {
-        private const val RAM_PREP_SPEED_CLOSE = 0.7
-        private const val RAM_PREP_SPEED_MODERATE = 0.3
-        private const val RAM_PREP_SPEED_FAR = -0.1
+        private const val RAM_PREP_SPEED_CLOSE = -0.7
+        private const val RAM_PREP_SPEED_MODERATE = -0.3
+        private const val RAM_PREP_SPEED_FAR = 0.1
     }
 }

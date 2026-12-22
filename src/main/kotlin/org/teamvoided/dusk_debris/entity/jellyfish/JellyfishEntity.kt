@@ -17,6 +17,7 @@ import net.minecraft.world.InteractionResult
 import net.minecraft.world.damagesource.DamageSource
 import net.minecraft.world.entity.*
 import net.minecraft.world.entity.ai.Brain
+import net.minecraft.world.entity.ai.attributes.AttributeMap
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier
 import net.minecraft.world.entity.ai.attributes.Attributes
 import net.minecraft.world.entity.ai.control.FlyingMoveControl
@@ -237,10 +238,16 @@ open class JellyfishEntity(entityType: EntityType<out PathfinderMob>, level: Lev
         private const val GRAVITY_VALUE: Double = 0.003
         private const val IDLE_MINIMAL_DURATION_TICKS: Int = 4 * 20
         private const val IDLE_RAND_ADD_DURATION_TICKS: Int = 8 * 20
+
         private const val TINY_SIZE: Float = 0.5f
         private const val MODEST_SIZE: Float = 1f
         private const val HEFTY_SIZE: Float = 2f
         private const val GIANT_SIZE: Float = 3f
+
+        private const val TINY_DEATH_TIME: Long = 0
+        private const val MODEST_DEATH_TIME: Long = 1 * 20
+        private const val HEFTY_DEATH_TIME: Long = 2 * 20
+        private const val VOLATILE_CORE_LIFETIME: Long = 2 * 20
 
         const val ENTITY_DAMAGED_EVENT: Byte = 2
 
@@ -250,16 +257,26 @@ open class JellyfishEntity(entityType: EntityType<out PathfinderMob>, level: Lev
         private fun createJellyfishAttributes(): AttributeSupplier.Builder = createMobAttributes()
             .add(Attributes.MOVEMENT_SPEED, SLOW_SPEED)
             .add(Attributes.FLYING_SPEED, SLOW_SPEED)
-        //.add(Attributes.GRAVITY, 0.0)
 
 
         fun tinyJellyfishAttributes(): AttributeSupplier.Builder = createJellyfishAttributes()
             .add(Attributes.MAX_HEALTH, 2.0)
+            .add(Attributes.FOLLOW_RANGE, 16.0) //mob default
+            .add(Attributes.ATTACK_DAMAGE, 2.0) //default
+
+        fun modestJellyfishAttributes(): AttributeSupplier.Builder = createJellyfishAttributes()
+            .add(Attributes.MAX_HEALTH, 10.0)
+            .add(Attributes.FOLLOW_RANGE, 24.0) //breeze
+            .add(Attributes.ATTACK_DAMAGE, 8.0)
+
+        fun volatileJellyfishAttributes(): AttributeSupplier.Builder = modestJellyfishAttributes()
+            .add(Attributes.FOLLOW_RANGE, 32.0) //default
+            .add(Attributes.ATTACK_DAMAGE, 40.0)
 
         fun heftyJellyfishAttributes(): AttributeSupplier.Builder = createJellyfishAttributes()
-            .add(Attributes.ARMOR, 30.0)
-            .add(Attributes.ARMOR_TOUGHNESS, 20.0)
-            .add(Attributes.FOLLOW_RANGE, 64.0)
+            .add(Attributes.MAX_HEALTH, 30.0)
+            .add(Attributes.FOLLOW_RANGE, 48.0) //blaze
+            .add(Attributes.ATTACK_DAMAGE, 16.0)
 
         fun checkInFluidSpawnRules(
             entityType: EntityType<out JellyfishEntity>,

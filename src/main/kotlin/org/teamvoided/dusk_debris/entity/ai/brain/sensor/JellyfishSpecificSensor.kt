@@ -28,7 +28,7 @@ class JellyfishSpecificSensor : Sensor<LivingEntity>() {
         val brain = jellyfish.getBrain()
         val leadersNear: MutableList<JellyfishEntity> = mutableListOf()
         val leadersVisible: MutableList<JellyfishEntity> = mutableListOf()
-        var nemesis: Mob? = brain.getMemory(MemoryModuleType.NEAREST_VISIBLE_NEMESIS).getOrNull()
+        var nemesis: Mob? = null
 
         val nearestVisibleLivingEntities =
             brain.getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES).getOrNull()

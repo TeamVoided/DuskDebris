@@ -28,9 +28,9 @@ object JellyfishAi {
     private val HEFTY_TIME_BETWEEN_RAMS: UniformInt = UniformInt.of(5 * 20, 10 * 20)
     const val HEFTY_RAM_MIN_DISTANCE: Int = 7
     const val HEFTY_RAM_MAX_DISTANCE: Int = 10
-    const val HEFTY_RAM_PREPARE_TIME: Int = 20
+    const val HEFTY_RAM_PREPARE_TIME: Int = 5 * 20
     private val HEFTY_RAM_DAMAGE_CONDITIONS: TargetingConditions = TargetingConditions.forCombat().selector {
-        it.type.`is`(DuskEntityTypeTags.FOG_CANYON_ENTITIES)
+        !it.type.`is`(DuskEntityTypeTags.FOG_CANYON_ENTITIES)
                 && it.level().worldBorder.isWithinBounds(it.boundingBox)
     }
 
@@ -61,7 +61,7 @@ object JellyfishAi {
         MemoryModuleType.RAM_COOLDOWN_TICKS,
         MemoryModuleType.RAM_TARGET
     )
-    val HEFTY_ACTIVITY = BASIC_ACTIVITY + listOf(Activity.RAM)
+    val HEFTY_ACTIVITY = listOf(Activity.RAM) + BASIC_ACTIVITY
 
     fun brainProvider(jellyfish: JellyfishEntity): Brain.Provider<JellyfishEntity> {
         return when (jellyfish) {
@@ -173,8 +173,7 @@ object JellyfishAi {
                 )
             ),
             ImmutableSet.of(
-                Pair.of(MemoryModuleType.RAM_TARGET, MemoryStatus.VALUE_ABSENT),
-                Pair.of(MemoryModuleType.LONG_JUMP_MID_JUMP, MemoryStatus.VALUE_ABSENT)
+                Pair.of(MemoryModuleType.RAM_TARGET, MemoryStatus.VALUE_ABSENT)
             )
         )
     }

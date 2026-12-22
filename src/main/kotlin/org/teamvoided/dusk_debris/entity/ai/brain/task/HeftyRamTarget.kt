@@ -55,6 +55,7 @@ class HeftyRamTarget(
         val blockPos = jellyfish.blockPosition()
         val targetPos = brain.getMemory(MemoryModuleType.RAM_TARGET).get()
         ramDirection = Vec3(blockPos.x - targetPos.x, blockPos.y - targetPos.y, blockPos.z - targetPos.z).normalize()
+            .multiply(-1.0, -1.0, -1.0)
         brain.setMemory(MemoryModuleType.WALK_TARGET, WalkTarget(jellyfish.position(), speed, 2))
     }
 

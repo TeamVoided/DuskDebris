@@ -1,5 +1,6 @@
 package org.teamvoided.dusk_debris.entity.jellyfish
 
+import net.minecraft.network.chat.Component
 import net.minecraft.world.entity.EntityType
 import net.minecraft.world.entity.PathfinderMob
 import net.minecraft.world.level.Level
@@ -27,6 +28,10 @@ open class HeftyJellyfishEntity(entityType: EntityType<out PathfinderMob>, level
             }
         }
         super.remove(removalReason)
+    }
+
+    override fun brainInfo(list: MutableList<Component>) {
+        brainMemoryText(this, JellyfishAi.HEFTY_MEMORY_TYPES, list)
     }
 
     companion object {
