@@ -15,11 +15,8 @@ import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.phys.Vec3
 import org.teamvoided.dusk_debris.DuskDebris.id
 import org.teamvoided.dusk_debris.entity.*
-import org.teamvoided.dusk_debris.entity.jellyfish.HeftyJellyfishEntity
 import org.teamvoided.dusk_debris.entity.jellyfish.JellyfishEntity
-import org.teamvoided.dusk_debris.entity.jellyfish.JellyfishEntity.Companion.heftyJellyfish
-import org.teamvoided.dusk_debris.entity.jellyfish.JellyfishEntity.Companion.tinyJellyfish
-import org.teamvoided.dusk_debris.entity.jellyfish.TinyJellyfishEntity
+import org.teamvoided.dusk_debris.entity.jellyfish.JellyfishEntity.Companion.modestJellyfish
 import org.teamvoided.dusk_debris.entity.projectile.ChillChargeEntity
 import org.teamvoided.dusk_debris.entity.projectile.DiceEntity
 import org.teamvoided.dusk_debris.entity.projectile.FlyingPumpkinProjectile
@@ -106,6 +103,26 @@ object DuskEntities {
             .clientTrackingRange(8)
     )
 
+    val JELLYFISH = register(
+        "tiny_jellyfish", 0xd4ade7, 0x9AF1B2, JellyfishEntity.tinyJellyfishAttributes(),
+        EntityType.Builder.of(::JellyfishEntity, MobCategory.MONSTER).modestJellyfish()
+    )
+
+//    val VOLAPHYRA = register(
+//        "volaphyra", 0xFEFCFF, 0x37CE56, EntityType.Builder.of(::VolaphyraEntity, MobCategory.MONSTER)
+//            .sized(1f, 1f)
+//            .eyeHeight(0.33333f)
+//            .passengerAttachments(1f)
+//            .clientTrackingRange(8)
+//    )
+//    val VOLAPHYRA_CORE = register(
+//        "volaphyra_core", 0x37CE56, 0x37CE56, EntityType.Builder.of(::VolaphyraCoreEntity, MobCategory.MONSTER)
+//            .sized(0.5f, 0.5f)
+//            .eyeHeight(0.25f)
+//            .passengerAttachments(0.25f)
+//            .clientTrackingRange(8)
+//    )
+
     val RACCOON = register(
         "raccoon",
         0x536174, 0x191d22,
@@ -177,30 +194,6 @@ object DuskEntities {
             .updateInterval(20)
             .fireImmune()
     )
-
-    val TINY_JELLYFISH = register(
-        "tiny_jellyfish", 0xd4ade7, 0x9AF1B2, JellyfishEntity.tinyJellyfishAttributes(),
-        EntityType.Builder.of(::TinyJellyfishEntity, MobCategory.AMBIENT).tinyJellyfish()
-    )
-    val HEFTY_JELLYFISH = register(
-        "hefty_jellyfish", 0x9f6db8, 0x9AF1B2, JellyfishEntity.heftyJellyfishAttributes(),
-        EntityType.Builder.of(::HeftyJellyfishEntity, MobCategory.AMBIENT).heftyJellyfish()
-    )
-
-//    val VOLAPHYRA = register(
-//        "volaphyra", 0xFEFCFF, 0x37CE56, EntityType.Builder.of(::VolaphyraEntity, MobCategory.MONSTER)
-//            .sized(1f, 1f)
-//            .eyeHeight(0.33333f)
-//            .passengerAttachments(1f)
-//            .clientTrackingRange(8)
-//    )
-//    val VOLAPHYRA_CORE = register(
-//        "volaphyra_core", 0x37CE56, 0x37CE56, EntityType.Builder.of(::VolaphyraCoreEntity, MobCategory.MONSTER)
-//            .sized(0.5f, 0.5f)
-//            .eyeHeight(0.25f)
-//            .passengerAttachments(0.25f)
-//            .clientTrackingRange(8)
-//    )
 
     val VENGEFUL_SPIRIT = register(
         "vengeful_spirit", EntityType.Builder.of(::VengefulSpiritEntity, MobCategory.MISC)

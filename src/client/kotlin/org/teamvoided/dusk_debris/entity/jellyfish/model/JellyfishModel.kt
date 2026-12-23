@@ -6,21 +6,19 @@ import net.minecraft.client.model.geom.PartPose
 import net.minecraft.client.model.geom.builders.CubeListBuilder
 import net.minecraft.client.model.geom.builders.LayerDefinition
 import net.minecraft.client.model.geom.builders.MeshDefinition
-import org.teamvoided.dusk_debris.entity.jellyfish.HeftyJellyfishEntity
 import org.teamvoided.dusk_debris.entity.jellyfish.JellyfishEntity
-import org.teamvoided.dusk_debris.entity.jellyfish.TinyJellyfishEntity
 import org.teamvoided.dusk_debris.entity.jellyfish.animation.TinyJellyfishAnimation
 
 class JellyfishModel<T : JellyfishEntity>(val root: ModelPart) : HierarchicalModel<T>() {
     override fun root(): ModelPart = root
     private val jellyfish: ModelPart = root.getChild("jellyfish")
-    //private val core: ModelPart = jellyfish.getChild("core")
-    //private val membrane: ModelPart = jellyfish.getChild("membrane")
-    //private val membraneExtra: ModelPart = jellyfish.getChild("membrane_extra")
-    //private val tendrilsNorth: ModelPart = jellyfish.getChild("tendrils_north")
-    //private val tendrilsWest: ModelPart = jellyfish.getChild("tendrils_west")
-    //private val tendrilsSouth: ModelPart = jellyfish.getChild("tendrils_south")
-    //private val tendrilsEast: ModelPart = jellyfish.getChild("tendrils_east")
+    private val core: ModelPart? = jellyfish.orphanage("core")
+    private val membrane: ModelPart? = jellyfish.orphanage("membrane")
+    private val membraneExtra: ModelPart? = jellyfish.orphanage("membrane_extra")
+    private val tendrilsNorth: ModelPart? = jellyfish.orphanage("tendrils_north")
+    private val tendrilsWest: ModelPart? = jellyfish.orphanage("tendrils_west")
+    private val tendrilsSouth: ModelPart? = jellyfish.orphanage("tendrils_south")
+    private val tendrilsEast: ModelPart? = jellyfish.orphanage("tendrils_east")
 
     override fun setupAnim(
         jellyfish: T,
@@ -31,25 +29,20 @@ class JellyfishModel<T : JellyfishEntity>(val root: ModelPart) : HierarchicalMod
         headPitch: Float
     ) {
         root().allParts.forEach(ModelPart::resetPose)
-        when (jellyfish) {
-            is TinyJellyfishEntity -> {
-                animate(
-                    jellyfish.idleAnimationState,
-                    TinyJellyfishAnimation.IDLE,
-                    ageInTicks,
-                    if (jellyfish.panicking) 2f else 1f
-                )
-            }
-
-            is HeftyJellyfishEntity -> {
-                animate(jellyfish.idleAnimationState, TinyJellyfishAnimation.IDLE, ageInTicks, 1f)
-            }
-
-            else -> error("Unexpected entity type in setupAnim, ${jellyfish.type}}")
-        }
+        animate(
+            jellyfish.idleAnimationState,
+            TinyJellyfishAnimation.IDLE,
+            ageInTicks,
+            if (jellyfish.panicking) 2f else 1f
+        )
     }
 
     companion object {
+        //only do this for optional parts please!!!
+        private fun ModelPart?.orphanage(part: String): ModelPart? {
+            return if (this?.hasChild(part) ?: false) this.getChild(part) else null
+        }
+
         fun tinyInnerModelData(): LayerDefinition {
             val meshDefinition = MeshDefinition()
             val partDefinition = meshDefinition.root

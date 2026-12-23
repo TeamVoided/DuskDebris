@@ -18,8 +18,8 @@ import org.teamvoided.dusk_debris.data.tags.DuskEntityTypeTags
 import org.teamvoided.dusk_debris.init.DuskEntities
 
 class GiantJellyfishEntity(entityType: EntityType<out PathfinderMob>, level: Level) :
-    HeftyJellyfishEntity(entityType, level) {
-    override val defaultTypeOrPhase: Byte = 0
+    JellyfishEntity(entityType, level) {
+    override val defaultTypeOrPhase: Byte = START_PHASE
     override var jellyfishTypeOrBossPhase: Byte //overrides so setting phase doesent change values
         get() = this.entityData.get(DATA_ID_TYPE_OR_PHASE)
         set(b) = this.entityData.set(DATA_ID_TYPE_OR_PHASE, b)
@@ -35,6 +35,11 @@ class GiantJellyfishEntity(entityType: EntityType<out PathfinderMob>, level: Lev
             bossEvent.color = if (value) BossEvent.BossBarColor.GREEN else BossEvent.BossBarColor.PURPLE
         }
 
+    fun timeBetweenAttacksMultiplier(): Float =
+        (FINAL_PHASE - jellyfishTypeOrBossPhase.toFloat()) / (FINAL_PHASE - START_PHASE - 1)
+        //server only value
+        //first phase should have a higher time between attacks
+
     private val bossEvent: ServerBossEvent = ServerBossEvent(
         getDisplayName(),
         BossEvent.BossBarColor.GREEN,
@@ -46,7 +51,7 @@ class GiantJellyfishEntity(entityType: EntityType<out PathfinderMob>, level: Lev
     }
 
     override fun hurt(damageSource: DamageSource, f: Float): Boolean {
-        return if (this.isInvulnerableTo(damageSource)
+        return if (isInvulnerableTo(damageSource)
             || damageSource.`is`(DamageTypeTags.WITHER_IMMUNE_TO)
             || (bossInvulnerable && !damageSource.`is`(DamageTypeTags.BYPASSES_INVULNERABILITY))
             || (damageSource.entity?.type?.`is`(DuskEntityTypeTags.JELLYFISH) ?: false)
@@ -60,24 +65,24 @@ class GiantJellyfishEntity(entityType: EntityType<out PathfinderMob>, level: Lev
     override fun customServerAiStep() {
         super.customServerAiStep()
         if (anticipationTicks > 0) {
-            bossEvent.setProgress(10 - (anticipationTicks.toFloat() / ANTICIPATION_TIME))
+            bossEvent.setProgress(1f - (anticipationTicks.toFloat() / ANTICIPATION_TIME))
         } else {
             bossEvent.setProgress(health / maxHealth)
         }
     }
 
     override val maxDeathTime: Long = DEATH_TIME
-    override fun deathResultEntities(): List<EntityType<out JellyfishEntity>> {
-        val list: MutableList<EntityType<out JellyfishEntity>> = super.deathResultEntities().toMutableList()
-        //val heftyCount = random.nextInt(3, 5)
-        //for (i in 0..heftyCount) {
-        //    list.add(DuskEntities.HEFTY_JELLYFISH)
-        //}
-        //for (i in 0..1 + (2 - heftyCount)) {
-        //    list.add(DuskEntities.VOLATILE_JELLYFISH)
-        //}
-        return list
-    }
+//     fun deathResultEntities(): List<EntityType<out JellyfishEntity>> {
+//        val list: MutableList<EntityType<out JellyfishEntity>> = super.deathResultEntities().toMutableList()
+//        //val heftyCount = random.nextInt(3, 5)
+//        //for (i in 0..heftyCount) {
+//        //    list.add(DuskEntities.HEFTY_JELLYFISH)
+//        //}
+//        //for (i in 0..1 + (2 - heftyCount)) {
+//        //    list.add(DuskEntities.VOLATILE_JELLYFISH)
+//        //}
+//        return list
+//    }
 
     override fun defineSynchedData(builder: SynchedEntityData.Builder) {
         super.defineSynchedData(builder)
@@ -122,11 +127,5 @@ class GiantJellyfishEntity(entityType: EntityType<out PathfinderMob>, level: Lev
 
         private const val START_PHASE: Byte = 1
         private const val FINAL_PHASE: Byte = 6
-
-        private val BOSS_COST_MAP = mapOf<Int, EntityType<out JellyfishEntity>>(
-            1 to DuskEntities.TINY_JELLYFISH,
-            5 to DuskEntities.TINY_JELLYFISH,
-            7 to DuskEntities.TINY_JELLYFISH
-        )
     }
 }

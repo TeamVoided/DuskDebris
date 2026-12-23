@@ -1,4 +1,4 @@
-package net.minecraft.world.entity.ai.behavior
+package org.teamvoided.dusk_debris.entity.ai.brain.task
 
 import com.google.common.collect.ImmutableMap
 import net.minecraft.core.BlockPos
@@ -13,12 +13,14 @@ import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.MoverType
 import net.minecraft.world.entity.ai.Brain
 import net.minecraft.world.entity.ai.attributes.Attributes
+import net.minecraft.world.entity.ai.behavior.Behavior
 import net.minecraft.world.entity.ai.memory.MemoryModuleType
 import net.minecraft.world.entity.ai.memory.MemoryStatus
 import net.minecraft.world.entity.ai.memory.WalkTarget
 import net.minecraft.world.entity.ai.targeting.TargetingConditions
 import net.minecraft.world.item.enchantment.EnchantmentHelper
 import net.minecraft.world.level.GameRules
+import net.minecraft.world.level.block.LeavesBlock
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.phys.AABB
 import net.minecraft.world.phys.Vec3
@@ -66,37 +68,31 @@ class HeftyRamTarget(
             jellyfish,
             jellyfish.boundingBox
         )
-        val brain = jellyfish.getBrain()
         if (rammedEntities.isNotEmpty()) {
             knockbackAndDamageEntities(serverLevel, jellyfish, rammedEntities)
             serverLevel.playSound(null, jellyfish, getImpactSound, SoundSource.NEUTRAL, 1f, jellyfish.voicePitch)
-        }
-
-        val ramTarget = brain.getMemory(MemoryModuleType.RAM_TARGET)
-        if (ramTarget.isEmpty || !jellyfish.position().closerThan(ramTarget.get(), 32.0)) {
-            finishRam(serverLevel, jellyfish)
         }
         ramMovement(serverLevel, jellyfish)
     }
 
 
     fun ramMovement(serverLevel: ServerLevel, jellyfish: JellyfishEntity) {
-        if (serverLevel.gameRules.getBoolean(GameRules.RULE_MOBGRIEFING)) {
-            val aabb: AABB = jellyfish.boundingBox.inflate(speed.toDouble())
-            for (blockPos in BlockPos.betweenClosed(
-                Mth.floor(aabb.minX), Mth.floor(aabb.minY), Mth.floor(aabb.minZ),
-                Mth.floor(aabb.maxX), Mth.floor(aabb.maxY), Mth.floor(aabb.maxZ)
-            )) {
-                val blockState: BlockState = serverLevel.getBlockState(blockPos)
-                if (blockState.`is`(BlockTags.LEAVES)) {
-                    serverLevel.destroyBlock(blockPos, true, jellyfish)
-                }
-            }
-        }
         jellyfish.move(MoverType.SELF, ramDirection)
         if (jellyfish.horizontalCollision || jellyfish.verticalCollision) {
             serverLevel.playSound(null, jellyfish, getImpactSound, SoundSource.NEUTRAL, 1f, jellyfish.voicePitch)
-            finishRam(serverLevel, jellyfish)
+            jellyfish.getBrain().eraseMemory(MemoryModuleType.RAM_TARGET)
+            if (serverLevel.gameRules.getBoolean(GameRules.RULE_MOBGRIEFING)) {
+                val aabb: AABB = jellyfish.boundingBox.inflate(0.2)
+                for (blockPos in BlockPos.betweenClosed(
+                    Mth.floor(aabb.minX), Mth.floor(aabb.minY), Mth.floor(aabb.minZ),
+                    Mth.floor(aabb.maxX), Mth.floor(aabb.maxY), Mth.floor(aabb.maxZ)
+                )) {
+                    val blockState: BlockState = serverLevel.getBlockState(blockPos)
+                    if (blockState.`is`(BlockTags.LEAVES)) {
+                        serverLevel.destroyBlock(blockPos, true, jellyfish)
+                    }
+                }
+            }
         }
     }
 
@@ -124,7 +120,7 @@ class HeftyRamTarget(
         }
     }
 
-    private fun finishRam(serverLevel: ServerLevel, jellyfish: JellyfishEntity) {
+    override fun stop(serverLevel: ServerLevel, jellyfish: JellyfishEntity, l: Long) {
         serverLevel.broadcastEntityEvent(jellyfish, EntityEvent.END_RAM)
         jellyfish.getBrain().setMemory(
             MemoryModuleType.RAM_COOLDOWN_TICKS,

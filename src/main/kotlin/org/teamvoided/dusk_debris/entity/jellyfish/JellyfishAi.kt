@@ -17,6 +17,7 @@ import net.minecraft.world.entity.schedule.Activity
 import org.teamvoided.dusk_debris.data.tags.DuskEntityTypeTags
 import org.teamvoided.dusk_debris.entity.ai.brain.task.FollowLeader
 import org.teamvoided.dusk_debris.entity.ai.brain.task.HeftyPrepareRamNearestTarget
+import org.teamvoided.dusk_debris.entity.ai.brain.task.HeftyRamTarget
 import org.teamvoided.dusk_debris.entity.ai.brain.task.JellyfishPanic
 import org.teamvoided.dusk_debris.init.brain.DuskMemoryModuleType
 import org.teamvoided.dusk_debris.init.brain.DuskSensorType
@@ -28,7 +29,7 @@ object JellyfishAi {
     private val HEFTY_TIME_BETWEEN_RAMS: UniformInt = UniformInt.of(5 * 20, 10 * 20)
     const val HEFTY_RAM_MIN_DISTANCE: Int = 7
     const val HEFTY_RAM_MAX_DISTANCE: Int = 10
-    const val HEFTY_RAM_PREPARE_TIME: Int = 5 * 20
+    const val HEFTY_RAM_PREPARE_TIME: Int = 10
     private val HEFTY_RAM_DAMAGE_CONDITIONS: TargetingConditions = TargetingConditions.forCombat().selector {
         !it.type.`is`(DuskEntityTypeTags.FOG_CANYON_ENTITIES)
                 && it.level().worldBorder.isWithinBounds(it.boundingBox)
@@ -50,48 +51,43 @@ object JellyfishAi {
         MemoryModuleType.NEAREST_VISIBLE_NEMESIS,
         DuskMemoryModuleType.NEARBY_JELLYFISH_LEADERS,
         DuskMemoryModuleType.NEAREST_VISIBLE_LEADER,
-    )
-    val BASIC_ACTIVITY = listOf(Activity.IDLE)
 
-    val TINY_MEMORY_TYPES = BASIC_MEMORY_TYPES + listOf(
-        MemoryModuleType.IS_PANICKING
-    )
+        MemoryModuleType.IS_PANICKING,
 
-    val HEFTY_MEMORY_TYPES = BASIC_MEMORY_TYPES + listOf(
         MemoryModuleType.RAM_COOLDOWN_TICKS,
         MemoryModuleType.RAM_TARGET
     )
+    val BASIC_ACTIVITY = listOf(Activity.IDLE)
+
     val HEFTY_ACTIVITY = listOf(Activity.RAM) + BASIC_ACTIVITY
 
-    fun brainProvider(jellyfish: JellyfishEntity): Brain.Provider<JellyfishEntity> {
-        return when (jellyfish) {
-            is TinyJellyfishEntity -> Brain.provider(TINY_MEMORY_TYPES, BASIC_SENSOR_TYPES)
-            is HeftyJellyfishEntity -> Brain.provider(HEFTY_MEMORY_TYPES, BASIC_SENSOR_TYPES)
-            else -> error("unnaceptable jellyfish type for brainProvider, ${jellyfish.type}")
-        }
+    fun brainProvider(type: JellyfishEntity.JellyfishType): Brain.Provider<JellyfishEntity> {
+        return Brain.provider(BASIC_MEMORY_TYPES, BASIC_SENSOR_TYPES)
+//        return when (type) {
+//            JellyfishEntity.JellyfishType.TINY -> Brain.provider(TINY_MEMORY_TYPES, BASIC_SENSOR_TYPES)
+//            JellyfishEntity.JellyfishType.HEFTY -> Brain.provider(HEFTY_MEMORY_TYPES, BASIC_SENSOR_TYPES)
+//            else -> type.err("brainProvider")
+//        }
     }
 
     @Suppress("UNCHECKED_CAST")
     fun makeBrain(
-        jellyfish: JellyfishEntity,
+        type: JellyfishEntity.JellyfishType,
         brain: Brain<JellyfishEntity>
     ): Brain<JellyfishEntity> {
-        when (jellyfish) {
-            is TinyJellyfishEntity -> {
-                val tinyBrain = brain as Brain<TinyJellyfishEntity>
-                initTinyCoreActivity(tinyBrain)
-                initTinyIdleActivity(tinyBrain)
+        when (type) {
+            JellyfishEntity.JellyfishType.TINY -> {
+                initTinyCoreActivity(brain)
+                initTinyIdleActivity(brain)
             }
 
-            is HeftyJellyfishEntity -> {
+            JellyfishEntity.JellyfishType.HEFTY -> {
                 initHeftyCoreActivity(brain)
                 initHeftyIdleActivity(brain)
                 initHeftyRamActivity(brain)
             }
 
-            else -> {
-                error("unnaceptable jellyfish type for makeBrain, ${jellyfish.type}")
-            }
+            else -> type.err("makeBrain")
         }
         brain.setCoreActivities(ImmutableSet.of(Activity.CORE))
         brain.setDefaultActivity(Activity.IDLE)
@@ -99,16 +95,16 @@ object JellyfishAi {
         return brain
     }
 
-    fun updateActivity(jellyfish: JellyfishEntity) {
-        val activity = when (jellyfish) {
-            is TinyJellyfishEntity -> BASIC_ACTIVITY
-            is HeftyJellyfishEntity -> HEFTY_ACTIVITY
-            else -> error("unnaceptable jellyfish type for updateActivity, ${jellyfish.type}")
+    fun updateActivity(jellyfish: JellyfishEntity, type: JellyfishEntity.JellyfishType) {
+        val activity = when (type) {
+            JellyfishEntity.JellyfishType.TINY -> BASIC_ACTIVITY
+            JellyfishEntity.JellyfishType.HEFTY -> HEFTY_ACTIVITY
+            else -> type.err("updateActivity")
         }
         jellyfish.getBrain().setActiveActivityToFirstValid(activity)
     }
 
-    private fun initTinyCoreActivity(brain: Brain<TinyJellyfishEntity>) {
+    private fun initTinyCoreActivity(brain: Brain<JellyfishEntity>) {
         brain.addActivity(
             Activity.CORE,
             0,
@@ -121,13 +117,13 @@ object JellyfishAi {
         )
     }
 
-    private fun initTinyIdleActivity(brain: Brain<TinyJellyfishEntity>) {
+    private fun initTinyIdleActivity(brain: Brain<JellyfishEntity>) {
         brain.addActivityWithConditions(
             Activity.IDLE,
             ImmutableList.of(
-                Pair.of(2, FollowLeader.create(LEADER_FOLLOW_RANGE, SPEED_MULTIPLIER_WHEN_FOLLOWING)),
+                Pair.of(0, FollowLeader.create(LEADER_FOLLOW_RANGE, SPEED_MULTIPLIER_WHEN_FOLLOWING)),
                 Pair.of(
-                    4,
+                    1,
                     RunOne(
                         ImmutableList.of(
                             Pair.of(RandomStroll.fly(1f), 2),
@@ -162,11 +158,11 @@ object JellyfishAi {
                     0, SetEntityLookTargetSometimes.create(EntityType.PLAYER, 6.0f, UniformInt.of(30, 60))
                 ),
                 Pair.of(
-                    3,
+                    1,
                     RunOne(
                         ImmutableList.of(
                             Pair.of(RandomStroll.fly(1f), 2),
-                            Pair.of(SetWalkTargetFromLookTarget.create(1.0f, 3), 2),
+                            Pair.of(SetWalkTargetFromLookTarget.create(1f, 3), 2),
                             Pair.of(DoNothing(30, 60), 1)
                         )
                     )

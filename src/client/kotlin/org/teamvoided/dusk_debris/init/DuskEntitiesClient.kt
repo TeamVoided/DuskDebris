@@ -41,8 +41,7 @@ object DuskEntitiesClient {
         register(DuskEntities.WITHER_SKELETON_HORSE, ::WitherSkeletonHorseEntityRenderer)
         register(DuskEntities.TUFF_GOLEM, ::TuffGolemEntityRenderer)
         register(DuskEntities.TWISTING_SOUL_CHARGE, ::NoopRenderer)
-        register(DuskEntities.TINY_JELLYFISH, ::JellyfishEntityRenderer)
-        register(DuskEntities.HEFTY_JELLYFISH, ::JellyfishEntityRenderer)
+        register(DuskEntities.JELLYFISH, ::JellyfishEntityRenderer)
         //register(DuskEntities.VOLAPHYRA, ::VolaphyraEntityRenderer)
         //register(DuskEntities.VOLAPHYRA_CORE, ::VolaphyraCoreEntityRenderer)
 
