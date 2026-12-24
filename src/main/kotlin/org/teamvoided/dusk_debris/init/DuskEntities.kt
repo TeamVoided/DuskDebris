@@ -104,7 +104,7 @@ object DuskEntities {
     )
 
     val JELLYFISH = register(
-        "tiny_jellyfish", 0xd4ade7, 0x9AF1B2, JellyfishEntity.tinyJellyfishAttributes(),
+        "jellyfish", 0xd4ade7, 0x9AF1B2, JellyfishEntity.tinyJellyfishAttributes(),
         EntityType.Builder.of(::JellyfishEntity, MobCategory.MONSTER).modestJellyfish()
     )
 

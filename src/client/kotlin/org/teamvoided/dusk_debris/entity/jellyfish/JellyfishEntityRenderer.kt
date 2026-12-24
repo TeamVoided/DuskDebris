@@ -18,29 +18,35 @@ import org.teamvoided.dusk_debris.entity.jellyfish.JellyfishEntity.JellyfishType
 import org.teamvoided.dusk_debris.entity.jellyfish.model.JellyfishModel
 import java.util.function.BiFunction
 
-class JellyfishEntityRenderer<T : JellyfishEntity>(val context: EntityRendererProvider.Context) :
-    MobRenderer<T, JellyfishModel<T>>(
+class JellyfishEntityRenderer(val context: EntityRendererProvider.Context) :
+    MobRenderer<JellyfishEntity, JellyfishModel>(
         context,
         JellyfishModel(context.bakeLayer(DuskEntityModelLayers.TINY_JELLYFISH)),
         0.125f
-    ), BrainInfoRenderer<T> {
+    ), BrainInfoRenderer<JellyfishEntity> {
 
     init {
         //this.addLayer(TinyJellyfishMembraneFeatureRenderer(this, context.modelSet))
     }
 
-    val tinyModel = JellyfishModel<T>(context.bakeLayer(DuskEntityModelLayers.TINY_JELLYFISH))
-    val heftyModel = JellyfishModel<T>(context.bakeLayer(DuskEntityModelLayers.HEFTY_JELLYFISH))
+    val tinyModel = JellyfishModel(context.bakeLayer(DuskEntityModelLayers.TINY_JELLYFISH))
+    //val modestModel
+    //val modestTallModel
+    val heftyModel = JellyfishModel(context.bakeLayer(DuskEntityModelLayers.HEFTY_JELLYFISH))
 
     override fun render(
-        jellyfish: T,
+        jellyfish: JellyfishEntity,
         yaw: Float, tickDelta: Float,
         poseStack: PoseStack, bufferSource: MultiBufferSource,
         light: Int,
     ) {
         this.model = when (val type = jellyfish.jellyfishTypeOrBossPhase.jellyfishType()) {
-            JellyfishType.TINY -> tinyModel
-            JellyfishType.HEFTY -> heftyModel
+
+            JellyfishType.TINY, JellyfishType.MEAGER -> tinyModel
+            //JellyfishType.VOLATILE_CORE -> MODEST_CORE_TEXTURE //uses modest inner model
+            //JellyfishType.MODEST -> modestModel
+            //JellyfishType.VOLATILE, JellyfishType.CRACKLE -> modestTallModel
+            JellyfishType.HEFTY, JellyfishType.CHARGER -> heftyModel
             else -> type.err("render")
         }
 
@@ -48,25 +54,30 @@ class JellyfishEntityRenderer<T : JellyfishEntity>(val context: EntityRendererPr
         renderBrainInfo(jellyfish, tickDelta, poseStack, bufferSource, light, entityRenderDispatcher, font)
     }
 
-    override fun getTextureLocation(jellyfish: T): ResourceLocation? {
+    override fun getTextureLocation(jellyfish: JellyfishEntity): ResourceLocation? {
         return OUTER_TEXTURE_BY_TYPE.apply(jellyfish.jellyfishTypeOrBossPhase)
     }
 
     companion object {
         private fun texture(string: String): ResourceLocation = DuskDebris.id("textures/entity/jellyfish/$string.png")
-        val TINY_CORE_TEXTURE: ResourceLocation = texture("tiny_jellyfish_core")
-        val TINY_TEXTURE: ResourceLocation = texture("tiny_jellyfish")
-        val MODEST_CORE_TEXTURE: ResourceLocation = texture("modest_jellyfish_core")
-        val MODEST_TEXTURE: ResourceLocation = texture("modest_jellyfish")
-        val HEFTY_CORE_TEXTURE: ResourceLocation = texture("hefty_jellyfish_core")
-        val HEFTY_TEXTURE: ResourceLocation = texture("hefty_jellyfish")
+
+       private val TINY_CORE_TEXTURE: ResourceLocation = texture("tiny_jellyfish_core")
+       private val TINY_TEXTURE: ResourceLocation = texture("tiny_jellyfish")
+
+       private val MODEST_CORE_TEXTURE: ResourceLocation = texture("modest_jellyfish_core")
+       private val MODEST_TEXTURE: ResourceLocation = texture("modest_jellyfish")
+       private val MODEST_TALL_TEXTURE: ResourceLocation = texture("modest_tall_jellyfish")
+
+       private val HEFTY_CORE_TEXTURE: ResourceLocation = texture("hefty_jellyfish_core")
+       private val HEFTY_TEXTURE: ResourceLocation = texture("hefty_jellyfish")
 
         val OUTER_TEXTURE_BY_TYPE: java.util.function.Function<Byte, ResourceLocation?> =
             Util.memoize {
                 when (val type = it.jellyfishType()) {
                     JellyfishType.TINY, JellyfishType.MEAGER -> TINY_TEXTURE
                     JellyfishType.VOLATILE_CORE -> MODEST_CORE_TEXTURE //uses modest inner model
-                    JellyfishType.MODEST, JellyfishType.VOLATILE, JellyfishType.CRACKLE -> MODEST_TEXTURE
+                    JellyfishType.MODEST -> MODEST_TEXTURE
+                    JellyfishType.VOLATILE, JellyfishType.CRACKLE -> MODEST_TALL_TEXTURE
                     JellyfishType.HEFTY, JellyfishType.CHARGER -> HEFTY_TEXTURE
                     else -> type.err("OUTER_TEXTURE_BY_TYPE")
                 }

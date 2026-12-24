@@ -6,10 +6,11 @@ import net.minecraft.client.model.geom.PartPose
 import net.minecraft.client.model.geom.builders.CubeListBuilder
 import net.minecraft.client.model.geom.builders.LayerDefinition
 import net.minecraft.client.model.geom.builders.MeshDefinition
+import net.minecraft.client.model.geom.builders.PartDefinition
 import org.teamvoided.dusk_debris.entity.jellyfish.JellyfishEntity
 import org.teamvoided.dusk_debris.entity.jellyfish.animation.TinyJellyfishAnimation
 
-class JellyfishModel<T : JellyfishEntity>(val root: ModelPart) : HierarchicalModel<T>() {
+class JellyfishModel(val root: ModelPart) : HierarchicalModel<JellyfishEntity>() {
     override fun root(): ModelPart = root
     private val jellyfish: ModelPart = root.getChild("jellyfish")
     private val core: ModelPart? = jellyfish.orphanage("core")
@@ -21,7 +22,7 @@ class JellyfishModel<T : JellyfishEntity>(val root: ModelPart) : HierarchicalMod
     private val tendrilsEast: ModelPart? = jellyfish.orphanage("tendrils_east")
 
     override fun setupAnim(
-        jellyfish: T,
+        jellyfish: JellyfishEntity,
         limbAngle: Float,
         limbDistance: Float,
         ageInTicks: Float,
@@ -47,15 +48,20 @@ class JellyfishModel<T : JellyfishEntity>(val root: ModelPart) : HierarchicalMod
             val meshDefinition = MeshDefinition()
             val partDefinition = meshDefinition.root
 
-            val jellyfish =
-                partDefinition.addOrReplaceChild("jellyfish", CubeListBuilder.create(), PartPose.offset(0f, 24f, 0f))
-            jellyfish.addOrReplaceChild(
+            val jellyfish: PartDefinition = partDefinition.addOrReplaceChild(
+                "jellyfish",
+                CubeListBuilder.create(),
+                PartPose.offset(0f, 24f, 0f)
+            )
+
+             jellyfish.addOrReplaceChild(
                 "core",
                 CubeListBuilder.create()
                     .texOffs(0, 0)
-                    .addBox(-2f, -4f, -2f, 4f, 4f, 4f),
-                PartPose.ZERO
+                    .addBox(-2f, -2f, -2f, 4f, 4f, 4f),
+                PartPose.offset(0f, -3f, 0f)
             )
+
             return LayerDefinition.create(meshDefinition, 16, 16)
         }
 

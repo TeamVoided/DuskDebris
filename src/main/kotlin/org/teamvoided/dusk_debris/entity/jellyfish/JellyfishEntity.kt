@@ -2,6 +2,7 @@ package org.teamvoided.dusk_debris.entity.jellyfish
 
 import com.mojang.serialization.Dynamic
 import net.minecraft.core.BlockPos
+import net.minecraft.core.Holder
 import net.minecraft.core.particles.ParticleOptions
 import net.minecraft.core.particles.ParticleTypes
 import net.minecraft.nbt.CompoundTag
@@ -15,10 +16,13 @@ import net.minecraft.sounds.SoundEvent
 import net.minecraft.sounds.SoundEvents
 import net.minecraft.tags.FluidTags
 import net.minecraft.util.RandomSource
+import net.minecraft.world.DifficultyInstance
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.InteractionResult
 import net.minecraft.world.damagesource.DamageSource
 import net.minecraft.world.entity.*
+import net.minecraft.world.entity.MobSpawnType
+import net.minecraft.world.entity.SpawnGroupData
 import net.minecraft.world.entity.ai.Brain
 import net.minecraft.world.entity.ai.attributes.AttributeMap
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier
@@ -27,14 +31,21 @@ import net.minecraft.world.entity.ai.control.FlyingMoveControl
 import net.minecraft.world.entity.ai.control.LookControl
 import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation
 import net.minecraft.world.entity.ai.navigation.PathNavigation
+import net.minecraft.world.entity.animal.Pufferfish
+import net.minecraft.world.entity.animal.Wolf.WolfPackData
+import net.minecraft.world.entity.animal.WolfVariant
+import net.minecraft.world.entity.animal.WolfVariants
 import net.minecraft.world.entity.monster.Enemy
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.LevelAccessor
 import net.minecraft.world.level.LevelReader
+import net.minecraft.world.level.ServerLevelAccessor
+import net.minecraft.world.level.biome.Biome
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.phys.Vec3
+import org.teamvoided.dusk_debris.commands.MobVariantCommands
 import org.teamvoided.dusk_debris.data.tags.DuskEntityTypeTags
 import org.teamvoided.dusk_debris.entity.DebugBrainInfo
 import org.teamvoided.dusk_debris.entity.DebugBrainInfo.Companion.COLOR_DEFAULT_1
@@ -55,6 +66,7 @@ open class JellyfishEntity(entityType: EntityType<out PathfinderMob>, level: Lev
         lookControl = JellyfishLookControl(this)
         isNoGravity = true
         xpReward = Enemy.XP_REWARD_MEDIUM
+        this.refreshDimensions()
     }
 
     override fun createNavigation(level: Level): PathNavigation {
@@ -80,6 +92,19 @@ open class JellyfishEntity(entityType: EntityType<out PathfinderMob>, level: Lev
         updateActivity(this, jellyfishTypeOrBossPhase.jellyfishType())
         level().profiler.pop()
         super.customServerAiStep()
+    }
+
+
+    override fun finalizeSpawn(
+        serverLevelAccessor: ServerLevelAccessor,
+        difficultyInstance: DifficultyInstance,
+        mobSpawnType: MobSpawnType,
+        spawnGroupData: SpawnGroupData?
+    ): SpawnGroupData? {
+        //this.jellyfishTypeOrBossPhase
+
+        health = maxHealth
+        return super.finalizeSpawn(serverLevelAccessor, difficultyInstance, mobSpawnType, spawnGroupData)
     }
 
     override fun tick() {
@@ -138,10 +163,11 @@ open class JellyfishEntity(entityType: EntityType<out PathfinderMob>, level: Lev
                 val jellyfish = DuskEntities.JELLYFISH.create(this.level())
                 if (jellyfish != null) {
                     jellyfish.jellyfishTypeOrBossPhase = it.ordinal.toByte()
+                    jellyfish.health = jellyfish.maxHealth
                     createNewJellyfishFromCopy(
                         jellyfish,
                         getRandomX(0.5),
-                        randomY * 0.5 + 0.25,
+                        randomY,
                         getRandomZ(0.5)
                     )
                 }
@@ -167,10 +193,11 @@ open class JellyfishEntity(entityType: EntityType<out PathfinderMob>, level: Lev
         jellyfish.customName = customName
         jellyfish.setNoAi(isNoAi)
         jellyfish.isInvulnerable = isInvulnerable
+        if (tags.contains(MobVariantCommands.SUMMONED_STRING)) jellyfish.addTag(MobVariantCommands.SUMMONED_STRING)
         jellyfish.moveTo(
-            x + xOffset,
-            y + yOffset,
-            z + zOffset,
+            xOffset,
+            yOffset,
+            zOffset,
             random.nextFloat() * 360f,
             0f
         )
@@ -257,11 +284,21 @@ open class JellyfishEntity(entityType: EntityType<out PathfinderMob>, level: Lev
 
     override fun readAdditionalSaveData(compoundTag: CompoundTag) {
         super.readAdditionalSaveData(compoundTag)
-        if (compoundTag.contains(PHASE_DATA_STRING)) jellyfishTypeOrBossPhase =
-            compoundTag.getByte(PHASE_DATA_STRING)
+        if (compoundTag.contains(PHASE_DATA_STRING)) {
+            jellyfishTypeOrBossPhase = compoundTag.getByte(PHASE_DATA_STRING)
+        }
         if (compoundTag.contains(LEADER_DATA_STRING)) isLeader = compoundTag.getBoolean(LEADER_DATA_STRING)
         if (compoundTag.contains(PANIC_DATA_STRING)) panicking = compoundTag.getBoolean(PANIC_DATA_STRING)
     }
+
+    override fun onSyncedDataUpdated(entityDataAccessor: EntityDataAccessor<*>) {
+        if (DATA_ID_TYPE_OR_PHASE == entityDataAccessor) {
+            this.refreshDimensions()
+        }
+
+        super.onSyncedDataUpdated(entityDataAccessor)
+    }
+
 
     override fun getMaxSpawnClusterSize(): Int = 8
 
@@ -305,7 +342,10 @@ open class JellyfishEntity(entityType: EntityType<out PathfinderMob>, level: Lev
     override fun buildInfo(list: MutableList<Component>) {
         list.add(text(type.descriptionId).withColor(COLOR_ENTITY_TYPE))
         list.add(text("Health: $health").withColor(COLOR_DEFAULT_1))
-        list.add(text("Jellyfish Type: $jellyfishTypeOrBossPhase").withColor(COLOR_DEFAULT_2))
+        list.add(
+            text("Jellyfish Type: $jellyfishTypeOrBossPhase ${jellyfishTypeOrBossPhase.jellyfishType()}")
+                .withColor(COLOR_DEFAULT_2)
+        )
         list.add(text("Pose: $pose").withColor(COLOR_DEFAULT_1))
         list.add(text("Is Leader: $isLeader").withColor(COLOR_DEFAULT_2))
         brainInfo(list)
@@ -324,6 +364,9 @@ open class JellyfishEntity(entityType: EntityType<out PathfinderMob>, level: Lev
         get() = this.entityData.get(DATA_ID_TYPE_OR_PHASE)
         set(b) {
             if (level() is ServerLevel) refreshType(b.jellyfishType(), level() as ServerLevel)
+            this.panicking = false
+            this.reapplyPosition()
+            this.refreshDimensions()
             return this.entityData.set(DATA_ID_TYPE_OR_PHASE, b)
         }
 
@@ -331,7 +374,6 @@ open class JellyfishEntity(entityType: EntityType<out PathfinderMob>, level: Lev
     fun JellyfishEntity.refreshType(type: JellyfishType, serverLevel: ServerLevel) {
         this.attributes.assignBaseValues(AttributeMap(type.attributes().build()))
         this.isLeader = type.leader()
-        this.panicking = false
         this.xpReward = type.xpReward()
         val brain: Brain<JellyfishEntity> = this.getBrain()
         brain.stopAll(serverLevel, this)
@@ -348,7 +390,7 @@ open class JellyfishEntity(entityType: EntityType<out PathfinderMob>, level: Lev
         return super.getDefaultDimensions(pose).scale(jellyfishTypeOrBossPhase.jellyfishType().size())
     }
 
-    enum class JellyfishType(val string: String) {
+    enum class JellyfishType(private val string: String) {
         TINY("tiny"),
         MEAGER("meager"),
         MODEST("modest"), //use modest for default everything like entity registering

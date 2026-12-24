@@ -26,7 +26,7 @@ class HeftyPrepareRamNearestTarget<E : JellyfishEntity>(
         MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES, MemoryStatus.VALUE_PRESENT,
         MemoryModuleType.RAM_TARGET, MemoryStatus.VALUE_ABSENT
     ),
-    ramPrepareTime
+    200//ramPrepareTime
 ) {
     private var ramCandidate: RamCandidate? = null
 
@@ -48,7 +48,7 @@ class HeftyPrepareRamNearestTarget<E : JellyfishEntity>(
     }
 
     override fun canStillUse(serverLevel: ServerLevel, jellyfish: E, l: Long): Boolean {
-        return true //ramCandidate != null //jellyfish.getBrain().hasMemoryValue(MemoryModuleType.RAM_TARGET)
+        return ramCandidate != null //jellyfish.getBrain().hasMemoryValue(MemoryModuleType.RAM_TARGET)
     }
 
     override fun tick(serverLevel: ServerLevel, jellyfish: E, l: Long) {

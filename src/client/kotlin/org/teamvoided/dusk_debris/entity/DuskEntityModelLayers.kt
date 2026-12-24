@@ -44,8 +44,10 @@ object DuskEntityModelLayers {
     val TUFF_GOLEM: ModelLayerLocation = registerMain("tuff_golem", TuffGolemEntityModel::texturedModelData)
     val TUFF_GOLEM_ROBE: ModelLayerLocation = register("tuff_golem", "robe", TuffGolemCloakModel::texturedModelData)
 
-    val TINY_JELLYFISH: ModelLayerLocation = registerMain("tiny_jellyfish") { JellyfishModel.tinyOuterModelData() }
-    val HEFTY_JELLYFISH: ModelLayerLocation = registerMain("hefty_jellyfish") { JellyfishModel.heftyOuterModelData() }
+    val TINY_JELLYFISH: ModelLayerLocation = registerMain("tiny_jellyfish", JellyfishModel::tinyOuterModelData)
+    //val MODEST_JELLYFISH: ModelLayerLocation = registerMain("modest_jellyfish", JellyfishModel::)
+    //val MODEST_TALL_JELLYFISH: ModelLayerLocation = registerMain("modest_tall_jellyfish", JellyfishModel::)
+    val HEFTY_JELLYFISH: ModelLayerLocation = registerMain("hefty_jellyfish", JellyfishModel::heftyOuterModelData)
 
     val VENGEFUL_SPIRIT: ModelLayerLocation = registerMain("vengeful_spirit", VengefulSpiritModel::texturedModelData)
 
