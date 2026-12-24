@@ -69,10 +69,6 @@ class ModelProvider(o: FabricDataOutput) : FabricModelProvider(o) {
         }
 
 
-
-        gen.createSimpleFlatItemModel(DuskItems.MACE_BLAZE)
-
-
         gen.createTrivialCube(DuskBlocks.BRONZE_BLOCK)
         gen.wallOffset(DuskBlocks.CUT_BRONZE_WALL, DuskBlocks.CUT_BRONZE)
         gen.createTrapdoor(DuskBlocks.BRONZE_TRAPDOOR)

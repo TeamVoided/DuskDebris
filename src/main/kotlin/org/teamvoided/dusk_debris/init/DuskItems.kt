@@ -50,16 +50,6 @@ object DuskItems {
     //)
     val DEBUG_SPELL_ITEM = register("debug_spell_item", DebugSpellItem(Item.Properties().stacksTo(1).rarity(Rarity.EPIC)))
 
-    val MACE_BLAZE = register(
-        "mace_blaze",
-        MaceBlazeItem(
-            Item.Properties().rarity(net.minecraft.world.item.Rarity.EPIC).durability(500)
-                .component(DataComponents.TOOL, MaceBlazeItem.createToolComponent())
-                .attributes(MaceBlazeItem.createAttributes())
-        )
-    )
-
-
     val TWISTING_SOUL_CHARGE = register("twisting_soul_charge", ThrowableItem(Item.Properties()))
 
     val BLUNDERBOMB_ITEM =

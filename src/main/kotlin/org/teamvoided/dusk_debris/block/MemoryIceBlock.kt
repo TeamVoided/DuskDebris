@@ -3,7 +3,6 @@ package org.teamvoided.dusk_debris.block
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.particles.BlockParticleOption
-import net.minecraft.core.particles.DustParticleOptions
 import net.minecraft.core.particles.ParticleTypes
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.tags.EnchantmentTags
@@ -14,7 +13,6 @@ import net.minecraft.world.item.context.BlockPlaceContext
 import net.minecraft.world.item.enchantment.EnchantmentHelper
 import net.minecraft.world.level.BlockGetter
 import net.minecraft.world.level.Level
-import net.minecraft.world.level.LevelAccessor
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.HalfTransparentBlock
 import net.minecraft.world.level.block.RenderShape
@@ -25,7 +23,6 @@ import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.shapes.CollisionContext
 import net.minecraft.world.phys.shapes.Shapes
 import net.minecraft.world.phys.shapes.VoxelShape
-import org.joml.Vector3f
 import org.teamvoided.dusk_debris.block.not_blocks.DuskProperties
 
 class MemoryIceBlock(properties: Properties) : HalfTransparentBlock(properties) {
@@ -152,9 +149,8 @@ class MemoryIceBlock(properties: Properties) : HalfTransparentBlock(properties) 
         }
     }
 
-
     companion object {
-        val MEMORY_STATE: IntegerProperty = DuskProperties.ACTIVITY
+        val MEMORY_STATE: IntegerProperty = DuskProperties.ACTIVITY_O_2
         const val STATE_DEFAULT = 0
         const val STATE_REMEMBERING = 1
         const val STATE_NOTHING = 2

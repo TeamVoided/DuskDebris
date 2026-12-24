@@ -9,7 +9,7 @@ object DuskProperties {
     @kotlin.jvm.JvmField
     val ACTIVE: BooleanProperty = BooleanProperty.create("active")
 
-    val ACTIVITY: IntegerProperty = IntegerProperty.create("activity", 0, 2)
+    val ACTIVITY_O_2: IntegerProperty = IntegerProperty.create("activity", 0, 2)
     val CHALICES: IntegerProperty = IntegerProperty.create("chalices", 1, 4)
     val DISTANCE_1_15: IntegerProperty = IntegerProperty.create("distance", 1, 15)
     val DISTANCE_0_14: IntegerProperty = IntegerProperty.create("distance", 0, 14)
@@ -24,14 +24,13 @@ object DuskProperties {
 
     val CHEST_PHASE: EnumProperty<ChestPhase> = EnumProperty.create("chest_phase", ChestPhase::class.java)
 
-    val ACTIVE_STATE: EnumProperty<ActiveState> =
-        EnumProperty.create("active_state", ActiveState::class.java)
-    val SQUISHED_VOLATILE: EnumProperty<SquishablePhases> =
-        EnumProperty.create("bubble_phase", SquishablePhases::class.java)
+    //val ACTIVE_STATE: EnumProperty<ActiveState> =
+    //    EnumProperty.create("active_state", ActiveState::class.java)
+    //val SQUISHED_VOLATILE: EnumProperty<SquishablePhases> =
+    //    EnumProperty.create("bubble_phase", SquishablePhases::class.java)
     val GODHOME_BRONZE_PHASE: EnumProperty<GodhomeBronzePhase> =
         EnumProperty.create("godhome_bronze_phase", GodhomeBronzePhase::class.java)
 
-    val FACING_OR_NULL =
+    val FACING_OR_NULL: EnumProperty<DirectionOrNullState> =
         EnumProperty.create("facing_or_none", DirectionOrNullState::class.java)
-
 }

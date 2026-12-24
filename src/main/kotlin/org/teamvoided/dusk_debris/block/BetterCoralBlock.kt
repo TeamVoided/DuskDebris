@@ -14,6 +14,7 @@ import net.minecraft.world.level.block.state.StateDefinition
 import net.minecraft.world.level.block.state.properties.BlockStateProperties
 import net.minecraft.world.level.block.state.properties.IntegerProperty
 import org.teamvoided.dusk_debris.data.tags.DuskFluidTags
+import org.teamvoided.voidlib.helpers.block.asBlock
 import kotlin.math.min
 
 open class BetterCoralBlock(val deadBlock: Block, properties: Properties) : CoralBlock(deadBlock, properties) {
@@ -98,13 +99,21 @@ open class BetterCoralBlock(val deadBlock: Block, properties: Properties) : Cora
         const val NEXT_TO_WATER_DIST: Int = 0
         val MOISTURE: IntegerProperty = BlockStateProperties.MOISTURE
 
-        fun getDistanceAt(neighborState: BlockState): Int = getDistanceAtOrNull(neighborState) ?: (DIE_DIST)
+//        fun Block.copyWithProperties(oldState: BlockState): BlockState {
+//            val state = this.defaultBlockState()
+//            oldState.values.forEach { (property, comparable) ->
+//                val old = oldState.getValue(property)
+//                state.setValue(property,old)
+//            }
+//            return state
+//        }
 
+        fun getDistanceAt(neighborState: BlockState): Int = getDistanceAtOrNull(neighborState) ?: (DIE_DIST)
         fun getDistanceAtOrNull(neighborState: BlockState): Int? {
             return if (neighborState.fluidState.`is`(DuskFluidTags.CORAL_HYDRATOR)) {
                 NEXT_TO_WATER_DIST
             } else if (neighborState.hasProperty(MOISTURE)) {
-                neighborState.getValue(MOISTURE) + 1
+                min(DIE_DIST, neighborState.getValue(MOISTURE) + 1)
             } else {
                 null
             }

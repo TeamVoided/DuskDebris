@@ -19,7 +19,7 @@ import org.teamvoided.dusk_debris.util.rotate
 import org.teamvoided.dusk_debris.util.symmetricalBoxY
 
 class BetterCoralFanBlock(deadBlock: Block, properties: Properties) : BetterCoralPlantBlock(deadBlock, properties) {
-    //coral fans can only be hydrated by the block they are attached to
+    //my coral fans can only be hydrated by the block they are attached to
 
     init {
         this.registerDefaultState(
