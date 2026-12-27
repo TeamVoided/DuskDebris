@@ -1,4 +1,4 @@
-package org.teamvoided.dusk_debris.entity.ai.brain.task
+package org.teamvoided.dusk_debris.entity.ai.brain.task.jellyfish
 
 import net.minecraft.util.valueproviders.UniformInt
 import net.minecraft.world.entity.LivingEntity

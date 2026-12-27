@@ -15,10 +15,10 @@ import net.minecraft.world.entity.ai.sensing.SensorType
 import net.minecraft.world.entity.ai.targeting.TargetingConditions
 import net.minecraft.world.entity.schedule.Activity
 import org.teamvoided.dusk_debris.data.tags.DuskEntityTypeTags
-import org.teamvoided.dusk_debris.entity.ai.brain.task.FollowLeader
-import org.teamvoided.dusk_debris.entity.ai.brain.task.HeftyPrepareRamNearestTarget
-import org.teamvoided.dusk_debris.entity.ai.brain.task.HeftyRamTarget
-import org.teamvoided.dusk_debris.entity.ai.brain.task.JellyfishPanic
+import org.teamvoided.dusk_debris.entity.ai.brain.task.jellyfish.FollowLeader
+import org.teamvoided.dusk_debris.entity.ai.brain.task.jellyfish.HeftyPrepareRamNearestTarget
+import org.teamvoided.dusk_debris.entity.ai.brain.task.jellyfish.HeftyRamTarget
+import org.teamvoided.dusk_debris.entity.ai.brain.task.jellyfish.JellyfishPanic
 import org.teamvoided.dusk_debris.init.brain.DuskMemoryModuleType
 import org.teamvoided.dusk_debris.init.brain.DuskSensorType
 

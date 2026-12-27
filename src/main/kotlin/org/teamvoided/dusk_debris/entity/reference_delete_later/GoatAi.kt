@@ -159,10 +159,7 @@ object GoatAi {
                 )
             ),
             ImmutableSet.of(
-                Pair.of(
-                    MemoryModuleType.TEMPTING_PLAYER,
-                    MemoryStatus.VALUE_ABSENT
-                ),
+                Pair.of(MemoryModuleType.TEMPTING_PLAYER, MemoryStatus.VALUE_ABSENT),
                 Pair.of(MemoryModuleType.BREED_TARGET, MemoryStatus.VALUE_ABSENT),
                 Pair.of(MemoryModuleType.WALK_TARGET, MemoryStatus.VALUE_ABSENT),
                 Pair.of(MemoryModuleType.LONG_JUMP_COOLDOWN_TICKS, MemoryStatus.VALUE_ABSENT)

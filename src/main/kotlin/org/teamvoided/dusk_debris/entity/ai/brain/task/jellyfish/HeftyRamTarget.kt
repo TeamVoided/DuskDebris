@@ -1,4 +1,4 @@
-package org.teamvoided.dusk_debris.entity.ai.brain.task
+package org.teamvoided.dusk_debris.entity.ai.brain.task.jellyfish
 
 import com.google.common.collect.ImmutableMap
 import net.minecraft.core.BlockPos
@@ -20,7 +20,6 @@ import net.minecraft.world.entity.ai.memory.WalkTarget
 import net.minecraft.world.entity.ai.targeting.TargetingConditions
 import net.minecraft.world.item.enchantment.EnchantmentHelper
 import net.minecraft.world.level.GameRules
-import net.minecraft.world.level.block.LeavesBlock
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.phys.AABB
 import net.minecraft.world.phys.Vec3

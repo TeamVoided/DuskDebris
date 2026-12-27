@@ -19,6 +19,7 @@ import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.block.state.StateDefinition
 import org.teamvoided.dusk_debris.block.not_blocks.DuskProperties
+import kotlin.math.sqrt
 
 class GoldenCocoonBlock(settings: Properties) : Block(settings) {
     public override fun codec(): MapCodec<out GoldenCocoonBlock> = CODEC
@@ -77,8 +78,12 @@ class GoldenCocoonBlock(settings: Properties) : Block(settings) {
     }
 
     fun addAbsorbtion(entity: LivingEntity) {
-        if (entity.hasEffect(MobEffects.ABSORPTION))
+        if (entity.hasEffect(MobEffects.ABSORPTION)) {
+            val e = entity.getEffect(MobEffects.ABSORPTION)!!
+            entity.addEffect(MobEffectInstance(MobEffects.ABSORPTION, combineTimes(e.duration), e.amplifier + 1))
+        } else {
             entity.addEffect(MobEffectInstance(MobEffects.ABSORPTION, TIME, 0))
+        }
         //world.setBlockState(pos, state.with(COCOON, false), 2)
     }
 
@@ -87,5 +92,6 @@ class GoldenCocoonBlock(settings: Properties) : Block(settings) {
         val COCOON = DuskProperties.COCOON
         const val CHANCE = 128
         private const val TIME: Int = 120 * 20
+        private fun combineTimes(int: Int): Int = sqrt(int.toDouble() + TIME).toInt()
     }
 }

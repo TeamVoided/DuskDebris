@@ -1,4 +1,4 @@
-package org.teamvoided.dusk_debris.entity.ai.brain.task
+package org.teamvoided.dusk_debris.entity.ai.brain.task.jellyfish
 
 import com.google.common.collect.ImmutableMap
 import net.minecraft.server.level.ServerLevel
