@@ -2,7 +2,6 @@ package org.teamvoided.dusk_debris.entity.jellyfish
 
 import com.mojang.serialization.Dynamic
 import net.minecraft.core.BlockPos
-import net.minecraft.core.Holder
 import net.minecraft.core.particles.ParticleOptions
 import net.minecraft.core.particles.ParticleTypes
 import net.minecraft.nbt.CompoundTag
@@ -21,6 +20,7 @@ import net.minecraft.world.InteractionHand
 import net.minecraft.world.InteractionResult
 import net.minecraft.world.damagesource.DamageSource
 import net.minecraft.world.entity.*
+import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.MobSpawnType
 import net.minecraft.world.entity.SpawnGroupData
 import net.minecraft.world.entity.ai.Brain
@@ -29,19 +29,15 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier
 import net.minecraft.world.entity.ai.attributes.Attributes
 import net.minecraft.world.entity.ai.control.FlyingMoveControl
 import net.minecraft.world.entity.ai.control.LookControl
+import net.minecraft.world.entity.ai.memory.MemoryModuleType
 import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation
 import net.minecraft.world.entity.ai.navigation.PathNavigation
-import net.minecraft.world.entity.animal.Pufferfish
-import net.minecraft.world.entity.animal.Wolf.WolfPackData
-import net.minecraft.world.entity.animal.WolfVariant
-import net.minecraft.world.entity.animal.WolfVariants
 import net.minecraft.world.entity.monster.Enemy
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.LevelAccessor
 import net.minecraft.world.level.LevelReader
 import net.minecraft.world.level.ServerLevelAccessor
-import net.minecraft.world.level.biome.Biome
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.phys.Vec3
@@ -54,6 +50,9 @@ import org.teamvoided.dusk_debris.entity.DebugBrainInfo.Companion.COLOR_ENTITY_T
 import org.teamvoided.dusk_debris.entity.jellyfish.JellyfishAi.updateActivity
 import org.teamvoided.dusk_debris.init.DuskEntities
 import org.teamvoided.dusk_debris.util.text
+import java.util.Optional
+import java.util.function.Function
+import java.util.function.Predicate
 
 open class JellyfishEntity(entityType: EntityType<out PathfinderMob>, level: Level) :
     PathfinderMob(entityType, level), DebugBrainInfo {
@@ -82,7 +81,7 @@ open class JellyfishEntity(entityType: EntityType<out PathfinderMob>, level: Lev
 
     override fun getBrain(): Brain<JellyfishEntity> = super.getBrain() as Brain<JellyfishEntity>
     override fun makeBrain(dynamic: Dynamic<*>): Brain<JellyfishEntity> =
-        JellyfishAi.makeBrain(this.jellyfishTypeOrBossPhase.jellyfishType(), brainProvider().makeBrain(dynamic))
+        JellyfishAi.makeBrain(this, brainProvider().makeBrain(dynamic))
 
     override fun customServerAiStep() {
         level().profiler.push(BRAIN_PROFILER_STRING)
@@ -147,11 +146,10 @@ open class JellyfishEntity(entityType: EntityType<out PathfinderMob>, level: Lev
         calculateEntityAnimation(false)
     }
 
-    open val maxDeathTime: Long = 0
     override fun tickDeath() {
         super.tickDeath()
         deathTime++
-        if (deathTime > maxDeathTime && !level().isClientSide() && !isRemoved) {
+        if (deathTime > jellyfishTypeOrBossPhase.jellyfishType().deathTime() && !level().isClientSide() && !isRemoved) {
             level().broadcastEntityEvent(this, EntityEvent.POOF)
             remove(RemovalReason.KILLED)
         }
@@ -242,11 +240,11 @@ open class JellyfishEntity(entityType: EntityType<out PathfinderMob>, level: Lev
     }
 
     override fun canBeCollidedWith(): Boolean {
-        return !jellyfishTypeOrBossPhase.jellyfishType().solid()
+        return jellyfishTypeOrBossPhase.jellyfishType().solid()
     }
 
     override fun isPushable(): Boolean {
-        return jellyfishTypeOrBossPhase.jellyfishType().solid()
+        return !jellyfishTypeOrBossPhase.jellyfishType().solid()
     }
 
     override fun doPush(entity: Entity) {
@@ -261,6 +259,14 @@ open class JellyfishEntity(entityType: EntityType<out PathfinderMob>, level: Lev
 
     override fun isIgnoringBlockTriggers(): Boolean {
         return !jellyfishTypeOrBossPhase.jellyfishType().solid()
+    }
+
+    fun getHurtBy(): Optional<LivingEntity> {
+        return this.getBrain()
+            .getMemory(MemoryModuleType.HURT_BY)
+            .map { source: DamageSource -> source.entity }
+            .filter(Predicate { entity: Entity -> entity is LivingEntity })
+            .map(Function { entity: Entity -> entity as LivingEntity })
     }
 
     override fun sendDebugPackets() {
@@ -378,7 +384,7 @@ open class JellyfishEntity(entityType: EntityType<out PathfinderMob>, level: Lev
         val brain: Brain<JellyfishEntity> = this.getBrain()
         brain.stopAll(serverLevel, this)
         this.brain = brain.copyWithoutBehaviors()
-        JellyfishAi.makeBrain(type, this.getBrain())// registerBrainGoals(this.getBrain())
+        JellyfishAi.makeBrain(this, this.getBrain())// registerBrainGoals(this.getBrain())
         //should I also set health relative to previous max health? would only really matter for volatile
 
 
@@ -390,30 +396,30 @@ open class JellyfishEntity(entityType: EntityType<out PathfinderMob>, level: Lev
         return super.getDefaultDimensions(pose).scale(jellyfishTypeOrBossPhase.jellyfishType().size())
     }
 
-    enum class JellyfishType(private val string: String) {
-        TINY("tiny"),
-        MEAGER("meager"),
-        MODEST("modest"), //use modest for default everything like entity registering
-        VOLATILE("volatile"),
-        VOLATILE_CORE("volatility_core"),
-        CRACKLE("crackle"),
-        HEFTY("hefty"),
-        CHARGER("charger");
+    enum class JellyfishType(private val category: Byte, private val string: String) {
+        MEAGER(0, "meager"),
+        TINY(0, "tiny"),
+        MODEST(1, "modest"), //use modest for default everything like entity registering
+        VOLATILE(1, "volatile"),
+        VOLATILE_CORE(-1, "volatility_core"),
+        CRACKLE(1, "crackle"),
+        HEFTY(2, "hefty"),
+        CHARGER(2, "charger");
 
         override fun toString(): String = string
 
         //grabbed constantly
         fun size(): Float {
-            return when (this) {
-                TINY, MEAGER, VOLATILE_CORE -> TINY_SIZE
-                MODEST, VOLATILE, CRACKLE -> MODEST_SIZE
-                HEFTY, CHARGER -> HEFTY_SIZE
+            return when (this.category) {
+                VC_CATEGORY, TINY_CATEGORY -> TINY_SIZE
+                MODEST_CATEGORY -> MODEST_SIZE
+                HEFTY_CATEGORY -> HEFTY_SIZE
                 else -> err("size")
             }
         }
 
         //grabbed many times
-        fun solid(): Boolean = this != TINY
+        fun solid(): Boolean = this.category > TINY_CATEGORY
         fun typeCollidesWith(other: Entity): Boolean? {
             return if (this == VOLATILE_CORE) {
                 !other.type.`is`(DuskEntityTypeTags.JELLYFISH)
@@ -426,18 +432,19 @@ open class JellyfishEntity(entityType: EntityType<out PathfinderMob>, level: Lev
 
         fun deathTime(): Long {
             return when (this) {
-                TINY, MEAGER -> TINY_DEATH_TIME
+                MEAGER, TINY -> TINY_DEATH_TIME
                 MODEST, CRACKLE -> MODEST_DEATH_TIME
-                VOLATILE, VOLATILE_CORE -> VOLATILE_CORE_LIFETIME
+                VOLATILE -> VOLATILE_MAX_TIME
+                VOLATILE_CORE -> VOLATILE_CORE_LIFETIME
                 HEFTY, CHARGER -> HEFTY_DEATH_TIME
-                else -> err("death time")
+                else -> err("deathTime")
             }
         }
 
         //grabbed once
         fun attributes(): AttributeSupplier.Builder {
             return when (this) {
-                TINY, MEAGER -> tinyJellyfishAttributes()
+                MEAGER, TINY -> tinyJellyfishAttributes()
                 MODEST, CRACKLE -> modestJellyfishAttributes()
                 VOLATILE, VOLATILE_CORE -> volatileJellyfishAttributes()
                 HEFTY, CHARGER -> heftyJellyfishAttributes()
@@ -445,16 +452,15 @@ open class JellyfishEntity(entityType: EntityType<out PathfinderMob>, level: Lev
             }
         }
 
-        fun leader(): Boolean = !(this == TINY || this == MODEST || this == VOLATILE_CORE)
-
+        fun leader(): Boolean = !(this == MEAGER || this == MODEST || this == VOLATILE_CORE)
 
         fun onDeathSpawn(random: RandomSource): List<JellyfishType> {
-            if (this == HEFTY || this == CHARGER) {
+            if (this.category == HEFTY_CATEGORY) {
                 val list = mutableListOf<JellyfishType>()
                 val count = random.nextInt(3, 7)
-                if (count == 2) list.add(MODEST)
+                if (count == 3) list.add(MODEST)
                 for (i in 0..count) {
-                    list.add(TINY)
+                    list.add(MEAGER)
                 }
                 return list
             } else {
@@ -464,8 +470,8 @@ open class JellyfishEntity(entityType: EntityType<out PathfinderMob>, level: Lev
 
         fun xpReward(): Int {
             return when (this) {
-                VOLATILE_CORE -> Enemy.XP_REWARD_NONE
-                TINY, MEAGER -> Enemy.XP_REWARD_SMALL
+                TINY, VOLATILE_CORE -> Enemy.XP_REWARD_NONE
+                MEAGER -> Enemy.XP_REWARD_SMALL
                 MODEST, CRACKLE -> Enemy.XP_REWARD_MEDIUM
                 VOLATILE -> Enemy.XP_REWARD_LARGE
                 HEFTY, CHARGER -> Enemy.XP_REWARD_HUGE
@@ -475,6 +481,13 @@ open class JellyfishEntity(entityType: EntityType<out PathfinderMob>, level: Lev
         }
 
         fun err(string: String): Nothing = error("havent done $string for ${this.ordinal}, or known as $this")
+
+        companion object {
+            const val VC_CATEGORY: Byte = -1
+            const val TINY_CATEGORY: Byte = 0
+            const val MODEST_CATEGORY: Byte = 1
+            const val HEFTY_CATEGORY: Byte = 2
+        }
     }
 
     companion object {
@@ -491,7 +504,8 @@ open class JellyfishEntity(entityType: EntityType<out PathfinderMob>, level: Lev
         private const val TINY_DEATH_TIME: Long = 0
         private const val MODEST_DEATH_TIME: Long = 1 * 20
         private const val HEFTY_DEATH_TIME: Long = 2 * 20
-        private const val VOLATILE_CORE_LIFETIME: Long = 2 * 20
+        private const val VOLATILE_MAX_TIME: Long = 2 * 20
+        private const val VOLATILE_CORE_LIFETIME: Long = 10 * 20
 
         const val ENTITY_DAMAGED_EVENT: Byte = 2
 
@@ -523,7 +537,7 @@ open class JellyfishEntity(entityType: EntityType<out PathfinderMob>, level: Lev
             .add(Attributes.ATTACK_DAMAGE, 8.0)
 
         fun volatileJellyfishAttributes(): AttributeSupplier.Builder = modestJellyfishAttributes()
-            .add(Attributes.MAX_HEALTH, 1.0)
+            .add(Attributes.MAX_HEALTH, 0.1)
             .add(Attributes.FOLLOW_RANGE, 32.0) //default
             .add(Attributes.ATTACK_DAMAGE, 40.0)
 
@@ -576,6 +590,5 @@ open class JellyfishEntity(entityType: EntityType<out PathfinderMob>, level: Lev
         }
 
         fun Byte.jellyfishType(): JellyfishType = JellyfishType.entries[this.toInt()]
-
     }
 }

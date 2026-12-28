@@ -71,7 +71,6 @@ class GiantJellyfishEntity(entityType: EntityType<out PathfinderMob>, level: Lev
         }
     }
 
-    override val maxDeathTime: Long = DEATH_TIME
 //     fun deathResultEntities(): List<EntityType<out JellyfishEntity>> {
 //        val list: MutableList<EntityType<out JellyfishEntity>> = super.deathResultEntities().toMutableList()
 //        //val heftyCount = random.nextInt(3, 5)

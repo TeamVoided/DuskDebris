@@ -85,10 +85,10 @@ class JellyfishEntityRenderer(val context: EntityRendererProvider.Context) :
         val INNER_TEXTURE_BY_TYPE: java.util.function.Function<Byte, ResourceLocation?> =
             Util.memoize {
                 when (val type = it.jellyfishType()) {
-                    JellyfishType.MEAGER -> TINY_CORE_TEXTURE
+                    JellyfishType.TINY -> TINY_CORE_TEXTURE
                     JellyfishType.VOLATILE -> MODEST_CORE_TEXTURE
                     JellyfishType.CHARGER -> HEFTY_CORE_TEXTURE
-                    JellyfishType.TINY, JellyfishType.MODEST, JellyfishType.VOLATILE_CORE, JellyfishType.HEFTY, JellyfishType.CRACKLE -> null
+                    JellyfishType.MEAGER, JellyfishType.MODEST, JellyfishType.VOLATILE_CORE, JellyfishType.HEFTY, JellyfishType.CRACKLE -> null
                     else -> type.err("INNER_TEXTURE_BY_TYPE")
                 }
             }

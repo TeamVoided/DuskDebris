@@ -25,7 +25,7 @@ import org.teamvoided.dusk_debris.init.DuskRegistryKeys
 import org.teamvoided.dusk_debris.util.variant
 
 object MobVariantCommands {
-    const val SUMMONED_STRING:String = "summoned_with_command"
+    const val SUMMONED_STRING: String = "summoned_with_command"
 
     fun killSummoned(cx: CommandContext<CommandSourceStack>): Int {
         cx.source.level.server.commands.performPrefixedCommand(cx.source, "/kill @e[tag=$SUMMONED_STRING]")
@@ -117,18 +117,18 @@ object MobVariantCommands {
         val world = cx.source.level
         val sourcePos = cx.source.position ?: return 0
 
-
-        val jellyfish = lobotomize(JellyfishEntity(DuskEntities.JELLYFISH, world))
+        val jellyfish = /*lobotomize(*/JellyfishEntity(DuskEntities.JELLYFISH, world)//)
+        jellyfish.addTag(SUMMONED_STRING)
         jellyfish.setPos(sourcePos)
         jellyfish.jellyfishTypeOrBossPhase = type.ordinal.toByte()
         world.addFreshEntity(jellyfish)
 
-        val name = TextDisplay(EntityType.TEXT_DISPLAY, world)
-        name.setPos(sourcePos.add(0.0, jellyfish.bbHeight + 3.0, 0.0))
-        name.text = Component.literal(string)
-        name.billboardConstraints = BillboardConstraints.CENTER
-        name.addTag(SUMMONED_STRING)
-        world.addFreshEntity(name)
+        //val name = TextDisplay(EntityType.TEXT_DISPLAY, world)
+        //name.setPos(sourcePos.add(0.0, jellyfish.bbHeight + 3.0, 0.0))
+        //name.text = Component.literal(string)
+        //name.billboardConstraints = BillboardConstraints.CENTER
+        //name.addTag(SUMMONED_STRING)
+        //world.addFreshEntity(name)
 
         return 1
     }

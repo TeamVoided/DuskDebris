@@ -3,9 +3,11 @@ package org.teamvoided.dusk_debris.entity.jellyfish
 import com.google.common.collect.ImmutableList
 import com.google.common.collect.ImmutableSet
 import com.mojang.datafixers.util.Pair
-import net.minecraft.sounds.SoundEvents
+import net.minecraft.server.level.ServerLevel
+import net.minecraft.tags.DamageTypeTags
+import net.minecraft.util.Unit
 import net.minecraft.util.valueproviders.UniformInt
-import net.minecraft.world.entity.EntityType
+import net.minecraft.world.entity.*
 import net.minecraft.world.entity.ai.Brain
 import net.minecraft.world.entity.ai.behavior.*
 import net.minecraft.world.entity.ai.memory.MemoryModuleType
@@ -16,25 +18,22 @@ import net.minecraft.world.entity.ai.targeting.TargetingConditions
 import net.minecraft.world.entity.schedule.Activity
 import org.teamvoided.dusk_debris.data.tags.DuskEntityTypeTags
 import org.teamvoided.dusk_debris.entity.ai.brain.task.jellyfish.FollowLeader
-import org.teamvoided.dusk_debris.entity.ai.brain.task.jellyfish.HeftyPrepareRamNearestTarget
-import org.teamvoided.dusk_debris.entity.ai.brain.task.jellyfish.HeftyRamTarget
-import org.teamvoided.dusk_debris.entity.ai.brain.task.jellyfish.JellyfishPanic
+import org.teamvoided.dusk_debris.entity.ai.brain.task.jellyfish.JellyfishFloat
+import org.teamvoided.dusk_debris.entity.ai.brain.task.jellyfish.JellyfishRam
+import org.teamvoided.dusk_debris.entity.jellyfish.JellyfishEntity.Companion.jellyfishType
 import org.teamvoided.dusk_debris.init.brain.DuskMemoryModuleType
 import org.teamvoided.dusk_debris.init.brain.DuskSensorType
 
 object JellyfishAi {
     private const val SPEED_MULTIPLIER_WHEN_PANICKING = 2f
     private const val SPEED_MULTIPLIER_WHEN_FOLLOWING = 1.5f
-    private val LEADER_FOLLOW_RANGE: UniformInt = UniformInt.of(3, 16)
+    private val LEADER_FOLLOW_RANGE: UniformInt = UniformInt.of(3, 8)
     private val HEFTY_TIME_BETWEEN_RAMS: UniformInt = UniformInt.of(5 * 20, 10 * 20)
-    const val HEFTY_RAM_MIN_DISTANCE: Int = 7
-    const val HEFTY_RAM_MAX_DISTANCE: Int = 10
-    const val HEFTY_RAM_PREPARE_TIME: Int = 10
-    private val HEFTY_RAM_DAMAGE_CONDITIONS: TargetingConditions = TargetingConditions.forCombat().selector {
+    private val RAM_DAMAGE_CONDITIONS: TargetingConditions = TargetingConditions.forCombat().selector {
         !it.type.`is`(DuskEntityTypeTags.FOG_CANYON_ENTITIES)
+                && it.isAlive
                 && it.level().worldBorder.isWithinBounds(it.boundingBox)
     }
-
     val BASIC_SENSOR_TYPES: List<SensorType<out Sensor<in JellyfishEntity>>> = listOf(
         SensorType.NEAREST_LIVING_ENTITIES,
         SensorType.NEAREST_PLAYERS,
@@ -48,18 +47,22 @@ object JellyfishAi {
         MemoryModuleType.LOOK_TARGET,
         MemoryModuleType.WALK_TARGET,
         MemoryModuleType.PATH,
-        MemoryModuleType.NEAREST_VISIBLE_NEMESIS,
+
         DuskMemoryModuleType.NEARBY_JELLYFISH_LEADERS,
-        DuskMemoryModuleType.NEAREST_VISIBLE_LEADER,
+        DuskMemoryModuleType.NEAREST_LEADER,
 
         MemoryModuleType.IS_PANICKING,
 
-        MemoryModuleType.RAM_COOLDOWN_TICKS,
-        MemoryModuleType.RAM_TARGET
+        MemoryModuleType.NEAREST_ATTACKABLE,
+
+        DuskMemoryModuleType.JELLYFISH_RAM,
+        DuskMemoryModuleType.JELLYFISH_RAM_PREPARING,
+        DuskMemoryModuleType.JELLYFISH_RAM_RECOVERING,
+        DuskMemoryModuleType.JELLYFISH_RAM_COOLDOWN,
     )
     val BASIC_ACTIVITY = listOf(Activity.IDLE)
 
-    val HEFTY_ACTIVITY = listOf(Activity.RAM) + BASIC_ACTIVITY
+    val HEFTY_ACTIVITY = listOf(Activity.FIGHT) + BASIC_ACTIVITY
 
     fun brainProvider(type: JellyfishEntity.JellyfishType): Brain.Provider<JellyfishEntity> {
         return Brain.provider(BASIC_MEMORY_TYPES, BASIC_SENSOR_TYPES)
@@ -72,19 +75,19 @@ object JellyfishAi {
 
     @Suppress("UNCHECKED_CAST")
     fun makeBrain(
-        type: JellyfishEntity.JellyfishType,
+        jellyfish: JellyfishEntity,
         brain: Brain<JellyfishEntity>
     ): Brain<JellyfishEntity> {
-        when (type) {
-            JellyfishEntity.JellyfishType.TINY -> {
-                initTinyCoreActivity(brain)
-                initTinyIdleActivity(brain)
+        when (val type = jellyfish.jellyfishTypeOrBossPhase.jellyfishType()) {
+            JellyfishEntity.JellyfishType.TINY, JellyfishEntity.JellyfishType.MEAGER, JellyfishEntity.JellyfishType.MODEST -> {
+                initSimpleCoreActivity(brain)
+                initSimpleIdleActivity(brain)
             }
 
             JellyfishEntity.JellyfishType.HEFTY -> {
                 initHeftyCoreActivity(brain)
                 initHeftyIdleActivity(brain)
-                initHeftyRamActivity(brain)
+                initHeftyAttackActivity(jellyfish, brain)
             }
 
             else -> type.err("makeBrain")
@@ -97,19 +100,19 @@ object JellyfishAi {
 
     fun updateActivity(jellyfish: JellyfishEntity, type: JellyfishEntity.JellyfishType) {
         val activity = when (type) {
-            JellyfishEntity.JellyfishType.TINY -> BASIC_ACTIVITY
+            JellyfishEntity.JellyfishType.TINY, JellyfishEntity.JellyfishType.MEAGER, JellyfishEntity.JellyfishType.MODEST -> BASIC_ACTIVITY
             JellyfishEntity.JellyfishType.HEFTY -> HEFTY_ACTIVITY
             else -> type.err("updateActivity")
         }
         jellyfish.getBrain().setActiveActivityToFirstValid(activity)
     }
 
-    private fun initTinyCoreActivity(brain: Brain<JellyfishEntity>) {
+    private fun initSimpleCoreActivity(brain: Brain<JellyfishEntity>) {
         brain.addActivity(
             Activity.CORE,
             0,
             ImmutableList.of(
-                JellyfishPanic(SPEED_MULTIPLIER_WHEN_PANICKING),
+                JellyfishPanic(),
                 LookAtTargetSink(45, 90),
                 MoveToTargetSink(),
                 //CountDownCooldownTicks(MemoryModuleType.TEMPTATION_COOLDOWN_TICKS)
@@ -117,7 +120,7 @@ object JellyfishAi {
         )
     }
 
-    private fun initTinyIdleActivity(brain: Brain<JellyfishEntity>) {
+    private fun initSimpleIdleActivity(brain: Brain<JellyfishEntity>) {
         brain.addActivityWithConditions(
             Activity.IDLE,
             ImmutableList.of(
@@ -143,65 +146,72 @@ object JellyfishAi {
             Activity.CORE,
             0,
             ImmutableList.of(
-                LookAtTargetSink(45, 90),
-                MoveToTargetSink(),
-                CountDownCooldownTicks(MemoryModuleType.RAM_COOLDOWN_TICKS)
+                LookAtTargetSink(45, 90)
             )
         )
     }
 
     private fun initHeftyIdleActivity(brain: Brain<JellyfishEntity>) {
-        brain.addActivityWithConditions(
+        brain.addActivity(
             Activity.IDLE,
             ImmutableList.of(
+                Pair.of(0, StartAttacking.create { it.getBrain().getMemory(MemoryModuleType.NEAREST_ATTACKABLE) }),
+                Pair.of(1, StartAttacking.create { it.getHurtBy() }),
+                Pair.of(2, HeftyFloatToTargetSink(20, 40)),
                 Pair.of(
-                    0, SetEntityLookTargetSometimes.create(EntityType.PLAYER, 6.0f, UniformInt.of(30, 60))
-                ),
-                Pair.of(
-                    1,
+                    3,
                     RunOne(
                         ImmutableList.of(
-                            Pair.of(RandomStroll.fly(1f), 2),
-                            Pair.of(SetWalkTargetFromLookTarget.create(1f, 3), 2),
-                            Pair.of(DoNothing(30, 60), 1)
+                            Pair.of(DoNothing(20, 100), 1),
+                            Pair.of(RandomStroll.fly(0.6f), 2)
                         )
                     )
                 )
-            ),
-            ImmutableSet.of(
-                Pair.of(MemoryModuleType.RAM_TARGET, MemoryStatus.VALUE_ABSENT)
             )
         )
     }
 
-    private fun initHeftyRamActivity(brain: Brain<JellyfishEntity>) {
+    private fun initHeftyAttackActivity(jellyfish: JellyfishEntity, brain: Brain<JellyfishEntity>) {
         brain.addActivityWithConditions(
-            Activity.RAM,
+            Activity.FIGHT,
             ImmutableList.of(
-                Pair.of(
-                    0,
-                    HeftyRamTarget(
-                        HEFTY_TIME_BETWEEN_RAMS,
-                        HEFTY_RAM_DAMAGE_CONDITIONS,
-                        1.25f,
-                        SoundEvents.GOAT_RAM_IMPACT
-                    )
-                ),
-                Pair.of(
-                    1,
-                    HeftyPrepareRamNearestTarget(
-                        HEFTY_TIME_BETWEEN_RAMS.minValue,
-                        HEFTY_RAM_MIN_DISTANCE,
-                        HEFTY_RAM_MAX_DISTANCE,
-                        HEFTY_RAM_DAMAGE_CONDITIONS,
-                        HEFTY_RAM_PREPARE_TIME,
-                        SoundEvents.GOAT_PREPARE_RAM
-                    )
-                )
+                Pair.of(0, StopAttackingIfTargetInvalid.create { !Sensor.isEntityAttackable(jellyfish, it) }),
+                Pair.of(1, JellyfishRam(RAM_DAMAGE_CONDITIONS)),
+                Pair.of(2, JellyfishFloat()) //float should always be last
             ),
             ImmutableSet.of(
-                Pair.of(MemoryModuleType.RAM_COOLDOWN_TICKS, MemoryStatus.VALUE_ABSENT)
+                Pair.of(MemoryModuleType.ATTACK_TARGET, MemoryStatus.VALUE_PRESENT),
+                Pair.of(MemoryModuleType.WALK_TARGET, MemoryStatus.VALUE_ABSENT)
             )
         )
+        //StopAttackingIfTargetInvalid.create<JellyfishEntity>()
+    }
+
+    class JellyfishPanic :
+        AnimalPanic<JellyfishEntity>(SPEED_MULTIPLIER_WHEN_PANICKING, { DamageTypeTags.PANIC_CAUSES }) {
+        override fun start(serverLevel: ServerLevel, pathfinderMob: JellyfishEntity, l: Long) {
+            super.start(serverLevel, pathfinderMob, l)
+            pathfinderMob.panicking = true
+        }
+
+        override fun stop(serverLevel: ServerLevel, pathfinderMob: JellyfishEntity, l: Long) {
+            super.stop(serverLevel, pathfinderMob, l)
+            pathfinderMob.panicking = false
+        }
+    }
+
+    class HeftyFloatToTargetSink(i: Int, j: Int) : MoveToTargetSink(i, j) {
+        override fun start(serverLevel: ServerLevel, mob: Mob, l: Long) {
+            super.start(serverLevel, mob, l)
+            mob.pose = Pose.SLIDING
+        }
+
+        override fun stop(serverLevel: ServerLevel, mob: Mob, l: Long) {
+            super.stop(serverLevel, mob, l)
+            mob.pose = Pose.STANDING
+            if (mob.getBrain().hasMemoryValue(MemoryModuleType.ATTACK_TARGET)) {
+                mob.getBrain().setMemoryWithExpiry(DuskMemoryModuleType.JELLYFISH_RAM, Unit.INSTANCE, 60L)
+            }
+        }
     }
 }

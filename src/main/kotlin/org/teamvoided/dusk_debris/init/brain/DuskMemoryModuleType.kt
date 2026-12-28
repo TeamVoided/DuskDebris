@@ -2,8 +2,8 @@ package org.teamvoided.dusk_debris.init.brain
 
 import com.mojang.serialization.Codec
 import net.minecraft.core.registries.BuiltInRegistries
+import net.minecraft.util.Unit
 import net.minecraft.world.entity.ai.memory.MemoryModuleType
-import net.minecraft.world.entity.monster.piglin.AbstractPiglin
 import org.teamvoided.dusk_debris.DuskDebris.id
 import org.teamvoided.dusk_debris.entity.jellyfish.JellyfishEntity
 import org.teamvoided.dusk_debris.util.register
@@ -13,11 +13,15 @@ object DuskMemoryModuleType {
     fun init() {}
 
     val IS_SLEEPING: MemoryModuleType<Boolean> = register("is_sleeping")
-    val NEAREST_VISIBLE_LEADER: MemoryModuleType<JellyfishEntity> = register("nearest_visible_leader")
+    val NEAREST_LEADER: MemoryModuleType<JellyfishEntity> = register("nearest_leader")
     val NEARBY_JELLYFISH_LEADERS: MemoryModuleType<MutableList<JellyfishEntity>> = register("nearby_jellyfish_leaders")
-    val NEAREST_VISIBLE_JELLYFISH_LEADERS: MemoryModuleType<MutableList<JellyfishEntity>> = register("nearest_visible_jellyfish_leaders")
     //in reality the NEARBY_JELLYFISH_LEADERS memory is just nearby jellyfish minus irrelevant tinys
 
+
+    val JELLYFISH_RAM: MemoryModuleType<Unit> = register("jellyfish_ram", Unit.CODEC)
+    val JELLYFISH_RAM_PREPARING: MemoryModuleType<Unit> = register("jellyfish_ram_prepare", Unit.CODEC)
+    val JELLYFISH_RAM_RECOVERING: MemoryModuleType<Unit> = register("jellyfish_ram_recover", Unit.CODEC)
+    val JELLYFISH_RAM_COOLDOWN: MemoryModuleType<Unit> = register("jellyfish_ram_cooldown", Unit.CODEC)
 
     private fun <U> register(string: String, codec: Codec<U>? = null): MemoryModuleType<U> {
         return BuiltInRegistries.MEMORY_MODULE_TYPE.register(

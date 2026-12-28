@@ -12,6 +12,7 @@ import net.minecraft.sounds.SoundSource
 import net.minecraft.tags.BlockTags
 import net.minecraft.util.Mth
 import net.minecraft.util.valueproviders.UniformInt
+import net.minecraft.world.damagesource.DamageSource
 import net.minecraft.world.effect.MobEffects
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.MoverType
@@ -28,16 +29,18 @@ import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.phys.AABB
 import net.minecraft.world.phys.Vec3
 import org.teamvoided.dusk_debris.entity.MarrowmawEntity
+import org.teamvoided.dusk_debris.entity.ai.brain.task.AbstractRamBehavior
 import java.util.function.Function
 import java.util.function.ToDoubleFunction
 
 open class RollAroundTask(
     private val getTimeBetweenRams: Int,
-    private val rammableEntities: TargetingConditions,
+    rammableEntities: TargetingConditions,
     private val speed: Double,
     private val getKnockbackForce: ToDoubleFunction<MarrowmawEntity>,
     private val getImpactSound: Function<MarrowmawEntity, SoundEvent>
-) : Behavior<MarrowmawEntity>(
+) : AbstractRamBehavior<MarrowmawEntity>(
+    rammableEntities,
     ImmutableMap.of(
         MemoryModuleType.RAM_COOLDOWN_TICKS, MemoryStatus.VALUE_ABSENT,
         MemoryModuleType.ATTACK_TARGET, MemoryStatus.VALUE_PRESENT
@@ -91,16 +94,7 @@ open class RollAroundTask(
 
     override fun tick(serverLevel: ServerLevel, marrowmaw: MarrowmawEntity, l: Long) {
         if (marrowmaw.onGround()) rollAndRam(serverLevel, marrowmaw)
-        val rammedEntities =
-            serverLevel.getNearbyEntities(
-                LivingEntity::class.java,
-                rammableEntities,
-                marrowmaw,
-                marrowmaw.boundingBox
-            )
-        if (rammedEntities.isNotEmpty()) {
-            knockbackAndDamageEntities(serverLevel, marrowmaw, getKnockbackForce(marrowmaw), rammedEntities)
-        }
+        getCollidedEntities(serverLevel, marrowmaw)
     }
 
     fun rollAndRam(serverLevel: ServerLevel, marrowmaw: MarrowmawEntity) {
@@ -146,31 +140,29 @@ open class RollAroundTask(
         return Mth.clamp(marrowmaw.speed * RAM_SPEED_FORCE_FACTOR, 0.2f, 3f) + potionSpeedChanges
     }
 
-    fun knockbackAndDamageEntities(
+    override fun whenVictims(
         serverLevel: ServerLevel,
-        marrowmaw: MarrowmawEntity,
-        knockbackForce: Float,
+        brainEntity: MarrowmawEntity,
         rammedEntities: List<LivingEntity>
     ) {
-        val damageSource = serverLevel.damageSources().mobAttack(marrowmaw)
-        var sound = false //so it doesnt spam
-        rammedEntities.forEach { livingEntity ->
-            if (livingEntity.hurt(damageSource, marrowmaw.getAttributeValue(Attributes.ATTACK_DAMAGE).toFloat())) {
-                EnchantmentHelper.doPostAttackEffects(serverLevel, livingEntity, damageSource)
-                sound = true
-            }
-            val rammedIsBlocking =
-                if (livingEntity.isDamageSourceBlocked(serverLevel.damageSources().mobAttack(marrowmaw))) 0.5f else 1f
-            livingEntity.knockback(
-                (rammedIsBlocking * knockbackForce) * getKnockbackForce.applyAsDouble(marrowmaw),
-                ramDirection.x(),
-                ramDirection.z()
-            )
-        }
+        super.whenVictims(serverLevel, brainEntity, rammedEntities)
+        playImpact(serverLevel, brainEntity)
+    }
 
-        if (sound) {
-            playImpact(serverLevel, marrowmaw)
-        }
+    override fun forEachVictim(
+        serverLevel: ServerLevel,
+        damageSource: DamageSource,
+        brainEntity: MarrowmawEntity,
+        targetEntity: LivingEntity
+    ) {
+        super.forEachVictim(serverLevel, damageSource, brainEntity, targetEntity)
+        val rammedIsBlocking =
+            if (targetEntity.isDamageSourceBlocked(serverLevel.damageSources().mobAttack(brainEntity))) 0.5f else 1f
+        targetEntity.knockback(
+            (rammedIsBlocking * getKnockbackForce(brainEntity)) * getKnockbackForce.applyAsDouble(brainEntity),
+            ramDirection.x(),
+            ramDirection.z()
+        )
     }
 
     fun playImpact(serverLevel: ServerLevel, marrowmaw: MarrowmawEntity) {

@@ -23,7 +23,7 @@ object FollowLeader { //GET DOWN MR PRESIDENT!
     ): OneShot<JellyfishEntity> {
         return BehaviorBuilder.create {
             it.group(
-                it.present(DuskMemoryModuleType.NEAREST_VISIBLE_LEADER),
+                it.present(DuskMemoryModuleType.NEAREST_LEADER),
                 it.registered(MemoryModuleType.LOOK_TARGET),
                 it.absent(MemoryModuleType.WALK_TARGET)
             ).apply(it) { nearestLeader, lookTarget, walkTarget ->

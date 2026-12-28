@@ -15,8 +15,8 @@ import java.util.function.BiConsumer
 
 object Utils {
     const val PI = Mth.PI
-    const val DEG_TO_RAD = 0.017453292f
-    const val RAD_TO_DEG = 57.295776f
+    const val DEG_TO_RAD = PI / 180f
+    const val RAD_TO_DEG = 180f / PI
     const val rotate30 = PI / 6f
     const val rotate45 = PI / 4f
     const val rotate60 = PI / 3f

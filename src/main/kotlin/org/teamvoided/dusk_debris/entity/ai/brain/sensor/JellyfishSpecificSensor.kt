@@ -1,60 +1,66 @@
 package org.teamvoided.dusk_debris.entity.ai.brain.sensor
 
 import com.google.common.collect.ImmutableSet
+import com.google.common.collect.Iterables
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.tags.EntityTypeTags
-import net.minecraft.world.entity.LivingEntity
-import net.minecraft.world.entity.Mob
-import net.minecraft.world.entity.ai.Brain
+import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.ai.memory.MemoryModuleType
-import net.minecraft.world.entity.ai.memory.NearestVisibleLivingEntities
-import net.minecraft.world.entity.ai.sensing.Sensor
+import net.minecraft.world.entity.ai.sensing.NearestLivingEntitySensor
 import org.teamvoided.dusk_debris.entity.jellyfish.JellyfishEntity
 import org.teamvoided.dusk_debris.init.brain.DuskMemoryModuleType
-import kotlin.jvm.optionals.getOrNull
+import java.util.function.Predicate
 
-class JellyfishSpecificSensor : Sensor<LivingEntity>() {
-    override fun requires(): MutableSet<MemoryModuleType<*>> {
-        return ImmutableSet.of(
-            MemoryModuleType.NEAREST_LIVING_ENTITIES,
-            MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES,
-            MemoryModuleType.NEAREST_VISIBLE_NEMESIS,
-            DuskMemoryModuleType.NEARBY_JELLYFISH_LEADERS,
-            DuskMemoryModuleType.NEAREST_VISIBLE_JELLYFISH_LEADERS
+class JellyfishSpecificSensor : NearestLivingEntitySensor<JellyfishEntity>() {
+    override fun requires(): Set<MemoryModuleType<*>> {
+        return ImmutableSet.copyOf(
+            Iterables.concat(
+                super.requires(), listOf(
+                    MemoryModuleType.NEAREST_ATTACKABLE,
+                    DuskMemoryModuleType.NEARBY_JELLYFISH_LEADERS,
+                    DuskMemoryModuleType.NEAREST_LEADER
+                )
+            )
         )
     }
 
-    override fun doTick(serverLevel: ServerLevel, jellyfish: LivingEntity) {
-        val brain = jellyfish.getBrain()
-        val leadersNear: MutableList<JellyfishEntity> = mutableListOf()
-        val leadersVisible: MutableList<JellyfishEntity> = mutableListOf()
-        var nemesis: Mob? = null
+    override fun doTick(world: ServerLevel, jellyfish: JellyfishEntity) {
+        super.doTick(world, jellyfish)
 
-        val nearestVisibleLivingEntities =
-            brain.getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES).getOrNull()
-                ?: NearestVisibleLivingEntities.empty()
-        for (nearbyVisibleEntity in nearestVisibleLivingEntities.findAll { it is Mob }) {
-            if (nearbyVisibleEntity is JellyfishEntity) {
-                if (nearbyVisibleEntity.isLeader) {
-                    leadersVisible.add(nearbyVisibleEntity)
-                }
-            } else if (nemesis == null
-                && nearbyVisibleEntity.type.`is`(EntityTypeTags.ILLAGER)
-            ) {
-                nemesis = nearbyVisibleEntity as Mob
-            }
+        jellyfish.brain.getMemory(MemoryModuleType.NEAREST_LIVING_ENTITIES).stream()
+            .flatMap { it.stream() }
+            .filter(NEMESIS_TEST)
+            .filter { isEntityAttackable(jellyfish, it) }
+            .findFirst()
+            .ifPresentOrElse(
+                { jellyfish.brain.setMemory(MemoryModuleType.NEAREST_ATTACKABLE, it) },
+                { jellyfish.brain.eraseMemory(MemoryModuleType.NEAREST_ATTACKABLE) })
+
+
+        val nearbyLeaders = jellyfish.brain.getMemory(MemoryModuleType.NEAREST_LIVING_ENTITIES).stream()
+            .flatMap { it.stream() }
+            .filter(JELLYFISH_LEADER).toList()
+
+        val nearbyLeader: MutableList<JellyfishEntity> = mutableListOf()
+        nearbyLeaders.forEach { nearbyLeader.addLast(it as JellyfishEntity) }
+        jellyfish.brain.setMemory(DuskMemoryModuleType.NEARBY_JELLYFISH_LEADERS, nearbyLeader)
+
+        if (nearbyLeaders.isNotEmpty()) {
+            jellyfish.brain.setMemory(DuskMemoryModuleType.NEAREST_LEADER,  nearbyLeaders.first() as JellyfishEntity)
+        } else {
+            jellyfish.brain.eraseMemory(DuskMemoryModuleType.NEAREST_LEADER)
         }
+    }
 
-        for (nearbyEntity in brain.getMemory(MemoryModuleType.NEAREST_LIVING_ENTITIES).getOrNull() ?: listOf()) {
-            if (nearbyEntity is JellyfishEntity) {
-                if (nearbyEntity.isLeader) {
-                    leadersNear.add(nearbyEntity)
-                }
-            }
-        }
+    override fun radiusXZ(): Int = JELLYFISH_SENSOR_RADIUS
+    override fun radiusY(): Int = JELLYFISH_SENSOR_RADIUS
 
-        brain.setMemory(MemoryModuleType.NEAREST_VISIBLE_NEMESIS, nemesis)
-        brain.setMemory(DuskMemoryModuleType.NEARBY_JELLYFISH_LEADERS, leadersNear)
-        brain.setMemory(DuskMemoryModuleType.NEAREST_VISIBLE_JELLYFISH_LEADERS, leadersVisible)
+    companion object {
+        private const val JELLYFISH_SENSOR_RADIUS: Int = 24
+
+        val NEMESIS_TEST: Predicate<Entity> =
+            Predicate { it.type.`is`(EntityTypeTags.ILLAGER) }
+        val JELLYFISH_LEADER: Predicate<Entity> =
+            Predicate { it is JellyfishEntity && it.isLeader }
     }
 }
