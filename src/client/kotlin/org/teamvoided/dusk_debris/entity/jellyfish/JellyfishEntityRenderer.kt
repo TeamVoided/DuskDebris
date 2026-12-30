@@ -42,7 +42,7 @@ class JellyfishEntityRenderer(val context: EntityRendererProvider.Context) :
     ) {
         this.model = when (val type = jellyfish.jellyfishTypeOrBossPhase.jellyfishType()) {
 
-            JellyfishType.TINY, JellyfishType.MEAGER -> tinyModel
+            JellyfishType.MODEST,        JellyfishType.TINY, JellyfishType.MEAGER -> tinyModel
             //JellyfishType.VOLATILE_CORE -> MODEST_CORE_TEXTURE //uses modest inner model
             //JellyfishType.MODEST -> modestModel
             //JellyfishType.VOLATILE, JellyfishType.CRACKLE -> modestTallModel

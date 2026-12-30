@@ -54,6 +54,7 @@ object JellyfishAi {
         MemoryModuleType.IS_PANICKING,
 
         MemoryModuleType.NEAREST_ATTACKABLE,
+        MemoryModuleType.ATTACK_TARGET,
 
         DuskMemoryModuleType.JELLYFISH_RAM,
         DuskMemoryModuleType.JELLYFISH_RAM_PREPARING,
@@ -62,7 +63,7 @@ object JellyfishAi {
     )
     val BASIC_ACTIVITY = listOf(Activity.IDLE)
 
-    val HEFTY_ACTIVITY = listOf(Activity.FIGHT) + BASIC_ACTIVITY
+    val HEFTY_ACTIVITY = listOf(Activity.FIGHT, Activity.IDLE)
 
     fun brainProvider(type: JellyfishEntity.JellyfishType): Brain.Provider<JellyfishEntity> {
         return Brain.provider(BASIC_MEMORY_TYPES, BASIC_SENSOR_TYPES)
@@ -73,27 +74,30 @@ object JellyfishAi {
 //        }
     }
 
-    @Suppress("UNCHECKED_CAST")
     fun makeBrain(
         jellyfish: JellyfishEntity,
+        type: JellyfishEntity.JellyfishType,
         brain: Brain<JellyfishEntity>
     ): Brain<JellyfishEntity> {
-        when (val type = jellyfish.jellyfishTypeOrBossPhase.jellyfishType()) {
+        when (type) {
             JellyfishEntity.JellyfishType.TINY, JellyfishEntity.JellyfishType.MEAGER, JellyfishEntity.JellyfishType.MODEST -> {
                 initSimpleCoreActivity(brain)
                 initSimpleIdleActivity(brain)
+                brain.setCoreActivities(ImmutableSet.of(Activity.CORE))
+                brain.setDefaultActivity(Activity.IDLE)
             }
 
-            JellyfishEntity.JellyfishType.HEFTY -> {
+            JellyfishEntity.JellyfishType.HEFTY, JellyfishEntity.JellyfishType.CHARGER -> {
                 initHeftyCoreActivity(brain)
                 initHeftyIdleActivity(brain)
                 initHeftyAttackActivity(jellyfish, brain)
+                brain.setCoreActivities(ImmutableSet.of(Activity.CORE))
+                brain.setDefaultActivity(Activity.FIGHT)
             }
 
             else -> type.err("makeBrain")
         }
-        brain.setCoreActivities(ImmutableSet.of(Activity.CORE))
-        brain.setDefaultActivity(Activity.IDLE)
+        println("$type makeBrain")
         brain.useDefaultActivity()
         return brain
     }
@@ -101,7 +105,7 @@ object JellyfishAi {
     fun updateActivity(jellyfish: JellyfishEntity, type: JellyfishEntity.JellyfishType) {
         val activity = when (type) {
             JellyfishEntity.JellyfishType.TINY, JellyfishEntity.JellyfishType.MEAGER, JellyfishEntity.JellyfishType.MODEST -> BASIC_ACTIVITY
-            JellyfishEntity.JellyfishType.HEFTY -> HEFTY_ACTIVITY
+            JellyfishEntity.JellyfishType.HEFTY, JellyfishEntity.JellyfishType.CHARGER -> HEFTY_ACTIVITY
             else -> type.err("updateActivity")
         }
         jellyfish.getBrain().setActiveActivityToFirstValid(activity)

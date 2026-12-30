@@ -81,7 +81,9 @@ open class JellyfishEntity(entityType: EntityType<out PathfinderMob>, level: Lev
 
     override fun getBrain(): Brain<JellyfishEntity> = super.getBrain() as Brain<JellyfishEntity>
     override fun makeBrain(dynamic: Dynamic<*>): Brain<JellyfishEntity> =
-        JellyfishAi.makeBrain(this, brainProvider().makeBrain(dynamic))
+        makeBrain( jellyfishTypeOrBossPhase.jellyfishType(), dynamic)
+    fun makeBrain(jellyfishType: JellyfishType, dynamic: Dynamic<*>): Brain<JellyfishEntity> =
+        JellyfishAi.makeBrain(this, jellyfishType, brainProvider().makeBrain(dynamic))
 
     override fun customServerAiStep() {
         level().profiler.push(BRAIN_PROFILER_STRING)
@@ -369,6 +371,7 @@ open class JellyfishEntity(entityType: EntityType<out PathfinderMob>, level: Lev
     open var jellyfishTypeOrBossPhase: Byte
         get() = this.entityData.get(DATA_ID_TYPE_OR_PHASE)
         set(b) {
+            println(b.jellyfishType().toString() + " set phase")
             if (level() is ServerLevel) refreshType(b.jellyfishType(), level() as ServerLevel)
             this.panicking = false
             this.reapplyPosition()
@@ -377,14 +380,15 @@ open class JellyfishEntity(entityType: EntityType<out PathfinderMob>, level: Lev
         }
 
     //this should only run on entity creation and volatile core creation
-    fun JellyfishEntity.refreshType(type: JellyfishType, serverLevel: ServerLevel) {
+    fun refreshType(type: JellyfishType, serverLevel: ServerLevel) {
         this.attributes.assignBaseValues(AttributeMap(type.attributes().build()))
         this.isLeader = type.leader()
         this.xpReward = type.xpReward()
+
         val brain: Brain<JellyfishEntity> = this.getBrain()
         brain.stopAll(serverLevel, this)
-        this.brain = brain.copyWithoutBehaviors()
-        JellyfishAi.makeBrain(this, this.getBrain())// registerBrainGoals(this.getBrain())
+        this.brain = JellyfishAi.makeBrain(this, type, brain.copyWithoutBehaviors())
+    // registerBrainGoals(this.getBrain())
         //should I also set health relative to previous max health? would only really matter for volatile
 
 
