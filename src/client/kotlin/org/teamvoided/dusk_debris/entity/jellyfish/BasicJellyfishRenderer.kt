@@ -35,7 +35,7 @@ class BasicJellyfishRenderer(context: EntityRendererProvider.Context) :
         bufferSource: MultiBufferSource,
         light: Int
     ) {
-        shadowRadius = if (jellyfish.isModest()) else TINY_SHADOW_RADIUS
+        shadowRadius = if (jellyfish.isModest()) MODEST_SHADOW_RADIUS else TINY_SHADOW_RADIUS
         super.render(jellyfish, yaw, tickDelta, poseStack, bufferSource, light)
     }
 
@@ -43,7 +43,6 @@ class BasicJellyfishRenderer(context: EntityRendererProvider.Context) :
     override fun getTextureLocation(entity: AmbientJellyfishEntity): ResourceLocation = TINY_TEXTURE
 
     companion object {
-        private val TINY_SHADOW_RADIUS = 0.5f/2
         private val TINY_TEXTURE: ResourceLocation = texture("tiny_jellyfish")
         private val TINY_CORE_TEXTURE: ResourceLocation = texture("tiny_jellyfish_core")
     }

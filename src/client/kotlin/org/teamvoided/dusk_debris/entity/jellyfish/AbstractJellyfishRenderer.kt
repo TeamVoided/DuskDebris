@@ -30,6 +30,11 @@ abstract class AbstractJellyfishRenderer<T : AbstractJellyfishEntity, M : Abstra
     }
 
     companion object {
+        const val TINY_SHADOW_RADIUS = 0.5f / 2
+        const val MODEST_SHADOW_RADIUS = 1f / 2
+        const val HEFTY_SHADOW_RADIUS = 2f / 2
+        const val GIANT_SHADOW_RADIUS = 3f / 2
+
         fun texture(string: String): ResourceLocation = DuskDebris.id("textures/entity/jellyfish/$string.png")
 
         val MODEST_TEXTURE: ResourceLocation = texture("modest_jellyfish")
