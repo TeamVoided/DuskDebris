@@ -17,7 +17,7 @@ import net.minecraft.world.entity.ai.Brain
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.ServerLevelAccessor
 
-class BasicJellyfishEntity(entityType: EntityType<out PathfinderMob>, level: Level) :
+class AmbientJellyfishEntity(entityType: EntityType<out PathfinderMob>, level: Level) :
     AbstractJellyfishEntity(entityType, level) {
     init {
         hasCore = random.nextInt(15) == 0
@@ -33,9 +33,9 @@ class BasicJellyfishEntity(entityType: EntityType<out PathfinderMob>, level: Lev
         return super.finalizeSpawn(serverLevelAccessor, difficultyInstance, mobSpawnType, spawnGroupData)
     }
 
-    override fun brainProvider(): Brain.Provider<BasicJellyfishEntity> = JellyfishAi.simpleBrainProvider()
-    override fun getBrain(): Brain<BasicJellyfishEntity> = super.getBrain() as Brain<BasicJellyfishEntity>
-    override fun makeBrain(dynamic: Dynamic<*>): Brain<BasicJellyfishEntity> =
+    override fun brainProvider(): Brain.Provider<AmbientJellyfishEntity> = JellyfishAi.simpleBrainProvider()
+    override fun getBrain(): Brain<AmbientJellyfishEntity> = super.getBrain() as Brain<AmbientJellyfishEntity>
+    override fun makeBrain(dynamic: Dynamic<*>): Brain<AmbientJellyfishEntity> =
         JellyfishAi.makeSimpleBrain(this, brainProvider().makeBrain(dynamic))
 
     override fun customServerAiStep() {
@@ -128,9 +128,9 @@ class BasicJellyfishEntity(entityType: EntityType<out PathfinderMob>, level: Lev
 
         private const val MODEST_DATA_STRING: String = "modest_or_tiny"
         private val MODEST_DATA_ID: EntityDataAccessor<Boolean> =
-            SynchedEntityData.defineId(BasicJellyfishEntity::class.java, EntityDataSerializers.BOOLEAN)
+            SynchedEntityData.defineId(AmbientJellyfishEntity::class.java, EntityDataSerializers.BOOLEAN)
         private const val PANIC_DATA_STRING: String = "panic"
         private val PANIC_DATA_ID: EntityDataAccessor<Boolean> =
-            SynchedEntityData.defineId(BasicJellyfishEntity::class.java, EntityDataSerializers.BOOLEAN)
+            SynchedEntityData.defineId(AmbientJellyfishEntity::class.java, EntityDataSerializers.BOOLEAN)
     }
 }

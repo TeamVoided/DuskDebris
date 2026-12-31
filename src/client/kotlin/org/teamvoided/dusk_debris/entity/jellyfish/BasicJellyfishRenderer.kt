@@ -9,10 +9,10 @@ import org.teamvoided.dusk_debris.entity.jellyfish.model.BasicJellyfishModel
 import org.teamvoided.dusk_debris.entity.jellyfish.render.TinyOrMeagerJellyfishOuterLayer
 
 class BasicJellyfishRenderer(context: EntityRendererProvider.Context) :
-    AbstractJellyfishRenderer<BasicJellyfishEntity, BasicJellyfishModel>(
+    AbstractJellyfishRenderer<AmbientJellyfishEntity, BasicJellyfishModel>(
         context,
         BasicJellyfishModel(context.bakeLayer(DuskEntityModelLayers.TINY_JELLYFISH)),
-        0.125f
+        TINY_SHADOW_RADIUS
     ) {
 
     init {
@@ -27,24 +27,23 @@ class BasicJellyfishRenderer(context: EntityRendererProvider.Context) :
         )
     }
 
-    val tinyModel: BasicJellyfishModel = BasicJellyfishModel(context.bakeLayer(DuskEntityModelLayers.TINY_JELLYFISH))
-    val modestModel: BasicJellyfishModel = BasicJellyfishModel(context.bakeLayer(DuskEntityModelLayers.MAWLING))
-
     override fun render(
-        jellyfish: BasicJellyfishEntity,
+        jellyfish: AmbientJellyfishEntity,
         yaw: Float,
         tickDelta: Float,
         poseStack: PoseStack,
         bufferSource: MultiBufferSource,
         light: Int
     ) {
+        shadowRadius = if (jellyfish.isModest()) else TINY_SHADOW_RADIUS
         super.render(jellyfish, yaw, tickDelta, poseStack, bufferSource, light)
     }
 
 
-    override fun getTextureLocation(entity: BasicJellyfishEntity): ResourceLocation = TINY_TEXTURE
+    override fun getTextureLocation(entity: AmbientJellyfishEntity): ResourceLocation = TINY_TEXTURE
 
     companion object {
+        private val TINY_SHADOW_RADIUS = 0.5f/2
         private val TINY_TEXTURE: ResourceLocation = texture("tiny_jellyfish")
         private val TINY_CORE_TEXTURE: ResourceLocation = texture("tiny_jellyfish_core")
     }

@@ -9,7 +9,7 @@ import net.minecraft.world.entity.ai.behavior.declarative.Trigger
 import net.minecraft.world.entity.ai.memory.MemoryModuleType
 import net.minecraft.world.entity.ai.memory.WalkTarget
 import org.teamvoided.dusk_debris.entity.jellyfish.AbstractJellyfishEntity
-import org.teamvoided.dusk_debris.entity.jellyfish.BasicJellyfishEntity
+import org.teamvoided.dusk_debris.entity.jellyfish.AmbientJellyfishEntity
 import org.teamvoided.dusk_debris.init.brain.DuskMemoryModuleType
 import java.util.function.Function
 
@@ -29,7 +29,7 @@ object FollowLeader { //GET DOWN MR PRESIDENT!
                 it.absent(MemoryModuleType.WALK_TARGET)
             ).apply(it) { nearestLeader, lookTarget, walkTarget ->
                 Trigger { serverLevel, ageableMob, l ->
-                    if (ageableMob !is BasicJellyfishEntity || ageableMob.hasCore) {
+                    if (ageableMob !is AmbientJellyfishEntity || ageableMob.hasCore) {
                         val leader = it.get(nearestLeader)
                         if (ageableMob.closerThan(leader, (possibleDistance.maxValue + 1).toDouble())
                             && !ageableMob.closerThan(leader, possibleDistance.minValue.toDouble())

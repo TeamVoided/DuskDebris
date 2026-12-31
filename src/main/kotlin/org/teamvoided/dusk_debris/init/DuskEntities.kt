@@ -19,7 +19,7 @@ import org.teamvoided.dusk_debris.entity.jellyfish.AbstractJellyfishEntity
 import org.teamvoided.dusk_debris.entity.jellyfish.AbstractJellyfishEntity.Companion.heftyJellyfish
 import org.teamvoided.dusk_debris.entity.jellyfish.AbstractJellyfishEntity.Companion.tinyJellyfish
 import org.teamvoided.dusk_debris.entity.jellyfish.HeftyJellyfishEntity
-import org.teamvoided.dusk_debris.entity.jellyfish.BasicJellyfishEntity
+import org.teamvoided.dusk_debris.entity.jellyfish.AmbientJellyfishEntity
 import org.teamvoided.dusk_debris.entity.projectile.ChillChargeEntity
 import org.teamvoided.dusk_debris.entity.projectile.DiceEntity
 import org.teamvoided.dusk_debris.entity.projectile.FlyingPumpkinProjectile
@@ -106,11 +106,11 @@ object DuskEntities {
             .clientTrackingRange(8)
     )
 
-    val JELLYFISH_BASIC:  EntityType<BasicJellyfishEntity> = register(
+    val JELLYFISH_BASIC:  EntityType<AmbientJellyfishEntity> = register(
         "ambient_jellyfish",
         0xd4ade7, 0x9AF1B2,
         AbstractJellyfishEntity.tinyJellyfishAttributes(),
-        EntityType.Builder.of(::BasicJellyfishEntity, MobCategory.AMBIENT).tinyJellyfish()
+        EntityType.Builder.of(::AmbientJellyfishEntity, MobCategory.AMBIENT).tinyJellyfish()
     )
 
     val JELLYFISH_HEFTY:  EntityType<HeftyJellyfishEntity>  = register(

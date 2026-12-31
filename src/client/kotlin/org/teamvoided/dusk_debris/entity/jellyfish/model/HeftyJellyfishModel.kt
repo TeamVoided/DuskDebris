@@ -24,7 +24,7 @@ class HeftyJellyfishModel(root: ModelPart) : AbstractJellyfishModel<HeftyJellyfi
     }
 
     companion object {
-        fun heftyInnerModelData(): LayerDefinition {
+        fun heftyInner(): LayerDefinition {
             val meshDefinition = MeshDefinition()
             val root = meshDefinition.root
 
@@ -44,7 +44,7 @@ class HeftyJellyfishModel(root: ModelPart) : AbstractJellyfishModel<HeftyJellyfi
             return LayerDefinition.create(meshDefinition, 16 * 4, 16 * 2)
         }
 
-        fun heftyOuterModelData(): LayerDefinition {
+        fun heftyOuter(): LayerDefinition {
             val meshDefinition = MeshDefinition()
             val root = meshDefinition.root
 

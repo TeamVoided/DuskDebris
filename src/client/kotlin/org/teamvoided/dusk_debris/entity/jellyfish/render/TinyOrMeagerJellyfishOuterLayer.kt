@@ -9,21 +9,21 @@ import net.minecraft.client.renderer.entity.LivingEntityRenderer
 import net.minecraft.client.renderer.entity.RenderLayerParent
 import net.minecraft.client.renderer.entity.layers.RenderLayer
 import net.minecraft.resources.ResourceLocation
-import org.teamvoided.dusk_debris.entity.jellyfish.BasicJellyfishEntity
+import org.teamvoided.dusk_debris.entity.jellyfish.AmbientJellyfishEntity
 import org.teamvoided.dusk_debris.entity.jellyfish.model.BasicJellyfishModel
 
 class TinyOrMeagerJellyfishOuterLayer(
-    renderLayerParent: RenderLayerParent<BasicJellyfishEntity, BasicJellyfishModel>,
+    renderLayerParent: RenderLayerParent<AmbientJellyfishEntity, BasicJellyfishModel>,
     val tinyTexture: ResourceLocation,
     val tinyModel: BasicJellyfishModel,
     val modestTexture: ResourceLocation,
     val modestModel: BasicJellyfishModel
-) : RenderLayer<BasicJellyfishEntity, BasicJellyfishModel>(renderLayerParent) {
+) : RenderLayer<AmbientJellyfishEntity, BasicJellyfishModel>(renderLayerParent) {
     override fun render(
         poseStack: PoseStack,
         multiBufferSource: MultiBufferSource,
         light: Int, //i
-        jellyfish: BasicJellyfishEntity,
+        jellyfish: AmbientJellyfishEntity,
         limbAngle: Float, //f
         limbDistance: Float, //g
         tickDelta: Float, //h

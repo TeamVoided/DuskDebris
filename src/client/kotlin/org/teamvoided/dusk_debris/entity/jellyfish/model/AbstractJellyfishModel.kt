@@ -21,7 +21,7 @@ abstract class AbstractJellyfishModel<T : AbstractJellyfishEntity>(val root: Mod
     val tendrilsEast: ModelPart? = jellyfish.orphanage("tendrils_east")
 
     override fun setupAnim(
-        entity: T,
+        jellyfish: T,
         limbAngle: Float, //f
         limbDistance: Float, //g
         ageInTicks: Float, //h
@@ -50,65 +50,6 @@ abstract class AbstractJellyfishModel<T : AbstractJellyfishEntity>(val root: Mod
         //only do this for optional parts please!!!
         private fun ModelPart?.orphanage(part: String): ModelPart? {
             return if (this?.hasChild(part) ?: false) this.getChild(part) else null
-        }
-
-        fun modestOuterModelData(): LayerDefinition {
-            val meshDefinition = MeshDefinition()
-            val partDefinition = meshDefinition.root
-
-            val root = partDefinition.addOrReplaceChild("root", CubeListBuilder.create(), PartPose.offset(0f, 24f, 0f))
-
-            val jellyfish = root.addOrReplaceChild("jellyfish", CubeListBuilder.create(), PartPose.ZERO)
-
-            val membrane = jellyfish.addOrReplaceChild(
-                "membrane",
-                CubeListBuilder.create()
-                    .texOffs(0, 0)
-                    .addBox(-8f, -16f, -8f, 16f, 16f, 16f),
-                PartPose.ZERO
-            )
-
-            membrane.addOrReplaceChild(
-                "membrane_extra",
-                CubeListBuilder.create()
-                    .texOffs(1, 32)
-                    .addBox(-7f, 0f, -7f, 14f, 4f, 14f),
-                PartPose.ZERO
-            )
-
-            jellyfish.addOrReplaceChild(
-                "tendrils_north",
-                CubeListBuilder.create()
-                    .texOffs(2, 50)
-                    .addBox(-6f, 0f, 0f, 12f, 8f, 0f),
-                PartPose.offset(0f, 0f, -4f)
-            )
-
-            jellyfish.addOrReplaceChild(
-                "tendrils_south",
-                CubeListBuilder.create()
-                    .texOffs(34, 50)
-                    .addBox(-6f, 0f, 0f, 12f, 8f, 0f),
-                PartPose.offset(0f, 0f, 4f)
-            )
-
-            jellyfish.addOrReplaceChild(
-                "tendrils_west",
-                CubeListBuilder.create()
-                    .texOffs(2, 38)
-                    .addBox(0f, 0f, -6f, 0f, 8f, 12f),
-                PartPose.offset(4f, 0f, 0f)
-            )
-
-            jellyfish.addOrReplaceChild(
-                "tendrils_east",
-                CubeListBuilder.create()
-                    .texOffs(34, 38)
-                    .addBox(0f, 0f, -6f, 0f, 8f, 12f),
-                PartPose.offset(-4f, 0f, 0f)
-            )
-
-            return LayerDefinition.create(meshDefinition, 16 * 4, 16 * 4)
         }
     }
 }

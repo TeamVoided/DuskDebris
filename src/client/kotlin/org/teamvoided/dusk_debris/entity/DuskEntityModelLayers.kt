@@ -17,6 +17,8 @@ import org.teamvoided.dusk_debris.entity.dice.render.DiceEntityModel
 import org.teamvoided.dusk_debris.entity.dust_bunny.render.DustBunnyEntityModel
 import org.teamvoided.dusk_debris.entity.jellyfish.model.HeftyJellyfishModel
 import org.teamvoided.dusk_debris.entity.jellyfish.model.BasicJellyfishModel
+import org.teamvoided.dusk_debris.entity.jellyfish.model.ModestJellyfishModel
+import org.teamvoided.dusk_debris.entity.jellyfish.model.ModestTallJellyfishModel
 import org.teamvoided.dusk_debris.entity.magic.vengeful_spirit.VengefulSpiritModel
 import org.teamvoided.dusk_debris.entity.marrowmaw.MarrowmawModel
 import org.teamvoided.dusk_debris.entity.piffling.model.PifflingPumpkinModel
@@ -44,13 +46,14 @@ object DuskEntityModelLayers {
     val TUFF_GOLEM: ModelLayerLocation = registerMain("tuff_golem", TuffGolemEntityModel::texturedModelData)
     val TUFF_GOLEM_ROBE: ModelLayerLocation = register("tuff_golem", "robe", TuffGolemCloakModel::texturedModelData)
 
-    val TINY_JELLYFISH: ModelLayerLocation = registerMain("tiny_jellyfish", BasicJellyfishModel::tinyOuterModelData)
-    val TINY_JELLYFISH_CORE: ModelLayerLocation = registerMain("tiny_jellyfish_core", BasicJellyfishModel::tinyInnerModelData)
-    val MODEST_JELLYFISH: ModelLayerLocation = registerMain("modest_jellyfish", BasicJellyfishModel::modestBasicOuterJellyfishData)
-    //val MODEST_TALL_JELLYFISH: ModelLayerLocation =
-    //val MODEST_JELLYFISH_CORE: ModelLayerLocation =
-    val HEFTY_JELLYFISH: ModelLayerLocation = registerMain("hefty_jellyfish", HeftyJellyfishModel::heftyOuterModelData)
-    val HEFTY_JELLYFISH_CORE: ModelLayerLocation = registerMain("hefty_jellyfish", HeftyJellyfishModel::heftyInnerModelData)
+    val TINY_JELLYFISH: ModelLayerLocation = registerMain("tiny_jellyfish", BasicJellyfishModel::tinyOuter)
+    val TINY_JELLYFISH_CORE: ModelLayerLocation = registerMain("tiny_jellyfish_core", BasicJellyfishModel::tinyInner)
+    val MODEST_JELLYFISH: ModelLayerLocation = registerMain("modest_jellyfish", ModestJellyfishModel::modestOuter)
+    val MODEST_TALL_JELLYFISH: ModelLayerLocation = registerMain("modest_tall_jellyfish", ModestTallJellyfishModel::modestOuterTall)
+    val MODEST_JELLYFISH_CORE: ModelLayerLocation = registerMain("modest_jellyfish_core", ModestJellyfishModel::modestInner)
+    val VOLATILE_JELLYFISH: ModelLayerLocation = registerMain("volatile_jellyfish", ModestJellyfishModel::volatileCore)
+    val HEFTY_JELLYFISH: ModelLayerLocation = registerMain("hefty_jellyfish", HeftyJellyfishModel::heftyOuter)
+    val HEFTY_JELLYFISH_CORE: ModelLayerLocation = registerMain("hefty_jellyfish", HeftyJellyfishModel::heftyInner)
     //val GIANT_JELLYFISH: ModelLayerLocation =
     //val GIANT_JELLYFISH_CORE: ModelLayerLocation =
 
@@ -78,10 +81,10 @@ object DuskEntityModelLayers {
         LayerDefinition.create(HumanoidArmorModel.createBodyLayer(CubeDeformation(0.5F)), 64, 32)
 
     private fun createOuterArmor(): LayerDefinition =
-        LayerDefinition.create(HumanoidArmorModel.createBodyLayer(CubeDeformation(1.0F)), 64, 32)
+        LayerDefinition.create(HumanoidArmorModel.createBodyLayer(CubeDeformation(1f)), 64, 32)
 
     private fun createSkeletonOuterLayer(): LayerDefinition =
-        LayerDefinition.create(HumanoidModel.createMesh(CubeDeformation(0.25f), 0.0f), 64, 32)
+        LayerDefinition.create(HumanoidModel.createMesh(CubeDeformation(0.25f), 0f), 64, 32)
 
     private fun createHorseLayer(): LayerDefinition =
         LayerDefinition.create(HorseModel.createBodyMesh(CubeDeformation.NONE), 64, 64)

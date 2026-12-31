@@ -289,7 +289,7 @@ abstract class AbstractJellyfishEntity(entityType: EntityType<out PathfinderMob>
                     && levelAccessor.getBlockState(blockPos.above()).`is`(Blocks.WATER)
         }
 
-        fun EntityType.Builder<BasicJellyfishEntity>.tinyJellyfish(): EntityType.Builder<BasicJellyfishEntity> {
+        fun EntityType.Builder<AmbientJellyfishEntity>.tinyJellyfish(): EntityType.Builder<AmbientJellyfishEntity> {
             return this
                 .sized(TINY_SIZE, TINY_SIZE)
                 .eyeHeight(TINY_SIZE / 2)

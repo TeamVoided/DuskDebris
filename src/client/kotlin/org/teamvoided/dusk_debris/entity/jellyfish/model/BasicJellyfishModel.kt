@@ -6,12 +6,12 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder
 import net.minecraft.client.model.geom.builders.LayerDefinition
 import net.minecraft.client.model.geom.builders.MeshDefinition
 import net.minecraft.client.model.geom.builders.PartDefinition
-import org.teamvoided.dusk_debris.entity.jellyfish.BasicJellyfishEntity
+import org.teamvoided.dusk_debris.entity.jellyfish.AmbientJellyfishEntity
 import org.teamvoided.dusk_debris.entity.jellyfish.animation.TinyJellyfishAnimation
 
-class BasicJellyfishModel(root: ModelPart) : AbstractJellyfishModel<BasicJellyfishEntity>(root) {
+class BasicJellyfishModel(root: ModelPart) : AbstractJellyfishModel<AmbientJellyfishEntity>(root) {
     override fun setupAnim(
-        jellyfish: BasicJellyfishEntity,
+        jellyfish: AmbientJellyfishEntity,
         limbAngle: Float,
         limbDistance: Float,
         ageInTicks: Float,
@@ -29,7 +29,7 @@ class BasicJellyfishModel(root: ModelPart) : AbstractJellyfishModel<BasicJellyfi
     }
 
     companion object {
-        fun tinyInnerModelData(): LayerDefinition {
+        fun tinyInner(): LayerDefinition {
             val meshDefinition = MeshDefinition()
             val partDefinition = meshDefinition.root
 
@@ -50,7 +50,7 @@ class BasicJellyfishModel(root: ModelPart) : AbstractJellyfishModel<BasicJellyfi
             return LayerDefinition.create(meshDefinition, 4 * 4, 4 * 4)
         }
 
-        fun tinyOuterModelData(): LayerDefinition {
+        fun tinyOuter(): LayerDefinition {
             val meshDefinition = MeshDefinition()
             val partDefinition = meshDefinition.root
 
@@ -106,7 +106,5 @@ class BasicJellyfishModel(root: ModelPart) : AbstractJellyfishModel<BasicJellyfi
 
             return LayerDefinition.create(meshDefinition, 8 * 4, 8 * 4)
         }
-
-        fun modestBasicOuterJellyfishData(): LayerDefinition = modestOuterModelData()
     }
 }

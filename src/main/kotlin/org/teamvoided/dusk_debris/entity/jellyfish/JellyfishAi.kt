@@ -70,13 +70,13 @@ object JellyfishAi {
 
     val HEFTY_ACTIVITY = listOf(Activity.FIGHT, Activity.IDLE)
 
-    fun simpleBrainProvider(): Brain.Provider<BasicJellyfishEntity> =
+    fun simpleBrainProvider(): Brain.Provider<AmbientJellyfishEntity> =
         Brain.provider(BASIC_MEMORY_TYPES, BASIC_SENSOR_TYPES)
 
     fun makeSimpleBrain(
-        jellyfish: BasicJellyfishEntity,
-        brain: Brain<BasicJellyfishEntity>
-    ): Brain<BasicJellyfishEntity> {
+        jellyfish: AmbientJellyfishEntity,
+        brain: Brain<AmbientJellyfishEntity>
+    ): Brain<AmbientJellyfishEntity> {
         initSimpleCoreActivity(brain)
         initSimpleIdleActivity(brain)
         brain.setCoreActivities(ImmutableSet.of(Activity.CORE))
@@ -108,7 +108,7 @@ object JellyfishAi {
         jellyfish.getBrain().setActiveActivityToFirstValid(HEFTY_ACTIVITY)
 
 
-    private fun initSimpleCoreActivity(brain: Brain<BasicJellyfishEntity>) {
+    private fun initSimpleCoreActivity(brain: Brain<AmbientJellyfishEntity>) {
         brain.addActivity(
             Activity.CORE,
             0,
@@ -121,7 +121,7 @@ object JellyfishAi {
         )
     }
 
-    private fun initSimpleIdleActivity(brain: Brain<BasicJellyfishEntity>) {
+    private fun initSimpleIdleActivity(brain: Brain<AmbientJellyfishEntity>) {
         brain.addActivityWithConditions(
             Activity.IDLE,
             ImmutableList.of(
