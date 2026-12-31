@@ -15,17 +15,15 @@ import net.minecraft.world.entity.PathfinderMob
 import net.minecraft.world.entity.monster.Enemy
 import net.minecraft.world.level.Level
 import org.teamvoided.dusk_debris.data.tags.DuskEntityTypeTags
-import org.teamvoided.dusk_debris.init.DuskEntities
 
 class GiantJellyfishEntity(entityType: EntityType<out PathfinderMob>, level: Level) :
-    JellyfishEntity(entityType, level) {
-    override val defaultTypeOrPhase: Byte = START_PHASE
-    override var jellyfishTypeOrBossPhase: Byte //overrides so setting phase doesent change values
-        get() = this.entityData.get(DATA_ID_TYPE_OR_PHASE)
-        set(b) = this.entityData.set(DATA_ID_TYPE_OR_PHASE, b)
+    AbstractJellyfishEntity(entityType, level) {
+    var jellyfishBossPhase: Byte //overrides so setting phase doesent change values
+        get() = this.entityData.get(DATA_ID_PHASE)
+        set(b) = this.entityData.set(DATA_ID_PHASE, b)
     //brain should have a memory value of phase and will roar in brain when [value phase] =/= [brain phase]
 
-    var anticipationTicks: Long
+    var anticipationTicks: Int
         get() = this.entityData.get(DATA_ID_ANTICIPATION)
         set(l) = this.entityData.set(DATA_ID_ANTICIPATION, l)
 
@@ -36,9 +34,11 @@ class GiantJellyfishEntity(entityType: EntityType<out PathfinderMob>, level: Lev
         }
 
     fun timeBetweenAttacksMultiplier(): Float =
-        (FINAL_PHASE - jellyfishTypeOrBossPhase.toFloat()) / (FINAL_PHASE - START_PHASE - 1)
-        //server only value
-        //first phase should have a higher time between attacks
+        (FINAL_PHASE - jellyfishBossPhase.toFloat()) / (FINAL_PHASE - START_PHASE - 1)
+    //server only value
+    //first phase should have a higher time between attacks
+
+    override val totalDeathTime: Int = DEATH_TIME
 
     private val bossEvent: ServerBossEvent = ServerBossEvent(
         getDisplayName(),
@@ -86,17 +86,20 @@ class GiantJellyfishEntity(entityType: EntityType<out PathfinderMob>, level: Lev
     override fun defineSynchedData(builder: SynchedEntityData.Builder) {
         super.defineSynchedData(builder)
         builder.define(DATA_ID_ANTICIPATION, ANTICIPATION_TIME)
+        builder.define(DATA_ID_PHASE, START_PHASE)
     }
 
     override fun addAdditionalSaveData(compoundTag: CompoundTag) {
         super.addAdditionalSaveData(compoundTag)
-        compoundTag.putLong(ANTICIPATION_DATA_STRING, anticipationTicks)
+        compoundTag.putInt(ANTICIPATION_DATA_STRING, anticipationTicks)
+        compoundTag.putByte(PHASE_DATA_STRING, START_PHASE)
     }
 
     override fun readAdditionalSaveData(compoundTag: CompoundTag) {
         super.readAdditionalSaveData(compoundTag)
         if (compoundTag.contains(ANTICIPATION_DATA_STRING)) anticipationTicks =
-            compoundTag.getLong(ANTICIPATION_DATA_STRING)
+            compoundTag.getInt(ANTICIPATION_DATA_STRING)
+        if (compoundTag.contains(PHASE_DATA_STRING)) jellyfishBossPhase = compoundTag.getByte(PHASE_DATA_STRING)
         if (hasCustomName()) bossEvent.setName(getDisplayName())
     }
 
@@ -117,12 +120,19 @@ class GiantJellyfishEntity(entityType: EntityType<out PathfinderMob>, level: Lev
         bossEvent.removePlayer(serverPlayer)
     }
 
+    override fun buildInfo(list: MutableList<Component>) {
+        brainInfo(list)
+    }
+
     companion object {
-        private const val DEATH_TIME: Long = 4 * 20
-        private const val ANTICIPATION_TIME: Long = 7 * 20
+        private const val DEATH_TIME: Int = 4 * 20
+        private const val ANTICIPATION_TIME: Int = 7 * 20
         private const val ANTICIPATION_DATA_STRING: String = "anticipation"
-        private val DATA_ID_ANTICIPATION: EntityDataAccessor<Long> =
-            SynchedEntityData.defineId(GiantJellyfishEntity::class.java, EntityDataSerializers.LONG)
+        private val DATA_ID_ANTICIPATION: EntityDataAccessor<Int> =
+            SynchedEntityData.defineId(GiantJellyfishEntity::class.java, EntityDataSerializers.INT)
+        private const val PHASE_DATA_STRING: String = "phase"
+        val DATA_ID_PHASE: EntityDataAccessor<Byte> =
+            SynchedEntityData.defineId(AbstractJellyfishEntity::class.java, EntityDataSerializers.BYTE)
 
         private const val START_PHASE: Byte = 1
         private const val FINAL_PHASE: Byte = 6

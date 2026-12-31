@@ -1,12 +1,8 @@
 package org.teamvoided.dusk_debris.init
 
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register
-import net.minecraft.client.renderer.entity.EntityRenderer
-import net.minecraft.client.renderer.entity.EntityRendererProvider
-import net.minecraft.client.renderer.entity.FallingBlockRenderer
 import net.minecraft.client.renderer.entity.NoopRenderer
 import net.minecraft.client.renderer.entity.ThrownItemRenderer
-import net.minecraft.world.entity.Mob
 import org.teamvoided.dusk_debris.entity.DuskEntityLists
 import org.teamvoided.dusk_debris.entity.ant.AntEntityRenderer
 import org.teamvoided.dusk_debris.entity.chill_charge.ChillChargeEntityRenderer
@@ -14,7 +10,8 @@ import org.teamvoided.dusk_debris.entity.dice.DiceEntityRenderer
 import org.teamvoided.dusk_debris.entity.dust_bunny.DustBunnyEntityRenderer
 import org.teamvoided.dusk_debris.entity.flying_pumpkin.FlyingBlockItemEntityRenderer
 import org.teamvoided.dusk_debris.entity.gunpowder_barrel.GunpowderBarrelEntityRenderer
-import org.teamvoided.dusk_debris.entity.jellyfish.JellyfishEntityRenderer
+import org.teamvoided.dusk_debris.entity.jellyfish.HeftyJellyfishRenderer
+import org.teamvoided.dusk_debris.entity.jellyfish.BasicJellyfishRenderer
 import org.teamvoided.dusk_debris.entity.lazer.LazerEntityRenderer
 import org.teamvoided.dusk_debris.entity.magic.vengeful_spirit.VengefulSpiritRenderer
 import org.teamvoided.dusk_debris.entity.marrowmaw.MarrowmawRenderer
@@ -41,7 +38,8 @@ object DuskEntitiesClient {
         register(DuskEntities.WITHER_SKELETON_HORSE, ::WitherSkeletonHorseEntityRenderer)
         register(DuskEntities.TUFF_GOLEM, ::TuffGolemEntityRenderer)
         register(DuskEntities.TWISTING_SOUL_CHARGE, ::NoopRenderer)
-        register(DuskEntities.JELLYFISH, ::JellyfishEntityRenderer)
+        register(DuskEntities.JELLYFISH_BASIC, ::BasicJellyfishRenderer)
+        register(DuskEntities.JELLYFISH_HEFTY, ::HeftyJellyfishRenderer)
         //register(DuskEntities.VOLAPHYRA, ::VolaphyraEntityRenderer)
         //register(DuskEntities.VOLAPHYRA_CORE, ::VolaphyraCoreEntityRenderer)
 

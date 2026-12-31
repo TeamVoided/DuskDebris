@@ -12,11 +12,11 @@ import net.minecraft.world.entity.ai.memory.MemoryStatus
 import net.minecraft.world.entity.ai.memory.WalkTarget
 import net.minecraft.world.entity.ai.util.DefaultRandomPos
 import net.minecraft.world.phys.Vec3
-import org.teamvoided.dusk_debris.entity.jellyfish.JellyfishEntity
+import org.teamvoided.dusk_debris.entity.jellyfish.AbstractJellyfishEntity
 import org.teamvoided.dusk_debris.init.brain.DuskMemoryModuleType
 
 class JellyfishFloat:
-    Behavior<JellyfishEntity>(
+    Behavior<AbstractJellyfishEntity>(
         ImmutableMap.of(
             MemoryModuleType.ATTACK_TARGET, MemoryStatus.VALUE_PRESENT,
             MemoryModuleType.WALK_TARGET, MemoryStatus.VALUE_ABSENT,
@@ -24,11 +24,11 @@ class JellyfishFloat:
             DuskMemoryModuleType.JELLYFISH_RAM, MemoryStatus.VALUE_ABSENT
         )
     ) {
-    override fun checkExtraStartConditions(serverLevel: ServerLevel, jellyfish: JellyfishEntity): Boolean {
+    override fun checkExtraStartConditions(serverLevel: ServerLevel, jellyfish: AbstractJellyfishEntity): Boolean {
         return jellyfish.onGround() /* && !jellyfish.isInWater */ && jellyfish.pose == Pose.STANDING
     }
 
-    override fun start(serverLevel: ServerLevel, jellyfish: JellyfishEntity, l: Long) {
+    override fun start(serverLevel: ServerLevel, jellyfish: AbstractJellyfishEntity, l: Long) {
         val livingEntity = jellyfish.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET).orElse(null)
         if (livingEntity != null) {
             val isCloseToTarget = withinInnerCircleRange(jellyfish, livingEntity.position())
@@ -39,7 +39,7 @@ class JellyfishFloat:
         }
     }
 
-    fun getWalkTarget(isCloseToTarget: Boolean, jellyfish: JellyfishEntity, targetEntity: LivingEntity): Vec3 {
+    fun getWalkTarget(isCloseToTarget: Boolean, jellyfish: AbstractJellyfishEntity, targetEntity: LivingEntity): Vec3 {
         if (isCloseToTarget) {
             val vec32 = DefaultRandomPos.getPosAway(jellyfish, 5, 5, targetEntity.position())
             if (vec32 != null && targetEntity.distanceToSqr(vec32) > targetEntity.distanceToSqr(jellyfish)
@@ -52,14 +52,14 @@ class JellyfishFloat:
 
 
     companion object {
-        private fun randomPointInMiddleCircle(jellyfish: JellyfishEntity, livingEntity: LivingEntity): Vec3 {
+        private fun randomPointInMiddleCircle(jellyfish: AbstractJellyfishEntity, livingEntity: LivingEntity): Vec3 {
             val vec3 = livingEntity.position().subtract(jellyfish.position())
             val d = vec3.length() - Mth.lerp(jellyfish.getRandom().nextDouble(), 8.0, 4.0)
             val vec32 = vec3.normalize().multiply(d, d, d)
             return jellyfish.position().add(vec32)
         }
 
-        private fun withinInnerCircleRange(jellyfish: JellyfishEntity, vec3: Vec3): Boolean {
+        private fun withinInnerCircleRange(jellyfish: AbstractJellyfishEntity, vec3: Vec3): Boolean {
             val vec32: Vec3 = jellyfish.blockPosition().center
             return vec3.closerThan(vec32, 4.0, 10.0)
         }

@@ -8,19 +8,20 @@ import net.minecraft.world.entity.ai.behavior.declarative.BehaviorBuilder
 import net.minecraft.world.entity.ai.behavior.declarative.Trigger
 import net.minecraft.world.entity.ai.memory.MemoryModuleType
 import net.minecraft.world.entity.ai.memory.WalkTarget
-import org.teamvoided.dusk_debris.entity.jellyfish.JellyfishEntity
+import org.teamvoided.dusk_debris.entity.jellyfish.AbstractJellyfishEntity
+import org.teamvoided.dusk_debris.entity.jellyfish.BasicJellyfishEntity
 import org.teamvoided.dusk_debris.init.brain.DuskMemoryModuleType
 import java.util.function.Function
 
 object FollowLeader { //GET DOWN MR PRESIDENT!
-    fun create(uniformInt: UniformInt, f: Float): OneShot<JellyfishEntity> {
+    fun create(uniformInt: UniformInt, f: Float): OneShot<AbstractJellyfishEntity> {
         return create(uniformInt) { f }
     }
 
     fun create(
         possibleDistance: UniformInt,
         function: Function<LivingEntity, Float>
-    ): OneShot<JellyfishEntity> {
+    ): OneShot<AbstractJellyfishEntity> {
         return BehaviorBuilder.create {
             it.group(
                 it.present(DuskMemoryModuleType.NEAREST_LEADER),
@@ -28,7 +29,7 @@ object FollowLeader { //GET DOWN MR PRESIDENT!
                 it.absent(MemoryModuleType.WALK_TARGET)
             ).apply(it) { nearestLeader, lookTarget, walkTarget ->
                 Trigger { serverLevel, ageableMob, l ->
-                    if (!ageableMob.isLeader) {
+                    if (ageableMob !is BasicJellyfishEntity || ageableMob.hasCore) {
                         val leader = it.get(nearestLeader)
                         if (ageableMob.closerThan(leader, (possibleDistance.maxValue + 1).toDouble())
                             && !ageableMob.closerThan(leader, possibleDistance.minValue.toDouble())

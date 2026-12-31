@@ -15,8 +15,11 @@ import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.phys.Vec3
 import org.teamvoided.dusk_debris.DuskDebris.id
 import org.teamvoided.dusk_debris.entity.*
-import org.teamvoided.dusk_debris.entity.jellyfish.JellyfishEntity
-import org.teamvoided.dusk_debris.entity.jellyfish.JellyfishEntity.Companion.modestJellyfish
+import org.teamvoided.dusk_debris.entity.jellyfish.AbstractJellyfishEntity
+import org.teamvoided.dusk_debris.entity.jellyfish.AbstractJellyfishEntity.Companion.heftyJellyfish
+import org.teamvoided.dusk_debris.entity.jellyfish.AbstractJellyfishEntity.Companion.tinyJellyfish
+import org.teamvoided.dusk_debris.entity.jellyfish.HeftyJellyfishEntity
+import org.teamvoided.dusk_debris.entity.jellyfish.BasicJellyfishEntity
 import org.teamvoided.dusk_debris.entity.projectile.ChillChargeEntity
 import org.teamvoided.dusk_debris.entity.projectile.DiceEntity
 import org.teamvoided.dusk_debris.entity.projectile.FlyingPumpkinProjectile
@@ -103,9 +106,16 @@ object DuskEntities {
             .clientTrackingRange(8)
     )
 
-    val JELLYFISH = register(
-        "jellyfish", 0xd4ade7, 0x9AF1B2, JellyfishEntity.tinyJellyfishAttributes(),
-        EntityType.Builder.of(::JellyfishEntity, MobCategory.MONSTER).modestJellyfish()
+    val JELLYFISH_BASIC:  EntityType<BasicJellyfishEntity> = register(
+        "ambient_jellyfish",
+        0xd4ade7, 0x9AF1B2,
+        AbstractJellyfishEntity.tinyJellyfishAttributes(),
+        EntityType.Builder.of(::BasicJellyfishEntity, MobCategory.AMBIENT).tinyJellyfish()
+    )
+
+    val JELLYFISH_HEFTY:  EntityType<HeftyJellyfishEntity>  = register(
+        "hefty_jellyfish", 0xd4ade7, 0x9AF1B2, AbstractJellyfishEntity.heftyJellyfishAttributes(),
+        EntityType.Builder.of(::HeftyJellyfishEntity, MobCategory.MONSTER).heftyJellyfish()
     )
 
 //    val VOLAPHYRA = register(

@@ -7,11 +7,11 @@ import net.minecraft.tags.EntityTypeTags
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.ai.memory.MemoryModuleType
 import net.minecraft.world.entity.ai.sensing.NearestLivingEntitySensor
-import org.teamvoided.dusk_debris.entity.jellyfish.JellyfishEntity
+import org.teamvoided.dusk_debris.entity.jellyfish.AbstractJellyfishEntity
 import org.teamvoided.dusk_debris.init.brain.DuskMemoryModuleType
 import java.util.function.Predicate
 
-class JellyfishSpecificSensor : NearestLivingEntitySensor<JellyfishEntity>() {
+class JellyfishSpecificSensor : NearestLivingEntitySensor<AbstractJellyfishEntity>() {
     override fun requires(): Set<MemoryModuleType<*>> {
         return ImmutableSet.copyOf(
             Iterables.concat(
@@ -24,7 +24,7 @@ class JellyfishSpecificSensor : NearestLivingEntitySensor<JellyfishEntity>() {
         )
     }
 
-    override fun doTick(world: ServerLevel, jellyfish: JellyfishEntity) {
+    override fun doTick(world: ServerLevel, jellyfish: AbstractJellyfishEntity) {
         super.doTick(world, jellyfish)
 
         jellyfish.brain.getMemory(MemoryModuleType.NEAREST_LIVING_ENTITIES).stream()
@@ -41,12 +41,12 @@ class JellyfishSpecificSensor : NearestLivingEntitySensor<JellyfishEntity>() {
             .flatMap { it.stream() }
             .filter(JELLYFISH_LEADER).toList()
 
-        val nearbyLeader: MutableList<JellyfishEntity> = mutableListOf()
-        nearbyLeaders.forEach { nearbyLeader.addLast(it as JellyfishEntity) }
+        val nearbyLeader: MutableList<AbstractJellyfishEntity> = mutableListOf()
+        nearbyLeaders.forEach { nearbyLeader.addLast(it as AbstractJellyfishEntity) }
         jellyfish.brain.setMemory(DuskMemoryModuleType.NEARBY_JELLYFISH_LEADERS, nearbyLeader)
 
         if (nearbyLeaders.isNotEmpty()) {
-            jellyfish.brain.setMemory(DuskMemoryModuleType.NEAREST_LEADER,  nearbyLeaders.first() as JellyfishEntity)
+            jellyfish.brain.setMemory(DuskMemoryModuleType.NEAREST_LEADER,  nearbyLeaders.first() as AbstractJellyfishEntity)
         } else {
             jellyfish.brain.eraseMemory(DuskMemoryModuleType.NEAREST_LEADER)
         }
@@ -61,6 +61,6 @@ class JellyfishSpecificSensor : NearestLivingEntitySensor<JellyfishEntity>() {
         val NEMESIS_TEST: Predicate<Entity> =
             Predicate { it.type.`is`(EntityTypeTags.ILLAGER) }
         val JELLYFISH_LEADER: Predicate<Entity> =
-            Predicate { it is JellyfishEntity && it.isLeader }
+            Predicate { it is AbstractJellyfishEntity && it.hasCore }
     }
 }

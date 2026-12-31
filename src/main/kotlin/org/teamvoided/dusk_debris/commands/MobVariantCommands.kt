@@ -16,7 +16,7 @@ import net.minecraft.world.entity.Mob
 import net.minecraft.world.entity.animal.sniffer.Sniffer
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
-import org.teamvoided.dusk_debris.entity.jellyfish.JellyfishEntity
+import org.teamvoided.dusk_debris.entity.jellyfish.AbstractJellyfishEntity
 import org.teamvoided.dusk_debris.entity.raccoon.RaccoonEntity
 import org.teamvoided.dusk_debris.entity.raccoon.RaccoonStates
 import org.teamvoided.dusk_debris.entity.raccoon.RaccoonStates.Companion.setState
@@ -99,44 +99,44 @@ object MobVariantCommands {
         return 1
     }
 
-    fun CommandDispatcher<CommandSourceStack>.jellyfishSpecific() {
-        val jellyfishSpecific = literal("jellyfish").build()
-        this.root.addChild(jellyfishSpecific)
-        val jellyfishTyped = argument("jellyfishTyped", StringArgumentType.string()).executes { cx ->
-            val jellyfishTyped = StringArgumentType.getString(cx, "jellyfishTyped")
-            jellyfishTyped(cx, jellyfishTyped)
-
-            0
-        }.build()
-        jellyfishSpecific.addChild(jellyfishTyped)
-    }
-
-    fun jellyfishTyped(cx: CommandContext<CommandSourceStack>, string: String): Int {
-        val type = jellyfishFromString(string.lowercase()) ?: return 0
-
-        val world = cx.source.level
-        val sourcePos = cx.source.position ?: return 0
-
-        val jellyfish = /*lobotomize(*/JellyfishEntity(DuskEntities.JELLYFISH, world)//)
-        jellyfish.addTag(SUMMONED_STRING)
-        jellyfish.setPos(sourcePos)
-        jellyfish.jellyfishTypeOrBossPhase = type.ordinal.toByte()
-        world.addFreshEntity(jellyfish)
-
-        //val name = TextDisplay(EntityType.TEXT_DISPLAY, world)
-        //name.setPos(sourcePos.add(0.0, jellyfish.bbHeight + 3.0, 0.0))
-        //name.text = Component.literal(string)
-        //name.billboardConstraints = BillboardConstraints.CENTER
-        //name.addTag(SUMMONED_STRING)
-        //world.addFreshEntity(name)
-
-        return 1
-    }
-
-    private fun jellyfishFromString(string: String): JellyfishEntity.JellyfishType? {
-        JellyfishEntity.JellyfishType.entries.forEach { if (it.toString() == string) return it }
-        return null
-    }
+//    fun CommandDispatcher<CommandSourceStack>.jellyfishSpecific() {
+//        val jellyfishSpecific = literal("jellyfish").build()
+//        this.root.addChild(jellyfishSpecific)
+//        val jellyfishTyped = argument("jellyfishTyped", StringArgumentType.string()).executes { cx ->
+//            val jellyfishTyped = StringArgumentType.getString(cx, "jellyfishTyped")
+//            jellyfishTyped(cx, jellyfishTyped)
+//
+//            0
+//        }.build()
+//        jellyfishSpecific.addChild(jellyfishTyped)
+//    }
+//
+//    fun jellyfishTyped(cx: CommandContext<CommandSourceStack>, string: String): Int {
+//        val type = jellyfishFromString(string.lowercase()) ?: return 0
+//
+//        val world = cx.source.level
+//        val sourcePos = cx.source.position ?: return 0
+//
+//        val jellyfish = /*lobotomize(*/AbstractJellyfishEntity(DuskEntities.JELLYFISH, world)//)
+//        jellyfish.addTag(SUMMONED_STRING)
+//        jellyfish.setPos(sourcePos)
+//        jellyfish.jellyfishTypeOrBossPhase = type.ordinal.toByte()
+//        world.addFreshEntity(jellyfish)
+//
+//        //val name = TextDisplay(EntityType.TEXT_DISPLAY, world)
+//        //name.setPos(sourcePos.add(0.0, jellyfish.bbHeight + 3.0, 0.0))
+//        //name.text = Component.literal(string)
+//        //name.billboardConstraints = BillboardConstraints.CENTER
+//        //name.addTag(SUMMONED_STRING)
+//        //world.addFreshEntity(name)
+//
+//        return 1
+//    }
+//
+//    private fun jellyfishFromString(string: String): AbstractJellyfishEntity.JellyfishType? {
+//        AbstractJellyfishEntity.JellyfishType.entries.forEach { if (it.toString() == string) return it }
+//        return null
+//    }
 
     private fun <T : Entity> lobotomize(entity: T): T {
         entity.isInvulnerable = true

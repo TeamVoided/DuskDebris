@@ -13,11 +13,11 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType
 import net.minecraft.world.entity.ai.memory.MemoryStatus
 import net.minecraft.world.entity.ai.targeting.TargetingConditions
 import org.teamvoided.dusk_debris.entity.ai.brain.task.AbstractRamBehavior
-import org.teamvoided.dusk_debris.entity.jellyfish.JellyfishEntity
+import org.teamvoided.dusk_debris.entity.jellyfish.HeftyJellyfishEntity
 import org.teamvoided.dusk_debris.init.brain.DuskMemoryModuleType
 import org.teamvoided.dusk_debris.util.Utils.DEG_TO_RAD
 
-class JellyfishRam(rammableEntities: TargetingConditions) : AbstractRamBehavior<JellyfishEntity>(
+class JellyfishRam(rammableEntities: TargetingConditions) : AbstractRamBehavior<HeftyJellyfishEntity>(
     rammableEntities,
     ImmutableMap.of(
         MemoryModuleType.ATTACK_TARGET, MemoryStatus.VALUE_PRESENT,
@@ -30,7 +30,7 @@ class JellyfishRam(rammableEntities: TargetingConditions) : AbstractRamBehavior<
     ),
     RAM_PREPARE_TICKS + 1 + RAM_RECOVER_DELAY_TICKS
 ) {
-    override fun checkExtraStartConditions(serverLevel: ServerLevel, jellyfish: JellyfishEntity): Boolean {
+    override fun checkExtraStartConditions(serverLevel: ServerLevel, jellyfish: HeftyJellyfishEntity): Boolean {
         return if (jellyfish.pose != POSE_IDLE) {
             false
         } else {
@@ -46,12 +46,12 @@ class JellyfishRam(rammableEntities: TargetingConditions) : AbstractRamBehavior<
         }
     }
 
-    override fun canStillUse(serverLevel: ServerLevel, jellyfish: JellyfishEntity, l: Long): Boolean {
+    override fun canStillUse(serverLevel: ServerLevel, jellyfish: HeftyJellyfishEntity, l: Long): Boolean {
         return jellyfish.getBrain().hasMemoryValue(MemoryModuleType.ATTACK_TARGET)
                 && jellyfish.getBrain().hasMemoryValue(DuskMemoryModuleType.JELLYFISH_RAM)
     }
 
-    override fun start(serverLevel: ServerLevel, jellyfish: JellyfishEntity, l: Long) {
+    override fun start(serverLevel: ServerLevel, jellyfish: HeftyJellyfishEntity, l: Long) {
         jellyfish.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET).ifPresent { jellyfish.pose = POSE_RAMMING }
         jellyfish.getBrain().setMemoryWithExpiry(
             DuskMemoryModuleType.JELLYFISH_RAM_PREPARING,
@@ -61,7 +61,7 @@ class JellyfishRam(rammableEntities: TargetingConditions) : AbstractRamBehavior<
         jellyfish.playSound(SoundEvents.BREEZE_INHALE, 1f, 1f)
     }
 
-    override fun stop(serverLevel: ServerLevel, jellyfish: JellyfishEntity, l: Long) {
+    override fun stop(serverLevel: ServerLevel, jellyfish: HeftyJellyfishEntity, l: Long) {
         if (jellyfish.pose == POSE_RAMMING) {
             jellyfish.pose = POSE_IDLE
         }
@@ -75,8 +75,8 @@ class JellyfishRam(rammableEntities: TargetingConditions) : AbstractRamBehavior<
         jellyfish.setDiscardFriction(false)
     }
 
-    override fun tick(serverLevel: ServerLevel, jellyfish: JellyfishEntity, l: Long) {
-        val brain: Brain<JellyfishEntity> = jellyfish.getBrain()
+    override fun tick(serverLevel: ServerLevel, jellyfish: HeftyJellyfishEntity, l: Long) {
+        val brain: Brain<HeftyJellyfishEntity> = jellyfish.getBrain()
         val livingEntity = brain.getMemory(MemoryModuleType.ATTACK_TARGET).orElse(null)
         if (livingEntity != null) {
             jellyfish.lookAt(EntityAnchorArgument.Anchor.EYES, livingEntity.position())
@@ -105,7 +105,7 @@ class JellyfishRam(rammableEntities: TargetingConditions) : AbstractRamBehavior<
     }
 
     //TODO("move this and the one in the jounceshroom to a util class?")
-    private fun launchFromFacing(jellyfish: JellyfishEntity, mult: Double) {
+    private fun launchFromFacing(jellyfish: HeftyJellyfishEntity, mult: Double) {
         val yaw: Float = jellyfish.yRot
         val pitch: Float = jellyfish.xRot
         val velX: Float = -Mth.sin(yaw * DEG_TO_RAD) * Mth.cos(pitch * DEG_TO_RAD)
@@ -125,7 +125,7 @@ class JellyfishRam(rammableEntities: TargetingConditions) : AbstractRamBehavior<
         private val POSE_IDLE = Pose.STANDING
         private val POSE_RAMMING = Pose.SHOOTING
 
-        private fun isTargetWithinRange(jellyfish: JellyfishEntity, livingEntity: LivingEntity): Boolean {
+        private fun isTargetWithinRange(jellyfish: HeftyJellyfishEntity, livingEntity: LivingEntity): Boolean {
             val d = jellyfish.position().distanceToSqr(livingEntity.position())
             return d > ATTACK_RANGE_MIN_SQRT && d < ATTACK_RANGE_MAX_SQRT
         }

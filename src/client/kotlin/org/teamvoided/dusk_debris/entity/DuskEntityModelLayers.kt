@@ -15,8 +15,8 @@ import org.teamvoided.dusk_debris.entity.block.treasure_chest.TreasureChestBlock
 import org.teamvoided.dusk_debris.entity.chill_charge.render.ChillChargeEntityModel
 import org.teamvoided.dusk_debris.entity.dice.render.DiceEntityModel
 import org.teamvoided.dusk_debris.entity.dust_bunny.render.DustBunnyEntityModel
-import org.teamvoided.dusk_debris.entity.jellyfish.JellyfishEntity
-import org.teamvoided.dusk_debris.entity.jellyfish.model.JellyfishModel
+import org.teamvoided.dusk_debris.entity.jellyfish.model.HeftyJellyfishModel
+import org.teamvoided.dusk_debris.entity.jellyfish.model.BasicJellyfishModel
 import org.teamvoided.dusk_debris.entity.magic.vengeful_spirit.VengefulSpiritModel
 import org.teamvoided.dusk_debris.entity.marrowmaw.MarrowmawModel
 import org.teamvoided.dusk_debris.entity.piffling.model.PifflingPumpkinModel
@@ -44,10 +44,15 @@ object DuskEntityModelLayers {
     val TUFF_GOLEM: ModelLayerLocation = registerMain("tuff_golem", TuffGolemEntityModel::texturedModelData)
     val TUFF_GOLEM_ROBE: ModelLayerLocation = register("tuff_golem", "robe", TuffGolemCloakModel::texturedModelData)
 
-    val TINY_JELLYFISH: ModelLayerLocation = registerMain("tiny_jellyfish", JellyfishModel::tinyOuterModelData)
-    //val MODEST_JELLYFISH: ModelLayerLocation = registerMain("modest_jellyfish", JellyfishModel::)
-    //val MODEST_TALL_JELLYFISH: ModelLayerLocation = registerMain("modest_tall_jellyfish", JellyfishModel::)
-    val HEFTY_JELLYFISH: ModelLayerLocation = registerMain("hefty_jellyfish", JellyfishModel::heftyOuterModelData)
+    val TINY_JELLYFISH: ModelLayerLocation = registerMain("tiny_jellyfish", BasicJellyfishModel::tinyOuterModelData)
+    val TINY_JELLYFISH_CORE: ModelLayerLocation = registerMain("tiny_jellyfish_core", BasicJellyfishModel::tinyInnerModelData)
+    val MODEST_JELLYFISH: ModelLayerLocation = registerMain("modest_jellyfish", BasicJellyfishModel::modestBasicOuterJellyfishData)
+    //val MODEST_TALL_JELLYFISH: ModelLayerLocation =
+    //val MODEST_JELLYFISH_CORE: ModelLayerLocation =
+    val HEFTY_JELLYFISH: ModelLayerLocation = registerMain("hefty_jellyfish", HeftyJellyfishModel::heftyOuterModelData)
+    val HEFTY_JELLYFISH_CORE: ModelLayerLocation = registerMain("hefty_jellyfish", HeftyJellyfishModel::heftyInnerModelData)
+    //val GIANT_JELLYFISH: ModelLayerLocation =
+    //val GIANT_JELLYFISH_CORE: ModelLayerLocation =
 
     val VENGEFUL_SPIRIT: ModelLayerLocation = registerMain("vengeful_spirit", VengefulSpiritModel::texturedModelData)
 
