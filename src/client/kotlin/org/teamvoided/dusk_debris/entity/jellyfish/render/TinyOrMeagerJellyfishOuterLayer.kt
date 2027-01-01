@@ -10,15 +10,17 @@ import net.minecraft.client.renderer.entity.RenderLayerParent
 import net.minecraft.client.renderer.entity.layers.RenderLayer
 import net.minecraft.resources.ResourceLocation
 import org.teamvoided.dusk_debris.entity.jellyfish.AmbientJellyfishEntity
+import org.teamvoided.dusk_debris.entity.jellyfish.model.AbstractJellyfishModel
 import org.teamvoided.dusk_debris.entity.jellyfish.model.BasicJellyfishModel
+import org.teamvoided.dusk_debris.entity.jellyfish.model.ModestJellyfishModel
 
 class TinyOrMeagerJellyfishOuterLayer(
-    renderLayerParent: RenderLayerParent<AmbientJellyfishEntity, BasicJellyfishModel>,
+    renderLayerParent: RenderLayerParent<AmbientJellyfishEntity, AbstractJellyfishModel<AmbientJellyfishEntity>>,
     val tinyTexture: ResourceLocation,
-    val tinyModel: BasicJellyfishModel,
+    val tinyModel: BasicJellyfishModel<AmbientJellyfishEntity>,
     val modestTexture: ResourceLocation,
-    val modestModel: BasicJellyfishModel
-) : RenderLayer<AmbientJellyfishEntity, BasicJellyfishModel>(renderLayerParent) {
+    val modestModel: ModestJellyfishModel<AmbientJellyfishEntity>,
+) : RenderLayer<AmbientJellyfishEntity, AbstractJellyfishModel<AmbientJellyfishEntity>>(renderLayerParent) {
     override fun render(
         poseStack: PoseStack,
         multiBufferSource: MultiBufferSource,
@@ -35,7 +37,7 @@ class TinyOrMeagerJellyfishOuterLayer(
         val onlyGlow = minecraft.shouldEntityAppearGlowing(jellyfish) && jellyfish.isInvisible
         if (!jellyfish.isInvisible || onlyGlow) {
             val texture: ResourceLocation
-            val model: BasicJellyfishModel
+            val model: AbstractJellyfishModel<AmbientJellyfishEntity>
             if (jellyfish.isModest()) {
                 texture = modestTexture
                 model = modestModel

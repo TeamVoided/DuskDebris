@@ -6,12 +6,13 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder
 import net.minecraft.client.model.geom.builders.LayerDefinition
 import net.minecraft.client.model.geom.builders.MeshDefinition
 import net.minecraft.client.model.geom.builders.PartDefinition
+import org.teamvoided.dusk_debris.entity.jellyfish.AbstractJellyfishEntity
 import org.teamvoided.dusk_debris.entity.jellyfish.AmbientJellyfishEntity
 import org.teamvoided.dusk_debris.entity.jellyfish.animation.TinyJellyfishAnimation
 
-class BasicJellyfishModel(root: ModelPart) : AbstractJellyfishModel<AmbientJellyfishEntity>(root) {
+class BasicJellyfishModel<T: AbstractJellyfishEntity>(root: ModelPart) : AbstractJellyfishModel<T>(root) {
     override fun setupAnim(
-        jellyfish: AmbientJellyfishEntity,
+        jellyfish: T,
         limbAngle: Float,
         limbDistance: Float,
         ageInTicks: Float,
@@ -24,7 +25,7 @@ class BasicJellyfishModel(root: ModelPart) : AbstractJellyfishModel<AmbientJelly
             jellyfish.idleAnimationState,
             TinyJellyfishAnimation.IDLE,
             ageInTicks,
-            if (jellyfish.panicking) 2f else 1f
+            1f
         )
     }
 

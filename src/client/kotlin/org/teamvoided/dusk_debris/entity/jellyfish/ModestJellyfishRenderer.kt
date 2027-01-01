@@ -7,7 +7,7 @@ import org.teamvoided.dusk_debris.entity.jellyfish.model.ModestJellyfishModel
 import org.teamvoided.dusk_debris.entity.jellyfish.render.JellyfishOuterLayer
 
 class ModestJellyfishRenderer(context: EntityRendererProvider.Context) :
-    AbstractJellyfishRenderer<AbstractJellyfishEntity, ModestJellyfishModel>(
+    AbstractJellyfishRenderer<AbstractJellyfishEntity, ModestJellyfishModel<AbstractJellyfishEntity>>(
         context,
         ModestJellyfishModel(context.bakeLayer(DuskEntityModelLayers.MODEST_JELLYFISH_CORE)),
         0.5f

@@ -46,14 +46,18 @@ object DuskEntityModelLayers {
     val TUFF_GOLEM: ModelLayerLocation = registerMain("tuff_golem", TuffGolemEntityModel::texturedModelData)
     val TUFF_GOLEM_ROBE: ModelLayerLocation = register("tuff_golem", "robe", TuffGolemCloakModel::texturedModelData)
 
-    val TINY_JELLYFISH: ModelLayerLocation = registerMain("tiny_jellyfish", BasicJellyfishModel::tinyOuter)
-    val TINY_JELLYFISH_CORE: ModelLayerLocation = registerMain("tiny_jellyfish_core", BasicJellyfishModel::tinyInner)
-    val MODEST_JELLYFISH: ModelLayerLocation = registerMain("modest_jellyfish", ModestJellyfishModel::modestOuter)
-    val MODEST_TALL_JELLYFISH: ModelLayerLocation = registerMain("modest_tall_jellyfish", ModestTallJellyfishModel::modestOuterTall)
-    val MODEST_JELLYFISH_CORE: ModelLayerLocation = registerMain("modest_jellyfish_core", ModestJellyfishModel::modestInner)
-    val VOLATILE_JELLYFISH: ModelLayerLocation = registerMain("volatile_jellyfish", ModestJellyfishModel::volatileCore)
+    val TINY_JELLYFISH: ModelLayerLocation = registerMain("tiny_jellyfish") { BasicJellyfishModel.tinyOuter() }
+    val TINY_JELLYFISH_CORE: ModelLayerLocation =
+        registerMain("tiny_jellyfish_core") { BasicJellyfishModel.tinyInner() }
+    val MODEST_JELLYFISH: ModelLayerLocation = registerMain("modest_jellyfish") { ModestJellyfishModel.modestOuter() }
+    val MODEST_TALL_JELLYFISH: ModelLayerLocation =
+        registerMain("modest_tall_jellyfish", ModestTallJellyfishModel::modestOuterTall)
+    val MODEST_JELLYFISH_CORE: ModelLayerLocation =
+        registerMain("modest_jellyfish_core") { ModestJellyfishModel.modestInner() }
+    val VOLATILE_JELLYFISH: ModelLayerLocation =
+        registerMain("volatile_jellyfish") { ModestJellyfishModel.volatileCore() }
     val HEFTY_JELLYFISH: ModelLayerLocation = registerMain("hefty_jellyfish", HeftyJellyfishModel::heftyOuter)
-    val HEFTY_JELLYFISH_CORE: ModelLayerLocation = registerMain("hefty_jellyfish", HeftyJellyfishModel::heftyInner)
+    val HEFTY_JELLYFISH_CORE: ModelLayerLocation = registerMain("hefty_jellyfish_core", HeftyJellyfishModel::heftyInner)
     //val GIANT_JELLYFISH: ModelLayerLocation =
     //val GIANT_JELLYFISH_CORE: ModelLayerLocation =
 

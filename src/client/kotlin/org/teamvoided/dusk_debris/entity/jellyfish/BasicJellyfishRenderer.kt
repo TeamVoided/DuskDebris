@@ -5,13 +5,15 @@ import net.minecraft.client.renderer.MultiBufferSource
 import net.minecraft.client.renderer.entity.EntityRendererProvider
 import net.minecraft.resources.ResourceLocation
 import org.teamvoided.dusk_debris.entity.DuskEntityModelLayers
+import org.teamvoided.dusk_debris.entity.jellyfish.model.AbstractJellyfishModel
 import org.teamvoided.dusk_debris.entity.jellyfish.model.BasicJellyfishModel
+import org.teamvoided.dusk_debris.entity.jellyfish.model.ModestJellyfishModel
 import org.teamvoided.dusk_debris.entity.jellyfish.render.TinyOrMeagerJellyfishOuterLayer
 
 class BasicJellyfishRenderer(context: EntityRendererProvider.Context) :
-    AbstractJellyfishRenderer<AmbientJellyfishEntity, BasicJellyfishModel>(
+    AbstractJellyfishRenderer<AmbientJellyfishEntity, AbstractJellyfishModel<AmbientJellyfishEntity>>(
         context,
-        BasicJellyfishModel(context.bakeLayer(DuskEntityModelLayers.TINY_JELLYFISH)),
+        BasicJellyfishModel(context.bakeLayer(DuskEntityModelLayers.TINY_JELLYFISH_CORE)),
         TINY_SHADOW_RADIUS
     ) {
 
@@ -20,12 +22,17 @@ class BasicJellyfishRenderer(context: EntityRendererProvider.Context) :
             TinyOrMeagerJellyfishOuterLayer(
                 this,
                 TINY_CORE_TEXTURE,
-                BasicJellyfishModel(context.modelSet.bakeLayer(DuskEntityModelLayers.TINY_JELLYFISH)),
+                BasicJellyfishModel<AmbientJellyfishEntity>(context.modelSet.bakeLayer(DuskEntityModelLayers.TINY_JELLYFISH)),
                 MODEST_CORE_TEXTURE,
-                BasicJellyfishModel(context.modelSet.bakeLayer(DuskEntityModelLayers.MODEST_JELLYFISH))
+                ModestJellyfishModel<AmbientJellyfishEntity>(context.modelSet.bakeLayer(DuskEntityModelLayers.MODEST_JELLYFISH))
             )
         )
     }
+
+    val modestModel: ModestJellyfishModel<AmbientJellyfishEntity> =
+        ModestJellyfishModel(context.bakeLayer(DuskEntityModelLayers.MODEST_JELLYFISH_CORE))
+    val tinyModel: BasicJellyfishModel<AmbientJellyfishEntity> =
+        BasicJellyfishModel(context.bakeLayer(DuskEntityModelLayers.TINY_JELLYFISH_CORE))
 
     override fun render(
         jellyfish: AmbientJellyfishEntity,
@@ -35,7 +42,13 @@ class BasicJellyfishRenderer(context: EntityRendererProvider.Context) :
         bufferSource: MultiBufferSource,
         light: Int
     ) {
-        shadowRadius = if (jellyfish.isModest()) MODEST_SHADOW_RADIUS else TINY_SHADOW_RADIUS
+        if (jellyfish.isModest()) {
+            model = modestModel
+            shadowRadius = MODEST_SHADOW_RADIUS
+        } else {
+            model = tinyModel
+            shadowRadius = TINY_SHADOW_RADIUS
+        }
         super.render(jellyfish, yaw, tickDelta, poseStack, bufferSource, light)
     }
 

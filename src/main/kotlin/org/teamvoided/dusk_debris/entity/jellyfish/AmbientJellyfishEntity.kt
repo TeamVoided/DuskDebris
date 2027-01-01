@@ -70,20 +70,6 @@ class AmbientJellyfishEntity(entityType: EntityType<out PathfinderMob>, level: L
     fun isModest():Boolean = modestOrTiny
     fun isTiny():Boolean = !isModest()
 
-    var panicking: Boolean
-        get() = entityData.get(PANIC_DATA_ID)
-        set(b) {
-            if (!b) idleAnimationTimeout = 0
-            entityData.set(PANIC_DATA_ID, b)
-        }
-
-
-    override fun isPanicking(): Boolean {
-        val supr = super.isPanicking()
-        panicking = supr
-        return supr
-    }
-
     override fun setupTickingAnimationStates() {
         if (idleAnimationTimeout <= 0) {
             idleAnimationTimeout =
@@ -97,19 +83,16 @@ class AmbientJellyfishEntity(entityType: EntityType<out PathfinderMob>, level: L
 
     override fun defineSynchedData(builder: SynchedEntityData.Builder) {
         super.defineSynchedData(builder)
-        builder.define(PANIC_DATA_ID, false)
         builder.define(MODEST_DATA_ID, false)
     }
 
     override fun addAdditionalSaveData(compoundTag: CompoundTag) {
         super.addAdditionalSaveData(compoundTag)
-        compoundTag.putBoolean(PANIC_DATA_STRING, panicking)
         compoundTag.putBoolean(MODEST_DATA_STRING, modestOrTiny)
     }
 
     override fun readAdditionalSaveData(compoundTag: CompoundTag) {
         super.readAdditionalSaveData(compoundTag)
-        if (compoundTag.contains(PANIC_DATA_STRING)) panicking = compoundTag.getBoolean(PANIC_DATA_STRING)
         if (compoundTag.contains(MODEST_DATA_STRING)) modestOrTiny = compoundTag.getBoolean(MODEST_DATA_STRING)
     }
 
@@ -128,9 +111,6 @@ class AmbientJellyfishEntity(entityType: EntityType<out PathfinderMob>, level: L
 
         private const val MODEST_DATA_STRING: String = "modest_or_tiny"
         private val MODEST_DATA_ID: EntityDataAccessor<Boolean> =
-            SynchedEntityData.defineId(AmbientJellyfishEntity::class.java, EntityDataSerializers.BOOLEAN)
-        private const val PANIC_DATA_STRING: String = "panic"
-        private val PANIC_DATA_ID: EntityDataAccessor<Boolean> =
             SynchedEntityData.defineId(AmbientJellyfishEntity::class.java, EntityDataSerializers.BOOLEAN)
     }
 }

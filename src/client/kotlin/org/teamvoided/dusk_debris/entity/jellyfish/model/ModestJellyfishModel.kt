@@ -9,9 +9,9 @@ import net.minecraft.client.model.geom.builders.PartDefinition
 import org.teamvoided.dusk_debris.entity.jellyfish.AbstractJellyfishEntity
 import org.teamvoided.dusk_debris.entity.jellyfish.animation.TinyJellyfishAnimation
 
-open class ModestJellyfishModel(root: ModelPart) : AbstractJellyfishModel<AbstractJellyfishEntity>(root) {
+open class ModestJellyfishModel<T: AbstractJellyfishEntity>(root: ModelPart) : AbstractJellyfishModel<T>(root) {
     override fun setupAnim(
-        jellyfish: AbstractJellyfishEntity,
+        jellyfish: T,
         limbAngle: Float,
         limbDistance: Float,
         ageInTicks: Float,
@@ -24,7 +24,7 @@ open class ModestJellyfishModel(root: ModelPart) : AbstractJellyfishModel<Abstra
             jellyfish.idleAnimationState,
             TinyJellyfishAnimation.IDLE,
             ageInTicks,
-            if (jellyfish.isPanicking) 2f else 1f
+            1f
         )
     }
 
@@ -86,9 +86,7 @@ open class ModestJellyfishModel(root: ModelPart) : AbstractJellyfishModel<Abstra
             val meshDefinition = MeshDefinition()
             val partDefinition = meshDefinition.root
 
-            val root = partDefinition.addOrReplaceChild("root", CubeListBuilder.create(), PartPose.offset(0f, 24f, 0f))
-
-            val jellyfish = root.addOrReplaceChild("jellyfish", CubeListBuilder.create(), PartPose.ZERO)
+            val jellyfish = partDefinition.addOrReplaceChild("jellyfish", CubeListBuilder.create(), PartPose.offset(0f, 24f, 0f))
 
             val membrane = jellyfish.addOrReplaceChild(
                 "membrane",

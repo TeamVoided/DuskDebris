@@ -8,7 +8,7 @@ import net.minecraft.client.model.geom.builders.MeshDefinition
 import org.teamvoided.dusk_debris.entity.jellyfish.AbstractJellyfishEntity
 import org.teamvoided.dusk_debris.entity.jellyfish.animation.ModestTallJellyfishAnimation
 
-class ModestTallJellyfishModel(root: ModelPart) : ModestJellyfishModel(root) {
+class ModestTallJellyfishModel(root: ModelPart) : ModestJellyfishModel<AbstractJellyfishEntity>(root) {
     override fun setupAnim(
         jellyfish: AbstractJellyfishEntity,
         limbAngle: Float,
